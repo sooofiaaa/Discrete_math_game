@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useNarrow } from './useNarrow';
 import { Icon } from '../art/icons';
 import { BoardNoteContext, BoardOverlayContext } from './boardNote';
@@ -15,6 +15,8 @@ export interface BoardEdge {
   v: string;
   style: EdgeStyle;
   label?: string;
+  /** How a screen reader should say the label, e.g. "4 gold" for a cost. */
+  labelSpoken?: string;
   labelTone?: 'gold' | 'plain' | 'muted';
   onClick?: () => void;
   order?: number;
@@ -53,13 +55,21 @@ function Road({ e }: { e: BoardEdge }) {
   const mx = (x1 + x2) / 2,
     my = (y1 + y2) / 2;
   const clickable = !!e.onClick;
+  const state = e.style === 'ghost' || e.style === 'faded' ? 'not built' : e.style === 'hint' ? 'marked' : 'built';
   return (
     <g
       onClick={e.onClick}
       style={{ cursor: clickable ? 'pointer' : undefined }}
       className={clickable ? 'road-click' : undefined}
+      {...(clickable && {
+        tabIndex: 0,
+        role: 'button',
+        'aria-label': `Road ${LOCATIONS[e.u].name} – ${LOCATIONS[e.v].name}${e.label !== undefined ? `, ${e.labelSpoken ?? e.label}` : ''}, ${state}`,
+        onKeyDown: (k: KeyboardEvent<SVGGElement>) => onActivateKey(k, e.onClick!),
+      })}
     >
       {clickable && <path d={d} stroke="transparent" strokeWidth="26" />}
+      {clickable && <path d={d} className="kbd-ring" strokeWidth="30" strokeLinecap="round" fill="none" />}
       {e.style === 'ghost' && (
         <path d={d} stroke="#4b3a22" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.5" fill="none" />
       )}
@@ -129,6 +139,32 @@ function Road({ e }: { e: BoardEdge }) {
   );
 }
 
+/** Enter and Space act like a click on a focused place or road. */
+function onActivateKey(k: KeyboardEvent<SVGGElement>, act: () => void) {
+  if (k.key === 'Enter' || k.key === ' ') {
+    k.preventDefault();
+    act();
+  }
+}
+
+const RING_WORDS: Record<NonNullable<BoardVertex['ring']>, string> = {
+  select: 'selected',
+  start: 'start',
+  current: 'you are here',
+  visited: 'visited',
+  hint: 'hinted',
+  warn: 'needs attention',
+};
+
+/** What a screen reader hears for a place: its name, its state and any number shown on it. */
+function vertexLabel(v: BoardVertex, name: string) {
+  const parts = [name];
+  if (v.ring) parts.push(RING_WORDS[v.ring]);
+  if (v.badge !== undefined) parts.push(`${v.badge} ${v.badge === 1 ? 'road' : 'roads'}`);
+  if (v.order !== undefined) parts.push(`stop ${v.order}`);
+  return parts.join(', ');
+}
+
 function VertexSprite({ v, restored, castleRestored, onClick }: { v: BoardVertex; restored: boolean; castleRestored: boolean; onClick?: () => void }) {
   const loc = LOCATIONS[v.id];
   const isCastle = loc.kind === 'castle';
@@ -150,8 +186,15 @@ function VertexSprite({ v, restored, castleRestored, onClick }: { v: BoardVertex
       onClick={onClick}
       style={{ cursor: onClick ? 'pointer' : undefined, opacity: v.dim ? 0.55 : 1, transition: 'opacity .3s' }}
       className="vertex"
+      {...(onClick && {
+        tabIndex: 0,
+        role: 'button',
+        'aria-label': vertexLabel(v, loc.name),
+        onKeyDown: (k: KeyboardEvent<SVGGElement>) => onActivateKey(k, onClick),
+      })}
     >
       <circle r="46" fill="transparent" />
+      {onClick && <ellipse rx="56" ry="32" cy="6" className="kbd-ring" strokeWidth="3" fill="none" />}
       {ringColor && (
         <>
           <ellipse rx="48" ry="26" cy="6" fill={ringColor} opacity="0.22" className={v.ring === 'current' || v.ring === 'hint' ? 'anim-pulse' : undefined} />
@@ -209,7 +252,7 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
   const narrow = useNarrow();
   return (
     <>
-      <svg ref={svgRef} viewBox={narrow ? PHONE_VIEW : `0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphoria road network">
+      <svg ref={svgRef} viewBox={narrow ? PHONE_VIEW : `0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Graphoria road network">
         <ArtDefs />
         <GraphoriaTerrain />
         {ghosts.map((e) => (

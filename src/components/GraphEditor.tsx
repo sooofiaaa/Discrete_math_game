@@ -1,5 +1,5 @@
 import { Icon } from '../art/icons';
-import { useEffect, useMemo, useRef, useState, type MouseEvent as RME, type PointerEvent as RPE } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKE, type MouseEvent as RME, type PointerEvent as RPE } from 'react';
 import {
   bridges,
   componentIndex,
@@ -103,6 +103,25 @@ function nextId(vs: LabVertex[]) {
   for (let i = 1; ; i++) if (!used.has(`v${i}`)) return `v${i}`;
 }
 
+/** A spot for a new vertex that keeps clear of the others, searching outwards from the centre. */
+function freeSpot(vs: LabVertex[]) {
+  const cx = W / 2,
+    cy = H / 2 + 10;
+  for (let ring = 0; ring < 12; ring++) {
+    const steps = Math.max(1, ring * 6);
+    for (let k = 0; k < steps; k++) {
+      const a = (2 * Math.PI * k) / steps;
+      const x = Math.round(cx + ring * 40 * Math.cos(a));
+      const y = Math.round(cy + ring * 34 * Math.sin(a));
+      if (x < R * 2 || x > W - R * 2 || y < R * 2 || y > H - R * 2) continue;
+      if (vs.every((v) => Math.hypot(v.x - x, v.y - y) > 70)) return { x, y };
+    }
+  }
+  return { x: Math.round(cx), y: Math.round(cy) };
+}
+
+const isActivate = (e: RKE) => e.key === 'Enter' || e.key === ' ';
+
 export function GraphEditor() {
   const { state: game, dispatch } = useGame();
   const [lab, setLab] = useState<LabState>(loadLab);
@@ -113,6 +132,11 @@ export function GraphEditor() {
   /** Quests only count graphs the player has actually worked on, not untouched presets. */
   const [edited, setEdited] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const addBtn = useRef<HTMLButtonElement>(null);
+  /** Read out to screen readers after each keyboard (or mouse) change. */
+  const [said, say] = useState('');
+  /** Vertex to move keyboard focus to once it is drawn (after adding one, or deleting the focused one). */
+  const [focusId, setFocusId] = useState<string | null>(null);
   const drag = useRef<{ id: string; moved: boolean; sx: number; sy: number } | null>(null);
 
   useEffect(() => {
@@ -165,6 +189,12 @@ export function GraphEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hl, g, tool, pathPair]);
 
+  useEffect(() => {
+    if (!focusId) return;
+    svgRef.current?.querySelector<SVGGElement>(`[data-vid="${focusId}"]`)?.focus();
+    setFocusId(null);
+  }, [focusId, lab.vertices]);
+
   /* ---------------- interaction ---------------- */
   const toLocal = (e: { clientX: number; clientY: number }) => {
     const svg = svgRef.current!;
@@ -179,7 +209,11 @@ export function GraphEditor() {
     setEdited(true);
     setLab((L) => {
       const existing = L.edges.find((e) => (e.u === a && e.v === b) || (!L.directed && e.u === b && e.v === a));
-      if (existing) return { ...L, edges: L.edges.filter((e) => e !== existing) };
+      if (existing) {
+        say(`Edge ${a} to ${b} removed.`);
+        return { ...L, edges: L.edges.filter((e) => e !== existing) };
+      }
+      say(`Edge ${a} to ${b} added.`);
       return { ...L, edges: [...L.edges, { id: `e${Math.random().toString(36).slice(2, 9)}`, u: a, v: b }] };
     });
   };
@@ -209,29 +243,86 @@ export function GraphEditor() {
     const d = drag.current;
     drag.current = null;
     if (!d || d.moved) return;
-    const id = d.id;
-    if (tool === 'erase') {
-      setEdited(true);
-      setLab((L) => ({ ...L, vertices: L.vertices.filter((v) => v.id !== id), edges: L.edges.filter((e) => e.u !== id && e.v !== id) }));
-      setSel(null);
-      return;
-    }
+    activate(d.id);
+  };
+
+  const removeVertex = (id: string) => {
+    setEdited(true);
+    setLab((L) => ({ ...L, vertices: L.vertices.filter((v) => v.id !== id), edges: L.edges.filter((e) => e.u !== id && e.v !== id) }));
+    setSel(null);
+    setPathPair((p) => p.filter((x) => x !== id));
+    say(`Vertex ${id} removed.`);
+  };
+
+  /** What a click (or Enter) on a vertex does with the current tool. */
+  const activate = (id: string) => {
+    if (tool === 'erase') return removeVertex(id);
     if (tool === 'path') {
-      setPathPair((p) => (p.length >= 2 ? [id] : p.includes(id) ? p : [...p, id]));
+      const next = pathPair.length >= 2 ? [id] : pathPair.includes(id) ? pathPair : [...pathPair, id];
+      setPathPair(next);
+      if (next.length === 1) say(`Path starts at ${id}. Choose where it ends.`);
+      else {
+        const sp = shortestPath(g, next[0], next[1]);
+        say(sp ? `Shortest path ${sp.path.join(', ')}, length ${sp.distance}.` : `No path from ${next[0]} to ${next[1]}.`);
+      }
       return;
     }
-    if (!sel) setSel(id);
-    else if (sel === id) setSel(null);
-    else {
+    if (!sel) {
+      setSel(id);
+      say(`Vertex ${id} selected. Choose another vertex to join it, or the same one to cancel.`);
+    } else if (sel === id) {
+      setSel(null);
+      say('Selection cleared.');
+    } else {
       addEdge(sel, id);
       setSel(null);
     }
   };
 
+  const addVertex = () => {
+    const id = nextId(lab.vertices);
+    const p = freeSpot(lab.vertices);
+    setEdited(true);
+    setLab((L) => ({ ...L, vertices: [...L.vertices, { id, ...p }] }));
+    setFocusId(id);
+    say(`Vertex ${id} added.`);
+  };
+
+  const onVertexKey = (e: RKE, id: string) => {
+    const step = e.shiftKey ? 40 : 10;
+    const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (move) {
+      e.preventDefault();
+      setLab((L) => ({
+        ...L,
+        vertices: L.vertices.map((v) => (v.id === id ? { ...v, x: Math.max(R, Math.min(W - R, v.x + move[0])), y: Math.max(R, Math.min(H - R, v.y + move[1])) } : v)),
+      }));
+    } else if (isActivate(e)) {
+      e.preventDefault();
+      activate(id);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      const rest = lab.vertices.filter((v) => v.id !== id);
+      removeVertex(id);
+      // Keep the keyboard user on the parchment: the next vertex, or the Add button when none are left.
+      if (rest.length) setFocusId(rest[Math.min(rest.length - 1, lab.vertices.findIndex((v) => v.id === id))].id);
+      else addBtn.current?.focus();
+    } else if (e.key === 'Escape' && sel) {
+      setSel(null);
+      say('Selection cleared.');
+    }
+  };
+
+  const removeEdge = (id: string) => {
+    if (tool !== 'erase' && tool !== 'build') return;
+    const edge = lab.edges.find((x) => x.id === id);
+    setEdited(true);
+    setLab((L) => ({ ...L, edges: L.edges.filter((x) => x.id !== id) }));
+    if (edge) say(`Edge ${edge.u} to ${edge.v} removed.`);
+  };
   const onEdgeClick = (e: RME, id: string) => {
     e.stopPropagation();
-    if (tool === 'erase' || tool === 'build') setEdited(true);
-    if (tool === 'erase' || tool === 'build') setLab((L) => ({ ...L, edges: L.edges.filter((x) => x.id !== id) }));
+    removeEdge(id);
   };
 
   /* ---------------- rendering ---------------- */
@@ -295,6 +386,9 @@ export function GraphEditor() {
             </button>
           ))}
           </div>
+          <button ref={addBtn} className="btn small ghost" onClick={addVertex}>
+            + Add vertex
+          </button>
           <span className="spacer" />
           <label className="row" style={{ fontSize: '.86rem', cursor: 'pointer', gap: 6 }}>
             <input
@@ -318,6 +412,8 @@ export function GraphEditor() {
             ref={svgRef}
             viewBox={`0 0 ${W} ${H}`}
             style={{ width: '100%', display: 'block', touchAction: 'none', cursor: tool === 'build' ? 'crosshair' : 'default' }}
+            role="group"
+            aria-label={`Graph parchment: ${n} vertices, ${m} edges`}
             onClick={onBgClick}
             onPointerMove={onMove}
             onPointerUp={onUp}
@@ -340,8 +436,26 @@ export function GraphEditor() {
               const on = highlighted.ids.has(e.id);
               const order = highlighted.walk ? traceTrail(g, highlighted.walk).used.findIndex((x) => x.id === e.id) : -1;
               return (
-                <g key={e.id} onClick={(ev) => onEdgeClick(ev, e.id)} style={{ cursor: 'pointer' }}>
+                <g
+                  key={e.id}
+                  className="lab-edge"
+                  onClick={(ev) => onEdgeClick(ev, e.id)}
+                  style={{ cursor: 'pointer' }}
+                  // Edges can only be removed, so they take focus only with the tools that remove them.
+                  tabIndex={tool === 'path' ? undefined : 0}
+                  role={tool === 'path' ? undefined : 'button'}
+                  aria-label={`Edge ${e.u} ${lab.directed ? 'to' : 'and'} ${e.v}. Press Enter to remove.`}
+                  onKeyDown={(ev) => {
+                    if (isActivate(ev) || ev.key === 'Delete' || ev.key === 'Backspace') {
+                      ev.preventDefault();
+                      removeEdge(e.id);
+                      // The edge disappears with the focus, so hand it to one of its ends.
+                      setFocusId(e.u);
+                    }
+                  }}
+                >
                   <path d={geo.d} stroke="transparent" strokeWidth="16" fill="none" />
+                  <path d={geo.d} className="kbd-ring" strokeWidth="12" fill="none" strokeLinecap="round" />
                   <path
                     d={geo.d}
                     stroke={on ? '#a4493d' : '#5a4330'}
@@ -367,7 +481,20 @@ export function GraphEditor() {
               const col = BANNER_COLORS[compIdx[v.id] % BANNER_COLORS.length];
               const inPath = pathPair.includes(v.id);
               return (
-                <g key={v.id} transform={`translate(${v.x} ${v.y})`} onPointerDown={(e) => onVertexDown(e, v.id)} onClick={(e) => e.stopPropagation()} style={{ cursor: 'grab' }}>
+                <g
+                  key={v.id}
+                  data-vid={v.id}
+                  className="lab-vertex"
+                  transform={`translate(${v.x} ${v.y})`}
+                  onPointerDown={(e) => onVertexDown(e, v.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => onVertexKey(e, v.id)}
+                  style={{ cursor: 'grab' }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Vertex ${v.id}, degree ${d}${sel === v.id ? ', selected' : ''}${inPath ? ', path end' : ''}`}
+                >
+                  <circle r={R + 9} className="kbd-ring" fill="none" strokeWidth="3" />
                   <circle r={R + 3} fill={col} opacity="0.35" />
                   <circle r={R} fill={inPath ? '#e2bf78' : '#f6ecd6'} stroke={sel === v.id ? '#c69b52' : '#203d32'} strokeWidth={sel === v.id ? 3 : 2} />
                   <text textAnchor="middle" y="5" fontFamily="Cinzel" fontWeight="700" fontSize="15" fill="#203d32">
@@ -384,7 +511,7 @@ export function GraphEditor() {
             })}
             {n === 0 && (
               <text x={W / 2} y={H / 2} textAnchor="middle" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="22" fill="#8f6a2c">
-                Click anywhere on the parchment to place a vertex.
+                Click anywhere on the parchment, or use Add vertex, to place a vertex.
               </text>
             )}
           </svg>
@@ -399,6 +526,12 @@ export function GraphEditor() {
                   const sp = shortestPath(g, pathPair[0], pathPair[1]);
                   return sp ? `Shortest path ${sp.path.join(' → ')} has length ${sp.distance}.` : `No path from ${pathPair[0]} to ${pathPair[1]} — they lie in different components.`;
                 })())}
+        </p>
+        <p className="muted kbd-hint">
+          Keyboard: Tab to a vertex or edge · Enter acts like a click · arrow keys move a vertex (Shift for bigger steps) · Delete removes · Esc clears the selection.
+        </p>
+        <p className="sr-only" aria-live="polite">
+          {said}
         </p>
         <div className="presets">
           <span className="muted">Start from</span>

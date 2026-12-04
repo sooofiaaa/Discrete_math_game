@@ -118,7 +118,16 @@ function Experiment({ api }: { api: ExperimentApi }) {
     const isBuilt = built.includes(e.id);
     if (api.phase === 'predict') {
       const marked = api.marks.edge === e.id;
-      return { id: e.id, u: e.u, v: e.v, style: marked ? 'hint' : 'ghost', label: String(e.w), labelTone: marked ? 'gold' : 'muted', onClick: () => toggle(e.id) };
+      return {
+        id: e.id,
+        u: e.u,
+        v: e.v,
+        style: marked ? 'hint' : 'ghost',
+        label: String(e.w),
+        labelSpoken: `${e.w} gold`,
+        labelTone: marked ? 'gold' : 'muted',
+        onClick: () => toggle(e.id),
+      };
     }
     return {
       id: e.id,
@@ -126,6 +135,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       v: e.v,
       style: isBuilt ? (cycleIds.has(e.id) ? 'warn' : api.done ? 'golden' : 'road') : showSol && MST.tree.some((t) => t.id === e.id) ? 'hint' : 'ghost',
       label: String(e.w),
+      labelSpoken: `${e.w} gold`,
       labelTone: isBuilt ? 'gold' : 'muted',
       onClick: api.active && !api.done ? () => toggle(e.id) : undefined,
     };

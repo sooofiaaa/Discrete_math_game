@@ -2652,3 +2652,59 @@ h4 {
     font-size: 1.12rem;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Keyboard focus                                                      */
+/* ------------------------------------------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+.parchment :focus-visible {
+  outline-color: var(--forest);
+}
+/* Places and roads on SVG boards draw their own ring instead of a box. */
+svg [tabindex]:focus,
+svg [tabindex]:focus-visible {
+  outline: none;
+}
+.kbd-ring {
+  stroke: #fff4cf;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px #16291f) drop-shadow(0 0 1px #16291f);
+  transition: opacity 0.12s;
+}
+[tabindex]:focus-visible > .kbd-ring {
+  opacity: 0.95;
+}
+.road-click .kbd-ring {
+  opacity: 0;
+}
+.road-click:focus-visible > .kbd-ring {
+  opacity: 0.55;
+}
+.lab-vertex .kbd-ring,
+.lab-edge .kbd-ring {
+  stroke: #315c46;
+  filter: none;
+  stroke-dasharray: 5 4;
+}
+.lab-edge:focus-visible > .kbd-ring {
+  opacity: 0.35;
+}
+.kbd-hint {
+  font-size: 0.8rem;
+  margin: 0 0 8px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
