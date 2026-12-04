@@ -1,0 +1,233 @@
+import type { ReactNode } from 'react';
+import { ArtDefs, Castle, Village } from '../art/sprites';
+import { BOARD_H, BOARD_W, GraphoriaTerrain, LOCATIONS, riverCrossings } from '../art/GraphoriaTerrain';
+
+export const BANNER_COLORS = ['#a4493d', '#3f6f8a', '#c69b52', '#59466d', '#4f7f4a', '#b0703a'];
+
+export type EdgeStyle = 'road' | 'ghost' | 'trail' | 'golden' | 'warn' | 'hint' | 'faded';
+
+export interface BoardEdge {
+  id: string;
+  u: string;
+  v: string;
+  style: EdgeStyle;
+  label?: string;
+  labelTone?: 'gold' | 'plain' | 'muted';
+  onClick?: () => void;
+  order?: number;
+}
+
+export interface BoardVertex {
+  id: string;
+  ring?: 'select' | 'start' | 'current' | 'visited' | 'hint' | 'warn';
+  banner?: string;
+  badge?: string | number;
+  badgeTone?: 'odd' | 'even' | 'plain';
+  order?: number;
+  dim?: boolean;
+}
+
+interface Props {
+  vertices: BoardVertex[];
+  edges: BoardEdge[];
+  restored: boolean;
+  castleRestored?: boolean;
+  onVertexClick?: (id: string) => void;
+  /** Extra overlay drawn above roads, below villages. */
+  overlay?: ReactNode;
+  /** Extra overlay drawn on top of everything. */
+  top?: ReactNode;
+  hoverable?: boolean;
+}
+
+const pt = (id: string): [number, number] => [LOCATIONS[id].x, LOCATIONS[id].y];
+
+function Road({ e }: { e: BoardEdge }) {
+  const [x1, y1] = pt(e.u);
+  const [x2, y2] = pt(e.v);
+  const d = `M${x1} ${y1} L${x2} ${y2}`;
+  const crossings = e.style === 'ghost' || e.style === 'faded' ? [] : riverCrossings([x1, y1], [x2, y2]);
+  const mx = (x1 + x2) / 2,
+    my = (y1 + y2) / 2;
+  const clickable = !!e.onClick;
+  return (
+    <g
+      onClick={e.onClick}
+      style={{ cursor: clickable ? 'pointer' : undefined }}
+      className={clickable ? 'road-click' : undefined}
+    >
+      {clickable && <path d={d} stroke="transparent" strokeWidth="26" />}
+      {e.style === 'ghost' && (
+        <path d={d} stroke="#4b3a22" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" opacity="0.5" fill="none" />
+      )}
+      {e.style === 'faded' && (
+        <path d={d} stroke="#6e5a3a" strokeWidth="6" strokeLinecap="round" opacity="0.25" fill="none" />
+      )}
+      {e.style !== 'ghost' && e.style !== 'faded' && (
+        <>
+          <path d={d} stroke="#4a3923" strokeWidth="13" strokeLinecap="round" opacity="0.35" transform="translate(1.5 2.5)" fill="none" />
+          <path
+            d={d}
+            stroke={e.style === 'warn' ? '#8a3a30' : e.style === 'golden' ? '#9c742d' : '#7c5f3c'}
+            strokeWidth="11"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d={d}
+            stroke={e.style === 'warn' ? '#d98b7d' : e.style === 'golden' ? '#ecd08d' : '#c8a979'}
+            strokeWidth="6.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path d={d} stroke="#9a7b52" strokeWidth="1" strokeDasharray="2 7" fill="none" opacity="0.7" />
+          {crossings.map((c, i) => (
+            <g key={i} transform={`translate(${c.x} ${c.y}) rotate(${c.angle})`}>
+              <rect x="-22" y="-10" width="44" height="20" rx="3" fill="#6b4c33" />
+              <rect x="-20" y="-8" width="40" height="16" fill="#a07a50" />
+              {[-15, -9, -3, 3, 9, 15].map((px) => (
+                <line key={px} x1={px} y1="-8" x2={px} y2="8" stroke="#6b4c33" strokeWidth="1" />
+              ))}
+              <line x1="-22" y1="-10" x2="22" y2="-10" stroke="#4e3a2a" strokeWidth="2" />
+              <line x1="-22" y1="10" x2="22" y2="10" stroke="#4e3a2a" strokeWidth="2" />
+            </g>
+          ))}
+        </>
+      )}
+      {e.style === 'trail' && (
+        <path d={d} stroke="#f6e3a8" strokeWidth="3" strokeDasharray="8 8" className="march" fill="none" style={{ animation: 'march 1s linear infinite' }} />
+      )}
+      {e.style === 'hint' && (
+        <path d={d} stroke="#8a6aa8" strokeWidth="16" strokeLinecap="round" opacity="0.45" fill="none" className="anim-shimmer" />
+      )}
+      {e.style === 'golden' && <path d={d} stroke="#ffe6a8" strokeWidth="18" strokeLinecap="round" opacity="0.25" fill="none" />}
+      {e.label !== undefined && (
+        <g transform={`translate(${mx} ${my})`}>
+          <circle
+            r="14"
+            fill={e.labelTone === 'muted' ? '#d9ccb0' : e.labelTone === 'plain' ? '#f3e8d0' : '#f1dca6'}
+            stroke={e.labelTone === 'muted' ? '#9d8c6c' : '#8f6a2c'}
+            strokeWidth="1.5"
+          />
+          <text textAnchor="middle" y="4.5" fontSize="13" fontWeight="700" fontFamily="Inter, sans-serif" fill={e.labelTone === 'muted' ? '#7a6c52' : '#4a3410'}>
+            {e.label}
+          </text>
+        </g>
+      )}
+      {e.order !== undefined && (
+        <g transform={`translate(${mx} ${my - 18})`}>
+          <rect x="-11" y="-9" width="22" height="16" rx="8" fill="#203d32" stroke="#c69b52" />
+          <text textAnchor="middle" y="3.5" fontSize="10.5" fontWeight="700" fontFamily="Inter, sans-serif" fill="#f3e8d0">
+            {e.order}
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+function VertexSprite({ v, restored, castleRestored, onClick }: { v: BoardVertex; restored: boolean; castleRestored: boolean; onClick?: () => void }) {
+  const loc = LOCATIONS[v.id];
+  const isCastle = loc.kind === 'castle';
+  const ringColor =
+    v.ring === 'select' || v.ring === 'current'
+      ? '#e2bf78'
+      : v.ring === 'start'
+        ? '#4f7f4a'
+        : v.ring === 'visited'
+          ? '#315c46'
+          : v.ring === 'hint'
+            ? '#8a6aa8'
+            : v.ring === 'warn'
+              ? '#a4493d'
+              : null;
+  return (
+    <g
+      transform={`translate(${loc.x} ${loc.y})`}
+      onClick={onClick}
+      style={{ cursor: onClick ? 'pointer' : undefined, opacity: v.dim ? 0.55 : 1, transition: 'opacity .3s' }}
+      className="vertex"
+    >
+      <circle r="46" fill="transparent" />
+      {ringColor && (
+        <>
+          <ellipse rx="48" ry="26" cy="6" fill={ringColor} opacity="0.22" className={v.ring === 'current' || v.ring === 'hint' ? 'anim-pulse' : undefined} />
+          <ellipse rx="48" ry="26" cy="6" fill="none" stroke={ringColor} strokeWidth="3" strokeDasharray={v.ring === 'visited' ? '0' : '7 5'} />
+        </>
+      )}
+      <g filter="url(#shadow)">
+        {isCastle ? (
+          <Castle x={0} y={14} s={0.62} ruined={!castleRestored} />
+        ) : (
+          <Village x={0} y={4} s={1} roof={loc.roof} ruined={!restored} seed={loc.id.charCodeAt(0)} />
+        )}
+      </g>
+      {v.banner && (
+        <g transform={`translate(${isCastle ? 34 : 28} -14)`}>
+          <line x1="0" y1="0" x2="0" y2="-34" stroke="#3e2f20" strokeWidth="2" />
+          <path className="flag" d="M0 -34 H18 L14 -27 L18 -20 H0Z" fill={v.banner} stroke="#2c241a" strokeWidth="0.8" />
+        </g>
+      )}
+      {v.badge !== undefined && (
+        <g transform={`translate(${isCastle ? -40 : -34} -18)`}>
+          <path
+            d="M-12 -12 H12 V2 Q12 12 0 16 Q-12 12 -12 2Z"
+            fill={v.badgeTone === 'odd' ? '#a4493d' : v.badgeTone === 'even' ? '#315c46' : '#59466d'}
+            stroke="#e2bf78"
+            strokeWidth="1.5"
+          />
+          <text textAnchor="middle" y="4" fontSize="13" fontWeight="700" fontFamily="Inter, sans-serif" fill="#f3e8d0">
+            {v.badge}
+          </text>
+        </g>
+      )}
+      {v.order !== undefined && (
+        <g transform="translate(0 -44)" style={{ animation: 'pop .35s ease both' }}>
+          <circle r="11" fill="#c69b52" stroke="#203d32" strokeWidth="2" />
+          <text textAnchor="middle" y="4.5" fontSize="12" fontWeight="700" fontFamily="Cinzel, serif" fill="#203d32">
+            {v.order}
+          </text>
+        </g>
+      )}
+      <g transform={`translate(0 ${isCastle ? 36 : 34})`}>
+        <path d={`M${-loc.name.length * 4 - 12} -9 H${loc.name.length * 4 + 12} l-5 9 l5 9 H${-loc.name.length * 4 - 12} l5 -9Z`} fill="#e8d8b8" stroke="#8f6a2c" strokeWidth="1" />
+        <text textAnchor="middle" y="4.5" fontSize="12" fontFamily="Cinzel, serif" fontWeight="700" fill="#2c241a" letterSpacing="0.5">
+          {loc.name}
+        </text>
+      </g>
+    </g>
+  );
+}
+
+export function GraphBoard({ vertices, edges, restored, castleRestored = false, onVertexClick, overlay, top }: Props) {
+  const ghosts = edges.filter((e) => e.style === 'ghost' || e.style === 'faded');
+  const roads = edges.filter((e) => e.style !== 'ghost' && e.style !== 'faded');
+  return (
+    <svg viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphoria road network">
+      <ArtDefs />
+      <GraphoriaTerrain />
+      {ghosts.map((e) => (
+        <Road key={e.id} e={e} />
+      ))}
+      {roads.map((e) => (
+        <Road key={e.id} e={e} />
+      ))}
+      {overlay}
+      {[...vertices]
+        .sort((a, b) => LOCATIONS[a.id].y - LOCATIONS[b.id].y)
+        .map((v) => (
+          <VertexSprite
+            key={v.id}
+            v={v}
+            restored={restored}
+            castleRestored={castleRestored}
+            onClick={onVertexClick ? () => onVertexClick(v.id) : undefined}
+          />
+        ))}
+      {top}
+      <rect x="-200" y="-200" width={BOARD_W + 400} height={BOARD_H + 400} fill="url(#vignette)" pointerEvents="none" />
+    </svg>
+  );
+}
+
+export { LOCATIONS };
