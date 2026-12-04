@@ -168,14 +168,15 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const lastBeat = beat >= beats.length - 1;
   const nextBeat = useCallback(() => (beat >= beats.length - 1 ? setPhase('predict') : setBeat((b) => b + 1)), [beat, beats.length]);
   useEffect(() => {
-    if (phase !== 'story') return;
+    // The keys belong to the Codex while it is open over the story.
+    if (phase !== 'story' || codexOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement))) nextBeat();
       if (e.key === 'ArrowLeft') setBeat((b) => Math.max(0, b - 1));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, nextBeat]);
+  }, [phase, nextBeat, codexOpen]);
 
   const storyNote: Feedback = {
     kind: 'story',

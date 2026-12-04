@@ -1,3 +1,5 @@
+import type { LevelId } from './content';
+
 /**
  * The Royal Codex — explanation-panel content for every concept.
  * Each entry moves from intuition to formal statement.
@@ -11,7 +13,52 @@ export interface CodexEntry {
   example: string;
   theorem: { name: string; statement: string; why?: string };
   mistakes: string[];
+  /** Challenges where the player meets this idea. */
+  seenIn: LevelId[];
+  figures: CodexFigure[];
 }
+
+/**
+ * A small drawn graph for a Codex page, in a 300 × 180 frame.
+ * Keep vertices within y 25–135 so the labels below them fit.
+ */
+export interface CodexFigure {
+  caption: string;
+  /** The section the figure illustrates; it is drawn at the end of that section. */
+  after: 'intuition' | 'example' | 'theorem';
+  vertices: FigureVertex[];
+  edges: FigureEdge[];
+}
+export interface FigureVertex {
+  id: string;
+  x: number;
+  y: number;
+  /** Ring the vertex, e.g. to mark odd degree. */
+  ring?: boolean;
+  /** Banner colour index, to show components. */
+  group?: number;
+  /** A small number beside the vertex, e.g. its degree. */
+  badge?: number;
+  /** Where the name goes; by default above vertices near the top of the frame and below the rest. */
+  label?: 'above' | 'below' | 'left' | 'right';
+}
+export interface FigureEdge {
+  u: string;
+  v: string;
+  style?: 'road' | 'gold' | 'warn' | 'faint';
+  /** Cost label on the road. */
+  w?: number;
+  /** Step number along a route. */
+  order?: number;
+}
+
+const v = (id: string, x: number, y: number, extra: Partial<FigureVertex> = {}): FigureVertex => ({ id, x, y, ...extra });
+/** Edges written compactly: "A-B", "A-B:gold", "A-B:faint:4" (style, then cost or step). */
+const e = (spec: string, n: 'w' | 'order' = 'w'): FigureEdge => {
+  const [pair, style, num] = spec.split(':');
+  const [u, w] = pair.split('-');
+  return { u, v: w, style: (style || 'road') as FigureEdge['style'], ...(num ? { [n]: Number(num) } : {}) };
+};
 
 export const CODEX: CodexEntry[] = [
   {
@@ -33,6 +80,27 @@ export const CODEX: CodexEntry[] = [
       'Thinking the drawing matters — the same graph can be drawn in many ways.',
       'Forgetting that a loop adds 2 to a degree, not 1.',
     ],
+    seenIn: ['g2-euler'],
+    figures: [
+      {
+        caption: 'Four villages joined in a ring by four roads.',
+        after: 'intuition',
+        vertices: [v('A', 70, 35), v('B', 230, 35), v('C', 230, 130), v('D', 70, 130)],
+        edges: ['A-B', 'B-C', 'C-D', 'D-A'].map((x) => e(x)),
+      },
+      {
+        caption: 'The same four roads drawn crossed. It is the same graph: only who is joined to whom matters.',
+        after: 'intuition',
+        vertices: [v('A', 70, 35), v('B', 230, 130), v('C', 230, 35), v('D', 70, 130)],
+        edges: ['A-B', 'B-C', 'C-D', 'D-A'].map((x) => e(x)),
+      },
+      {
+        caption: 'Degrees beside each village: 2 + 1 + 1 = 4, twice the 2 roads.',
+        after: 'example',
+        vertices: [v('A', 150, 35, { badge: 2 }), v('B', 70, 130, { badge: 1 }), v('C', 230, 130, { badge: 1 })],
+        edges: ['A-B', 'A-C'].map((x) => e(x)),
+      },
+    ],
   },
   {
     id: 'connected',
@@ -52,6 +120,15 @@ export const CODEX: CodexEntry[] = [
       'Believing every vertex needs a direct road to every other — a path through other vertices suffices.',
       'Counting edges alone: n − 1 edges do not guarantee connectedness if one of them closes a cycle.',
     ],
+    seenIn: ['g1-connect'],
+    figures: [
+      {
+        caption: 'Two components, told apart by banner colour: {A, B, C} and {D, E}. No path leads from one to the other.',
+        after: 'example',
+        vertices: [v('A', 45, 45, { group: 0 }), v('B', 130, 70, { group: 0 }), v('C', 70, 130, { group: 0 }), v('D', 205, 40, { group: 1 }), v('E', 260, 125, { group: 1 })],
+        edges: ['A-B', 'B-C', 'D-E'].map((x) => e(x)),
+      },
+    ],
   },
   {
     id: 'trees',
@@ -70,6 +147,21 @@ export const CODEX: CodexEntry[] = [
     mistakes: [
       'Assuming "n − 1 edges" alone makes a tree — the graph must also be connected (or acyclic).',
       'Thinking a tree must look like a tree — a straight line (path graph) and a star are both trees.',
+    ],
+    seenIn: ['g1-connect', 'g4-mst'],
+    figures: [
+      {
+        caption: 'Five villages, four roads, no loop: a tree.',
+        after: 'example',
+        vertices: [v('A', 40, 40), v('B', 115, 60), v('C', 70, 132), v('D', 195, 100), v('E', 262, 40)],
+        edges: ['A-B', 'B-C', 'B-D', 'D-E'].map((x) => e(x)),
+      },
+      {
+        caption: 'Add any road (red) and it closes exactly one loop, here B–C–D.',
+        after: 'theorem',
+        vertices: [v('A', 40, 40), v('B', 115, 60), v('C', 70, 132), v('D', 195, 100), v('E', 262, 40)],
+        edges: ['A-B', 'B-C:gold', 'B-D:gold', 'D-E', 'C-D:warn'].map((x) => e(x)),
+      },
     ],
   },
   {
@@ -93,6 +185,15 @@ export const CODEX: CodexEntry[] = [
       'Confusing "every edge once" (Euler) with "every vertex once" (Hamilton).',
       'Crossing a bridge too early: if the only remaining road back is used up, the rest of the network becomes unreachable.',
     ],
+    seenIn: ['g2-euler'],
+    figures: [
+      {
+        caption: 'The two ringed villages have three roads each, an odd number. The numbered trail starts at one, ends at the other and uses all 8 roads once.',
+        after: 'example',
+        vertices: [v('T', 150, 25), v('L', 85, 72, { label: 'left' }), v('R', 215, 72, { label: 'right' }), v('P', 85, 135, { ring: true }), v('Q', 215, 135, { ring: true })],
+        edges: ['P-L::1', 'L-T::2', 'T-R::3', 'R-L::4', 'L-Q::5', 'Q-R::6', 'R-P::7', 'P-Q::8'].map((x) => e(x, 'order')),
+      },
+    ],
   },
   {
     id: 'hamilton',
@@ -114,6 +215,21 @@ export const CODEX: CodexEntry[] = [
       'Expecting every road to be used — Hamiltonian routes usually skip roads.',
       'Looking for a degree test like Euler\'s — Dirac\'s condition is sufficient, not necessary.',
     ],
+    seenIn: ['g3-hamilton'],
+    figures: [
+      {
+        caption: 'A Hamiltonian cycle (gold) sleeps once in each village. The diagonal road is never travelled.',
+        after: 'example',
+        vertices: [v('A', 70, 35), v('B', 230, 35), v('C', 230, 130), v('D', 70, 130)],
+        edges: ['A-B:gold', 'B-C:gold', 'C-D:gold', 'D-A:gold', 'A-C:faint'].map((x) => e(x)),
+      },
+      {
+        caption: 'The bow-tie. Every degree is even, so an Euler circuit exists, but any route through all five must pass the centre twice: no Hamiltonian cycle.',
+        after: 'example',
+        vertices: [v('A', 40, 35), v('B', 40, 130), v('M', 150, 82, { ring: true }), v('C', 260, 35), v('D', 260, 130)],
+        edges: ['A-B', 'A-M', 'B-M', 'M-C', 'M-D', 'C-D'].map((x) => e(x)),
+      },
+    ],
   },
   {
     id: 'mst',
@@ -134,6 +250,21 @@ export const CODEX: CodexEntry[] = [
     mistakes: [
       'Taking the cheapest road even when it closes a cycle — it adds cost but no new connection.',
       'Thinking the MST gives shortest routes between villages — it minimises total building cost, not travel distance.',
+    ],
+    seenIn: ['g4-mst'],
+    figures: [
+      {
+        caption: 'Kruskal keeps the roads costing 1, 2 and 3 (gold) and skips 4 and 5, which would close loops. Total cost: 6.',
+        after: 'example',
+        vertices: [v('A', 60, 35), v('B', 240, 35), v('C', 60, 132), v('D', 240, 132)],
+        edges: ['A-C:gold:1', 'B-D:gold:2', 'C-D:gold:3', 'A-B:faint:4', 'A-D:faint:5'].map((x) => e(x)),
+      },
+      {
+        caption: 'Road 4 (red) would close the loop A–C–D–B. It is the dearest road on that loop, so no cheapest network uses it.',
+        after: 'theorem',
+        vertices: [v('A', 60, 35), v('B', 240, 35), v('C', 60, 132), v('D', 240, 132)],
+        edges: ['A-C:gold:1', 'B-D:gold:2', 'C-D:gold:3', 'A-B:warn:4'].map((x) => e(x)),
+      },
     ],
   },
 ];

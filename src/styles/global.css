@@ -421,29 +421,6 @@ h4 {
   flex: 1;
 }
 
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid rgba(143, 106, 44, 0.45);
-  margin: 12px 0 16px;
-  flex-wrap: wrap;
-}
-.tabs button {
-  border: none;
-  background: none;
-  padding: 8px 14px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  color: var(--ink-soft);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-.tabs button.active {
-  color: var(--forest-deep);
-  border-bottom-color: var(--gold);
-}
-
 .chip {
   display: inline-flex;
   align-items: center;
@@ -2542,5 +2519,136 @@ h4 {
   .focus-road,
   .focus-place {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Royal Codex pages                                                   */
+/* ------------------------------------------------------------------ */
+.codex-page {
+  max-width: 680px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.codex-page h3 {
+  font-family: var(--font-story);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--forest-deep);
+  margin: 22px 0 4px;
+}
+.codex-page p {
+  margin: 0 0 8px;
+}
+.codex-kingdom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(143, 106, 44, 0.3);
+}
+.codex-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.codex-kingdom .sep {
+  margin: 0 6px;
+  color: var(--gold-deep);
+}
+.codex-kingdom .done {
+  display: inline-flex;
+  color: var(--ok);
+}
+.codex-intuition {
+  font-family: var(--font-story);
+  font-size: 1.22rem;
+  line-height: 1.45;
+  color: var(--ink);
+  margin-top: 14px !important;
+}
+.codex-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 340px);
+  gap: 18px;
+  margin: 12px 0 6px;
+}
+.codex-figures.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.codex-figure {
+  margin: 0;
+}
+.codex-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: rgba(243, 232, 208, 0.55);
+  border: 1px solid rgba(143, 106, 44, 0.35);
+  border-radius: 3px;
+}
+.codex-figure svg text {
+  font-family: var(--font-ui);
+}
+.codex-figure .fig-label {
+  font-family: var(--font-title);
+  font-size: 12px;
+  font-weight: 700;
+  fill: #3b2e1c;
+}
+.codex-figure figcaption {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+.codex-theorem {
+  margin: 24px 0 8px;
+  padding: 14px 18px 12px;
+  border-left: 3px solid var(--gold);
+  background: rgba(198, 155, 82, 0.1);
+}
+.codex-theorem .kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.codex-theorem h3 {
+  margin-top: 2px;
+}
+.codex-theorem .statement {
+  font-weight: 500;
+  color: var(--ink);
+}
+.codex-theorem .why {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.codex-pitfalls {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.codex-pitfalls li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.codex-pitfalls li svg {
+  flex: none;
+  color: var(--danger);
+  position: relative;
+  top: 1px;
+}
+@media (max-width: 560px) {
+  .codex-figures.pair {
+    grid-template-columns: 1fr;
+  }
+  .codex-intuition {
+    font-size: 1.12rem;
   }
 }

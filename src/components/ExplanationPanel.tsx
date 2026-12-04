@@ -1,69 +1,100 @@
-import { useEffect, useState } from 'react';
-import { codexById, CODEX } from '../game/codex';
+import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../art/icons';
+import { codexById, CODEX, type CodexFigure as Figure } from '../game/codex';
+import { levelById } from '../game/content';
 import { useGame } from '../game/store';
+import { CodexFigure } from './CodexFigure';
 
-const TABS = [
-  { id: 'intuition', label: 'Intuition' },
-  { id: 'definition', label: 'Definition' },
-  { id: 'example', label: 'Example' },
-  { id: 'theorem', label: 'Theorem' },
-  { id: 'mistakes', label: 'Pitfalls' },
-] as const;
+function Figures({ figs }: { figs: Figure[] }) {
+  if (!figs.length) return null;
+  return (
+    <div className={`codex-figures ${figs.length > 1 ? 'pair' : ''}`}>
+      {figs.map((f) => (
+        <CodexFigure key={f.caption} f={f} />
+      ))}
+    </div>
+  );
+}
 
+/** One Codex entry as a page that reads top to bottom: intuition, definition, example, theorem, pitfalls. */
 export function CodexEntryView({ conceptId }: { conceptId: string }) {
   const c = codexById(conceptId);
-  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('intuition');
-  const { dispatch } = useGame();
+  const { state, dispatch } = useGame();
   useEffect(() => {
     dispatch({ type: 'readConcept', id: conceptId });
-    setTab('intuition');
   }, [conceptId, dispatch]);
+  const figs = (after: Figure['after']) => <Figures figs={c.figures.filter((f) => f.after === after)} />;
   return (
-    <div>
-      <div className="tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
+    <article className="codex-page">
+      {c.seenIn.length > 0 && (
+        <p className="codex-kingdom">
+          <Icon name="building" size={15} />
+          <span>
+            In your kingdom:{' '}
+            {c.seenIn.map((id, i) => {
+              const done = !!state.levels[id];
+              return (
+                <span key={id} className="codex-level">
+                  {i > 0 && <span className="sep">·</span>}
+                  <b>{levelById(id).title}</b>
+                  {done && (
+                    <span className="done" title="Restored">
+                      <Icon name="check" size={13} />
+                    </span>
+                  )}
+                </span>
+              );
+            })}
+          </span>
+        </p>
+      )}
+      <p className="codex-intuition">{c.intuition}</p>
+      {figs('intuition')}
+
+      <h3>Definition</h3>
+      <p>{c.definition}</p>
+
+      <h3>Example</h3>
+      <p>{c.example}</p>
+      {figs('example')}
+
+      <section className="codex-theorem">
+        <div className="kicker">Theorem</div>
+        <h3>{c.theorem.name}</h3>
+        <p className="statement">{c.theorem.statement}</p>
+        {c.theorem.why && (
+          <p className="why">
+            <b>Why.</b> {c.theorem.why}
+          </p>
+        )}
+      </section>
+      {figs('theorem')}
+
+      <h3>Common pitfalls</h3>
+      <ul className="codex-pitfalls">
+        {c.mistakes.map((m) => (
+          <li key={m}>
+            <Icon name="cross" size={12} />
+            <span>{m}</span>
+          </li>
         ))}
-      </div>
-      <div style={{ minHeight: 140, fontSize: '0.98rem' }}>
-        {tab === 'intuition' && <p className="story" style={{ marginTop: 0 }}>{c.intuition}</p>}
-        {tab === 'definition' && <p style={{ marginTop: 0 }}>{c.definition}</p>}
-        {tab === 'example' && <p style={{ marginTop: 0 }}>{c.example}</p>}
-        {tab === 'theorem' && (
-          <div>
-            <h3 style={{ color: 'var(--forest-deep)' }}>{c.theorem.name}</h3>
-            <p style={{ fontWeight: 500 }}>{c.theorem.statement}</p>
-            {c.theorem.why && (
-              <p className="muted">
-                <b>Why: </b>
-                {c.theorem.why}
-              </p>
-            )}
-          </div>
-        )}
-        {tab === 'mistakes' && (
-          <ul style={{ marginTop: 0, paddingLeft: 20 }}>
-            {c.mistakes.map((m) => (
-              <li key={m} style={{ marginBottom: 6 }}>
-                {m}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+      </ul>
+    </article>
   );
 }
 
 export function ExplanationPanel({ conceptId, onClose }: { conceptId: string; onClose: () => void }) {
   const [id, setId] = useState(conceptId);
   const c = codexById(id);
+  const body = useRef<HTMLDivElement>(null);
+  // A related entry opens at its top, not where the last one was scrolled to.
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [id]);
   return (
     <>
       <div className="scrim" onClick={onClose} style={{ zIndex: 60 }} />
-      <div className="drawer parchment" style={{ zIndex: 61, width: 'min(700px, calc(100vw - 32px))', top: 60, bottom: 60 }}>
+      <div className="drawer parchment" style={{ zIndex: 61, width: 'min(760px, calc(100vw - 32px))', top: 60, bottom: 60 }}>
         <header>
           <div>
             <div className="kicker">The Royal Codex</div>
@@ -73,7 +104,7 @@ export function ExplanationPanel({ conceptId, onClose }: { conceptId: string; on
             ×
           </button>
         </header>
-        <div className="body">
+        <div className="body" ref={body}>
           <CodexEntryView conceptId={id} />
           <h3 className="ledger-head">Related entries</h3>
           <div className="row" style={{ gap: '6px 18px' }}>
