@@ -1,7 +1,7 @@
 import { Icon, type IconName } from '../art/icons';
-import { useEffect, useRef, useState } from 'react';
 import { levelFromXp, titleForLevel } from '../game/content';
 import { useGame } from '../game/store';
+import { useCountedValue, type Counted } from './celebration';
 
 function Crest({ level }: { level: number }) {
   return (
@@ -20,23 +20,14 @@ function Crest({ level }: { level: number }) {
   );
 }
 
-function Res({ icon, label, value }: { icon: IconName; label: string; value: number }) {
-  const prev = useRef(value);
-  const [bump, setBump] = useState(false);
-  useEffect(() => {
-    if (value !== prev.current) {
-      setBump(true);
-      const t = setTimeout(() => setBump(false), 700);
-      prev.current = value;
-      return () => clearTimeout(t);
-    }
-  }, [value]);
+function Res({ icon, label, k, value }: { icon: IconName; label: string; k: Counted; value: number }) {
+  const shown = useCountedValue(value, k);
   return (
-    <div className={`res ${bump ? 'bump' : ''}`} title={label}>
+    <div className={`res ${shown !== value ? 'counting' : ''}`} title={label} data-res={k}>
       <Icon name={icon} size={24} style={{ color: '#16291f' }} />
       <div>
         <small>{label}</small>
-        <div className="val">{value}</div>
+        <div className="val">{shown}</div>
       </div>
     </div>
   );
@@ -44,10 +35,11 @@ function Res({ icon, label, value }: { icon: IconName; label: string; value: num
 
 export function PlayerHUD() {
   const { state } = useGame();
-  const lv = levelFromXp(state.xp);
+  const xp = useCountedValue(state.xp, 'xp');
+  const lv = levelFromXp(xp);
   return (
     <>
-      <div className="hud-crest forest-panel">
+      <div className="hud-crest forest-panel" data-res="xp">
         <Crest level={lv.level} />
         <div>
           <div className="name">{state.rulerName} of Discreta</div>
@@ -58,9 +50,9 @@ export function PlayerHUD() {
         </div>
       </div>
       <div className="hud-resources forest-panel">
-        <Res icon="gold" label="Gold" value={state.gold} />
-        <Res icon="knowledge" label="Knowledge" value={state.knowledge} />
-        <Res icon="prosperity" label="Prosperity" value={state.prosperity} />
+        <Res icon="gold" label="Gold" k="gold" value={state.gold} />
+        <Res icon="knowledge" label="Knowledge" k="knowledge" value={state.knowledge} />
+        <Res icon="prosperity" label="Prosperity" k="prosperity" value={state.prosperity} />
       </div>
     </>
   );

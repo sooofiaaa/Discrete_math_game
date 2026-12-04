@@ -13,6 +13,7 @@ import type { RegionId } from './game/regions';
 import { isLevelUnlocked } from './game/state';
 import { useGame } from './game/store';
 import { LEVEL_CONFIGS } from './levels';
+import { HudHoldContext, type Celebration } from './components/celebration';
 
 function Intro() {
   const { state, dispatch } = useGame();
@@ -20,11 +21,7 @@ function Intro() {
   return (
     <div className="reward" style={{ background: 'radial-gradient(circle at center, rgba(32,61,50,.55), rgba(10,18,13,.92) 70%)' }}>
       <div className="card parchment" style={{ width: 'min(600px, 100%)', textAlign: 'left' }}>
-        <div className="kicker" style={{ textAlign: 'center' }}>
-          A chronicle begins
-        </div>
         <h1 style={{ textAlign: 'center', color: 'var(--forest-deep)', fontSize: 'clamp(1.6rem, 5vw, 2.3rem)', margin: '6px 0 2px' }}>The Kingdom of Discreta</h1>
-        <div className="divider" />
         <p className="story">
           Once, the laws of mathematics held Discreta together. Roads joined every village; temples stood in perfect symmetry; crystals glowed with the power of the fields.
         </p>
@@ -32,9 +29,10 @@ function Intro() {
           Then came <b style={{ color: 'var(--purple)' }}>the Chaos</b>. Roads crumbled, symmetries shattered, and the old order fell into fog. Only a ruler who truly <i>understands</i> the laws can restore them.
         </p>
         <p className="story">The crown has passed to you. Your journey begins in Graphoria, the land of roads.</p>
-        <label style={{ display: 'block', margin: '14px 0 6px', fontFamily: 'var(--font-title)', fontSize: '.8rem', letterSpacing: '.1em' }}>WHAT IS YOUR NAME, RULER?</label>
+        <label htmlFor="ruler-name" style={{ display: 'block', margin: '18px 0 6px', fontWeight: 600 }}>What is your name, ruler?</label>
         <div className="row">
           <input
+            id="ruler-name"
             value={name}
             maxLength={24}
             onChange={(e) => setName(e.target.value)}
@@ -69,6 +67,8 @@ export function App() {
   const [region, setRegion] = useState<RegionId | null>(null);
   const [locked, setLocked] = useState<RegionId | null>(null);
   const [level, setLevel] = useState<LevelId | null>(null);
+  const [celebration, setCelebration] = useState<Celebration | null>(null);
+  const [hold, setHold] = useState(false);
 
   const openQuests = QUESTS.filter((q) => q.kind === 'main' && q.level && !state.quests.includes(q.id) && isLevelUnlocked(state, q.level)).length;
 
@@ -79,21 +79,33 @@ export function App() {
   };
 
   return (
+    <HudHoldContext.Provider value={{ hold, from: hold ? celebration?.before ?? null : null }}>
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
       {!region && <KingdomMap onOpenRegion={(id) => setRegion(id)} onLockedRegion={(id) => setLocked(id)} />}
-      {region === 'graphoria' && !level && <RegionView onPlay={(id) => setLevel(id)} onBack={() => setRegion(null)} />}
+      {region === 'graphoria' && !level && (
+        <RegionView
+          onPlay={(id) => setLevel(id)}
+          onBack={() => setRegion(null)}
+          celebration={celebration}
+          onLanded={() => setHold(false)}
+          onCelebrationDone={() => {
+            setCelebration(null);
+            setHold(false);
+          }}
+        />
+      )}
 
       {!level && state.introSeen && (
         <>
-          <PlayerHUD />
-          <NavBar
+          {view === 'map' && <PlayerHUD />}
+          {!celebration && <NavBar
             view={view}
             questBadge={openQuests}
             onChange={(v) => {
               if (v === 'map') setRegion(null);
               setView(v);
             }}
-          />
+          />}
         </>
       )}
 
@@ -117,9 +129,24 @@ export function App() {
         />
       )}
 
-      {level && <ChallengeShell key={level} config={LEVEL_CONFIGS[level]} onExit={() => setLevel(null)} />}
+      {level && (
+        <ChallengeShell
+          key={level}
+          config={LEVEL_CONFIGS[level]}
+          onExit={(c) => {
+            if (c) {
+              setCelebration(c);
+              setHold(true);
+              setRegion('graphoria');
+              setView('map');
+            }
+            setLevel(null);
+          }}
+        />
+      )}
       <Toasts />
       {!state.introSeen && <Intro />}
     </div>
+    </HudHoldContext.Provider>
   );
 }

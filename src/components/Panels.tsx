@@ -1,20 +1,19 @@
 import { Amount, Icon } from '../art/icons';
-import { useState, type ReactNode } from 'react';
-import { BUILDINGS, LEVELS, levelFromXp, titleForLevel, type LevelId } from '../game/content';
+import { useEffect, useState, type ReactNode } from 'react';
+import { buildingById, levelById, levelFromXp, titleForLevel, type LevelId } from '../game/content';
 import { CODEX } from '../game/codex';
-import { QUESTS, type QuestKind } from '../game/quests';
+import { QUESTS, type QuestDef, type QuestKind } from '../game/quests';
 import { REGIONS, regionById, type RegionId } from '../game/regions';
 import { ACHIEVEMENTS, isLevelUnlocked, isRegionUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
 
-export function Drawer({ title, sub, onClose, children, kicker }: { title: string; sub?: string; kicker?: string; onClose: () => void; children: ReactNode }) {
+export function Drawer({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: ReactNode }) {
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div className="drawer parchment" role="dialog" aria-label={title}>
+      <div className="drawer parchment" role="dialog" aria-label={title} style={{ width: 'min(600px, calc(100vw - 32px))', bottom: 'auto', maxHeight: 'calc(100% - 180px)' }}>
         <header>
           <div>
-            {kicker && <div className="kicker">{kicker}</div>}
             <h2>{title}</h2>
             {sub && <div className="sub">{sub}</div>}
           </div>
@@ -29,231 +28,301 @@ export function Drawer({ title, sub, onClose, children, kicker }: { title: strin
 }
 
 /* ------------------------------------------------------------------ */
+/* Full-screen places (Quest Log, Academy, Chronicle)                   */
+/* ------------------------------------------------------------------ */
 
-const KIND_INFO: Record<QuestKind, { label: string; blurb: string }> = {
-  main: { label: 'Main quests', blurb: 'Advance the story and restore the realm.' },
-  side: { label: 'Side quests', blurb: 'Optional challenges in the Graph Lab of the Royal Academy.' },
-  discovery: { label: 'Discovery quests', blurb: 'Questions to explore. Experiment in the Graph Lab until you find out.' },
-};
-
-export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: () => void }) {
-  const { state } = useGame();
-  const [kind, setKind] = useState<QuestKind>('main');
-  const [hint, setHint] = useState<string | null>(null);
-  const list = QUESTS.filter((q) => q.kind === kind);
+export function Screen({ title, sub, onClose, className, children }: { title: string; sub?: string; onClose: () => void; className?: string; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
-    <Drawer title="Quest Log" kicker="The Royal Ledger" sub="Every quest is solved with mathematics." onClose={onClose}>
-      <div className="tabs">
-        {(Object.keys(KIND_INFO) as QuestKind[]).map((k) => {
-          const qs = QUESTS.filter((q) => q.kind === k);
-          return (
-            <button key={k} className={k === kind ? 'active' : ''} onClick={() => setKind(k)}>
-              {KIND_INFO[k].label} · {qs.filter((q) => state.quests.includes(q.id)).length}/{qs.length}
-            </button>
-          );
-        })}
-      </div>
-      <p className="muted" style={{ marginTop: 0 }}>
-        {KIND_INFO[kind].blurb}
-      </p>
-      {list.map((q) => {
-        const done = state.quests.includes(q.id);
-        const lvlOpen = q.level ? isLevelUnlocked(state, q.level) : true;
-        return (
-          <div key={q.id} style={{ display: 'flex', gap: 14, padding: '12px 0', borderBottom: '1px dotted rgba(143,106,44,.5)', opacity: lvlOpen ? 1 : 0.55 }}>
-            <div style={{ width: 30, display: 'grid', placeItems: 'start center', paddingTop: 2, color: 'var(--forest-ink)' }}>
-              <Icon name={done ? 'check' : !lvlOpen ? 'lock' : kind} size={24} style={done ? { color: 'var(--ok)' } : undefined} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: 'var(--font-title)', fontWeight: 700, color: 'var(--forest-deep)' }}>{q.title}</div>
-              <div style={{ fontSize: '.92rem' }}>{q.objective}</div>
-              <div className="row" style={{ marginTop: 6 }}>
-                {q.level ? (
-                  <span className="chip">Restores {LEVELS.find((l) => l.id === q.level)!.title}</span>
-                ) : (
-                  <span className="chip">
-                    <Amount icon="gold" value={q.reward.gold} /> <Amount icon="knowledge" value={q.reward.knowledge} /> <Amount icon="xp" value={q.reward.xp} />
-                  </span>
-                )}
-                {q.hint && !done && (
-                  <button className="btn small ghost" onClick={() => setHint(hint === q.id ? null : q.id)}>
-                    <Icon name="hint" size={14} /> Hint
-                  </button>
-                )}
-              </div>
-              {hint === q.id && <div className="hint">{q.hint}</div>}
-            </div>
-            <div>
-              {q.level && lvlOpen && (
-                <button className="btn small" onClick={() => onPlay(q.level!)}>
-                  {done ? 'Replay' : 'Go'}
-                </button>
-              )}
-              {!q.level && !done && (
-                <button className="btn small ghost" onClick={onLab}>
-                  Open Lab
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </Drawer>
+    <div className={`screen ${className ?? ''}`} role="region" aria-label={title}>
+      <header className="screen-head">
+        <button className="btn small forest" onClick={onClose}>
+          <Icon name="back" size={14} /> Kingdom
+        </button>
+        <div className="screen-title">
+          <h1>{title}</h1>
+          {sub && <p>{sub}</p>}
+        </div>
+      </header>
+      <div className="screen-body">{children}</div>
+    </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
+
+function rewardText(q: QuestDef) {
+  return (
+    <>
+      <Amount icon="gold" value={q.reward.gold} /> <Amount icon="knowledge" value={q.reward.knowledge} /> <Amount icon="xp" value={q.reward.xp} />
+    </>
+  );
+}
+
+function QuestEntry({ q, action }: { q: QuestDef; action: ReactNode }) {
+  const { state } = useGame();
+  const [hint, setHint] = useState(false);
+  const done = state.quests.includes(q.id);
+  const open = q.level ? isLevelUnlocked(state, q.level) : true;
+  return (
+    <li className={`quest ${done ? 'done' : ''} ${open ? '' : 'locked'}`}>
+      <span className="quest-mark">
+        <Icon name={done ? 'check' : !open ? 'lock' : q.kind} size={20} />
+      </span>
+      <div className="quest-text">
+        <h3>{q.title}</h3>
+        <p>{q.objective}</p>
+        <p className="quest-meta">
+          {q.level ? <>Restores the {buildingById(levelById(q.level).building).name}</> : rewardText(q)}
+          {q.hint && !done && (
+            <button className="text-btn" onClick={() => setHint((h) => !h)}>
+              <Icon name="hint" size={14} /> {hint ? 'Hide the hint' : 'A hint'}
+            </button>
+          )}
+        </p>
+        {hint && <p className="quest-hint">{q.hint}</p>}
+      </div>
+      <div className="quest-act">{action}</div>
+    </li>
+  );
+}
+
+export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: () => void }) {
+  const { state } = useGame();
+  const main = QUESTS.filter((q) => q.kind === 'main');
+  const nextMain = main.find((q) => !state.quests.includes(q.id) && q.level && isLevelUnlocked(state, q.level));
+  const count = (k: QuestKind) => {
+    const qs = QUESTS.filter((q) => q.kind === k);
+    return `${qs.filter((q) => state.quests.includes(q.id)).length} of ${qs.length}`;
+  };
+  const labAction = (q: QuestDef) =>
+    state.quests.includes(q.id) ? null : (
+      <button className="text-btn" onClick={onLab}>
+        Open the Lab
+      </button>
+    );
+  return (
+    <Screen title="Quest Log" sub="Every quest is solved with mathematics." onClose={onClose} className="screen-quests">
+      <div className="book">
+        <section className="page">
+          <header className="page-head">
+            <h2>The main road</h2>
+            <span>{count('main')} complete</span>
+          </header>
+          <ol className="quest-list">
+            {main.map((q) => {
+              const done = state.quests.includes(q.id);
+              const open = q.level && isLevelUnlocked(state, q.level);
+              return (
+                <QuestEntry
+                  key={q.id}
+                  q={q}
+                  action={
+                    !open ? (
+                      <span className="muted">Locked</span>
+                    ) : q === nextMain ? (
+                      <button className="btn small" onClick={() => onPlay(q.level!)}>
+                        Play
+                      </button>
+                    ) : (
+                      <button className="text-btn" onClick={() => onPlay(q.level!)}>
+                        {done ? 'Replay' : 'Play'}
+                      </button>
+                    )
+                  }
+                />
+              );
+            })}
+          </ol>
+        </section>
+        <section className="page">
+          <header className="page-head">
+            <h2>Side quests</h2>
+            <span>{count('side')} complete</span>
+          </header>
+          <p className="page-note">Built in the Graph Lab of the Royal Academy. They complete themselves when your graph qualifies.</p>
+          <ol className="quest-list">
+            {QUESTS.filter((q) => q.kind === 'side').map((q) => (
+              <QuestEntry key={q.id} q={q} action={labAction(q)} />
+            ))}
+          </ol>
+          <header className="page-head">
+            <h2>Discoveries</h2>
+            <span>{count('discovery')} found</span>
+          </header>
+          <p className="page-note">Open questions. Experiment in the Lab until you find out.</p>
+          <ol className="quest-list">
+            {QUESTS.filter((q) => q.kind === 'discovery').map((q) => (
+              <QuestEntry key={q.id} q={q} action={labAction(q)} />
+            ))}
+          </ol>
+        </section>
+      </div>
+    </Screen>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function RegionBanner({ id }: { id: RegionId }) {
+  const { state } = useGame();
+  const r = regionById(id);
+  const p = regionProgress(state, id);
+  const open = isRegionUnlocked(state, id);
+  const cloth = open ? r.accent : '#6b6175';
+  const h = 120;
+  const fill = Math.round(h * p);
+  return (
+    <figure className={`region-banner ${open ? '' : 'sealed'}`}>
+      <svg viewBox="0 0 90 160" width="90" height="160" aria-hidden>
+        <defs>
+          <linearGradient id={`fog-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3b2f48" stopOpacity="0.2" />
+            <stop offset="1" stopColor="#59466d" stopOpacity="0.75" />
+          </linearGradient>
+          <clipPath id={`cloth-${id}`}>
+            <path d="M12 14 H78 V134 L45 118 L12 134Z" />
+          </clipPath>
+        </defs>
+        <line x1="4" y1="12" x2="86" y2="12" stroke="#5a4330" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="4" cy="12" r="4" fill="#c69b52" />
+        <circle cx="86" cy="12" r="4" fill="#c69b52" />
+        <g clipPath={`url(#cloth-${id})`}>
+          <rect x="0" y="0" width="90" height="160" fill={cloth} />
+          <rect x="0" y="0" width="90" height="160" fill="#16291f" opacity="0.35" />
+          <rect x="0" y={134 - fill} width="90" height={fill} fill={cloth} />
+          {fill > 0 && <line x1="12" y1={134 - fill} x2="78" y2={134 - fill} stroke="#e2bf78" strokeWidth="1.5" strokeDasharray="3 3" />}
+          {!open && <rect x="0" y="0" width="90" height="160" fill={`url(#fog-${id})`} />}
+        </g>
+        <path d="M12 14 H78 V134 L45 118 L12 134Z" fill="none" stroke="#2c241a" strokeWidth="1.5" />
+        <path d="M18 20 H72 V128 L45 113 L18 128Z" fill="none" stroke="#e2bf78" strokeWidth="0.8" opacity="0.7" />
+        <text x="45" y="62" textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="26" fill="#f3e8d0" opacity="0.92">
+          {r.name[0]}
+        </text>
+      </svg>
+      <figcaption>
+        <b>{r.name}</b>
+        <span>{!open ? 'Sealed by the Chaos' : r.playable ? `${Math.round(p * 100)}% restored` : 'Awaits a future chapter'}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function WaxSeal({ got }: { got: boolean }) {
+  return (
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden className="wax-seal">
+      {got ? (
+        <>
+          <path d="M23 3c4 0 5 3 8 4s6 0 8 3-1 6 0 9 4 5 3 8-5 3-6 6 0 6-3 8-6 1-9 2-4 4-8 4-5-3-8-4-6 0-8-3 1-6 0-9-4-5-3-8 5-3 6-6 0-6 3-8 6-1 9-2 4-4 8-4z" fill="#8f3a30" />
+          <circle cx="23" cy="23" r="12" fill="none" stroke="#c46a5c" strokeWidth="1.2" />
+          <path d="M23 15l2.4 5 5.4.6-4 3.7 1.1 5.4-4.9-2.8-4.9 2.8 1.1-5.4-4-3.7 5.4-.6z" fill="#c46a5c" />
+        </>
+      ) : (
+        <circle cx="23" cy="23" r="17" fill="none" stroke="#8f6a2c" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.6" />
+      )}
+    </svg>
+  );
+}
 
 export function ProgressOverview({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useGame();
   const lv = levelFromXp(state.xp);
   const [confirmReset, setConfirmReset] = useState(false);
   const [name, setName] = useState(state.rulerName);
+  const solo = Object.values(state.levels).filter((l) => l?.noHints).length;
+  const pred = state.predictions;
   return (
-    <Drawer title="The Chronicle" kicker="Annals of your reign" onClose={onClose}>
-      <div className="row" style={{ gap: 24, alignItems: 'flex-start' }}>
-        <div style={{ flex: '1 1 260px' }}>
-          <div className="kicker">Ruler</div>
-          <div className="row" style={{ margin: '4px 0' }}>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onBlur={() => dispatch({ type: 'setName', name })}
-              maxLength={24}
-              aria-label="Ruler name"
-              style={{ font: 'inherit', fontFamily: 'var(--font-title)', fontWeight: 700, padding: '4px 8px', border: '1px solid rgba(143,106,44,.5)', background: 'rgba(255,250,235,.5)', borderRadius: 4, width: 170 }}
-            />
-            <span className="story" style={{ fontSize: '1.05rem' }}>
-              of Discreta
-            </span>
+    <Screen title="The Chronicle" sub="The annals of your reign, as the scribes record them." onClose={onClose} className="screen-chronicle">
+      <article className="folio parchment">
+        <header className="folio-head">
+          <div className="ruler-name">
+            <input value={name} style={{ width: `${Math.max(4, name.length) + 1.5}ch` }} onChange={(e) => setName(e.target.value)} onBlur={() => dispatch({ type: 'setName', name })} maxLength={24} aria-label="Ruler name" />
+            <span>of Discreta</span>
           </div>
-          <div className="story">
-            Level {lv.level} · {titleForLevel(lv.level)}
-          </div>
-          <div className="xpbar" style={{ width: '100%', height: 8, margin: '6px 0' }}>
+          <p className="story">
+            {titleForLevel(lv.level)} · level {lv.level}
+          </p>
+          <div className="xpbar" style={{ width: '100%', maxWidth: 360, height: 6 }}>
             <i style={{ width: `${(100 * lv.into) / lv.span}%` }} />
           </div>
-          <div className="muted">
-            {lv.into} / {lv.span} XP to the next level
-          </div>
-        </div>
-        <div style={{ flex: '1 1 260px' }}>
-          <div className="kicker">Learning</div>
-          <table className="ledger">
-            <tbody>
-              <tr>
-                <td>Predictions made</td>
-                <td className="num">
-                  {state.predictions.correct} correct of {state.predictions.total}
-                </td>
-              </tr>
-              <tr>
-                <td>Codex entries studied</td>
-                <td className="num">
-                  {state.conceptsRead.length} / {CODEX.length}
-                </td>
-              </tr>
-              <tr>
-                <td>Challenges without hints</td>
-                <td className="num">{Object.values(state.levels).filter((l) => l?.noHints).length}</td>
-              </tr>
-              <tr>
-                <td>Quests completed</td>
-                <td className="num">
-                  {state.quests.length} / {QUESTS.length}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+          <p className="muted">
+            {lv.span - lv.into} more experience until level {lv.level + 1}.
+          </p>
+        </header>
 
-      <div className="divider" />
-      <div className="kicker" style={{ marginBottom: 6 }}>
-        The five regions
-      </div>
-      {REGIONS.map((r) => {
-        const p = regionProgress(state, r.id);
-        const open = isRegionUnlocked(state, r.id);
-        return (
-          <div key={r.id} className="row" style={{ padding: '6px 0' }}>
-            <span style={{ width: 120, fontFamily: 'var(--font-title)', fontWeight: 700, color: open ? 'var(--forest-deep)' : 'var(--purple)' }}>{r.name}</span>
-            <span className="muted" style={{ width: 120 }}>
-              {r.subject}
+        <p className="annal">
+          {pred.total === 0 ? (
+            <>You have not yet made a prediction. </>
+          ) : (
+            <>
+              You have made {pred.total} prediction{pred.total === 1 ? '' : 's'}, and {pred.correct} came true.{' '}
+            </>
+          )}
+          You have studied {state.conceptsRead.length} of {CODEX.length} entries in the Royal Codex and completed {state.quests.length} of {QUESTS.length} quests.{' '}
+          {solo > 0 ? <>You solved {solo === 1 ? 'one challenge' : `${solo} challenges`} without the Royal Scholar's help.</> : <>The Royal Scholar has helped with every challenge so far.</>}
+        </p>
+
+        <section>
+          <h2>The five regions</h2>
+          <div className="banners">
+            {REGIONS.map((r) => (
+              <RegionBanner key={r.id} id={r.id} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2>Seals of honour</h2>
+          <p className="muted">
+            {state.achievements.length} of {ACHIEVEMENTS.length} earned
+          </p>
+          <ul className="seal-grid">
+            {ACHIEVEMENTS.map((a) => {
+              const got = state.achievements.includes(a.id);
+              return (
+                <li key={a.id} className={got ? 'got' : ''}>
+                  <WaxSeal got={got} />
+                  <div>
+                    <b>{a.title}</b>
+                    <span>{a.description}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <footer className="folio-foot">
+          <span className="muted">Your reign is saved automatically in this browser.</span>
+          {!confirmReset ? (
+            <button className="text-btn" onClick={() => setConfirmReset(true)}>
+              Begin a new reign…
+            </button>
+          ) : (
+            <span className="row" style={{ gap: 14 }}>
+              <span style={{ color: 'var(--danger)', fontSize: '.9rem' }}>Erase all progress?</span>
+              <button
+                className="btn small ghost"
+                onClick={() => {
+                  dispatch({ type: 'reset' });
+                  setConfirmReset(false);
+                  onClose();
+                }}
+              >
+                Yes, start over
+              </button>
+              <button className="text-btn" onClick={() => setConfirmReset(false)}>
+                Keep my reign
+              </button>
             </span>
-            <div className="xpbar" style={{ flex: 1, minWidth: 80, height: 8, marginTop: 0 }}>
-              <i style={{ width: `${p * 100}%` }} />
-            </div>
-            <span className={`chip ${open ? (r.playable ? 'ok' : '') : 'purple'}`}>{!open ? 'Sealed by Chaos' : r.playable ? `${Math.round(p * 100)}%` : 'Coming soon'}</span>
-          </div>
-        );
-      })}
-
-      <div className="divider" />
-      <div className="kicker" style={{ marginBottom: 6 }}>
-        Achievements · {state.achievements.length}/{ACHIEVEMENTS.length}
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 10 }}>
-        {ACHIEVEMENTS.map((a) => {
-          const got = state.achievements.includes(a.id);
-          return (
-            <div key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'center', opacity: got ? 1 : 0.5 }}>
-              <svg width="40" height="40" viewBox="0 0 40 40" style={{ flexShrink: 0 }} aria-hidden>
-                <circle cx="20" cy="20" r="18" fill={got ? '#c69b52' : '#b9b0a0'} stroke={got ? '#6e5020' : '#77766c'} strokeWidth="2" />
-                <circle cx="20" cy="20" r="13" fill="none" stroke={got ? '#f1dca6' : '#d3cbbb'} strokeWidth="1" />
-                <path d="M20 10l3 6.5 7 .7-5.3 4.7 1.6 6.9L20 25.3l-6.3 3.5 1.6-6.9L10 17.2l7-.7z" fill={got ? '#203d32' : '#8f877a'} />
-              </svg>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: '.88rem' }}>{a.title}</div>
-                <div className="muted" style={{ fontSize: '.78rem', lineHeight: 1.3 }}>
-                  {a.description}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="divider" />
-      <div className="kicker" style={{ marginBottom: 6 }}>
-        Buildings
-      </div>
-      <div className="row">
-        {BUILDINGS.map((b) => (
-          <span key={b.id} className={`chip ${state.buildings[b.id] ? 'ok' : ''}`}>
-            {b.name}: {b.tiers[state.buildings[b.id]]}
-          </span>
-        ))}
-      </div>
-
-      <div className="divider" />
-      <div className="row">
-        <span className="muted">Progress is saved automatically in this browser.</span>
-        <span className="spacer" />
-        {!confirmReset ? (
-          <button className="btn small ghost" onClick={() => setConfirmReset(true)}>
-            Begin a new reign…
-          </button>
-        ) : (
-          <>
-            <span style={{ color: 'var(--danger)', fontSize: '.88rem' }}>Erase all progress?</span>
-            <button
-              className="btn small"
-              onClick={() => {
-                dispatch({ type: 'reset' });
-                setConfirmReset(false);
-                onClose();
-              }}
-            >
-              Yes, start over
-            </button>
-            <button className="btn small ghost" onClick={() => setConfirmReset(false)}>
-              Cancel
-            </button>
-          </>
-        )}
-      </div>
-    </Drawer>
+          )}
+        </footer>
+      </article>
+    </Screen>
   );
 }
 
@@ -265,35 +334,30 @@ export function LockedRegionPanel({ id, onClose, onEnter }: { id: RegionId; onCl
   const open = isRegionUnlocked(state, id);
   const req = r.requires ? regionById(r.requires) : null;
   return (
-    <Drawer title={r.name} kicker={r.epithet} sub={r.subject} onClose={onClose}>
+    <Drawer title={r.name} sub={`${r.epithet} · ${r.subject}`} onClose={onClose}>
       <p className="story" style={{ marginTop: 4 }}>
         {r.blurb}
       </p>
       {!open && req && (
-        <div className="feedback warn">
-          <span className="ft">Sealed by the Chaos</span>
-          To lift the fog, first restore <b>{req.name}</b> ({req.subject}) completely. The knowledge you gain there is the key: {req.concepts.slice(0, 3).join(', ').toLowerCase()} and more.
-          <div className="xpbar" style={{ width: '100%', height: 8, marginTop: 8 }}>
+        <>
+          <h3 className="ledger-head" style={{ color: 'var(--purple)' }}>Sealed by the Chaos</h3>
+          <p>
+            To lift the fog, first restore <b>{req.name}</b> ({req.subject}) completely. The knowledge you gain there is the key: {req.concepts.slice(0, 3).join(', ').toLowerCase()} and more.
+          </p>
+          <div className="xpbar" style={{ width: '100%', maxWidth: 360, height: 6 }}>
             <i style={{ width: `${regionProgress(state, req.id) * 100}%` }} />
           </div>
-        </div>
+          <p className="muted">{Math.round(regionProgress(state, req.id) * 100)}% of {req.name} restored</p>
+        </>
       )}
       {open && !r.playable && (
-        <div className="feedback">
-          <span className="ft">The fog is thinning…</span>
-          The road to {r.name} lies open, but its scholars are still deciphering the ruins. This region arrives in a future chapter of the chronicle.
-        </div>
+        <>
+          <h3 className="ledger-head">The fog is thinning</h3>
+          <p>The road to {r.name} lies open, but its scholars are still deciphering the ruins. This region arrives in a future chapter of the chronicle.</p>
+        </>
       )}
-      <div className="kicker" style={{ margin: '12px 0 6px' }}>
-        Knowledge required to restore {r.name}
-      </div>
-      <div className="row">
-        {r.concepts.map((c) => (
-          <span key={c} className="chip purple">
-            {c}
-          </span>
-        ))}
-      </div>
+      <h3 className="ledger-head">What {r.name} will teach</h3>
+      <p>{r.concepts.join(' · ')}</p>
       {open && r.playable && (
         <div style={{ marginTop: 16 }}>
           <button className="btn" onClick={onEnter}>

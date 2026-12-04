@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { Icon } from '../art/icons';
-import { levelById, type LevelId } from '../game/content';
-import { computeRewards, type LevelResult, type RewardLine } from '../game/state';
+import { LEVELS, levelById, type LevelId } from '../game/content';
+import { computeRewards, type LevelResult } from '../game/state';
 import { useGame } from '../game/store';
 import { BoardNoteContext, type Feedback } from './boardNote';
 import { ExplanationPanel } from './ExplanationPanel';
-import { RewardScreen } from './RewardScreen';
+import type { Celebration } from './celebration';
 
 export type { Feedback };
 
@@ -92,7 +92,7 @@ const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
 
 const EMPTY_MARKS: PredictionMarks = { count: null, vertices: [], edge: null, none: false };
 
-export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit: () => void }) {
+export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit: (c?: Celebration) => void }) {
   const { state, dispatch } = useGame();
   const def = levelById(config.id);
   const [phase, setPhase] = useState<Phase>('story');
@@ -106,7 +106,6 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const [exam, setExam] = useState<string | null>(null);
   const [examLocked, setExamLocked] = useState(false);
   const [codexOpen, setCodexOpen] = useState(false);
-  const [rewards, setRewards] = useState<{ lines: RewardLine[]; result: LevelResult } | null>(null);
   const [sideEl, setSideEl] = useState<HTMLElement | null>(null);
 
   const complete = useCallback((o: Outcome) => setOutcome((cur) => cur ?? o), []);
@@ -158,12 +157,19 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       bonuses,
       signature: outcome?.signature,
     };
-    setRewards({ lines: computeRewards(state, result), result });
-  };
-
-  const finish = () => {
-    if (rewards) dispatch({ type: 'completeLevel', result: rewards.result, rewards: rewards.lines });
-    onExit();
+    const lines = computeRewards(state, result);
+    const firstTime = !state.levels[config.id];
+    const celebration: Celebration = {
+      level: config.id,
+      title: def.title,
+      building: def.building,
+      firstTime,
+      castle: firstTime && state.buildings.castle === 0 && LEVELS.every((l) => l.id === config.id || !!state.levels[l.id]),
+      lines,
+      before: { gold: state.gold, knowledge: state.knowledge, prosperity: state.prosperity, xp: state.xp },
+    };
+    dispatch({ type: 'completeLevel', result, rewards: lines });
+    onExit(celebration);
   };
 
   const phaseIdx = PHASES.findIndex((ph) => ph.id === phase);
@@ -176,7 +182,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
           <Experiment api={api} />
         </BoardNoteContext.Provider>
         <div className="board-topbar">
-          <button className="btn small forest" onClick={onExit}>
+          <button className="btn small forest" onClick={() => onExit()}>
             <Icon name="back" size={14} /> Graphoria
           </button>
           <button className="btn small forest" onClick={() => setCodexOpen(true)}>
@@ -357,7 +363,6 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       </aside>
 
       {codexOpen && <ExplanationPanel conceptId={def.concept} onClose={() => setCodexOpen(false)} />}
-      {rewards && <RewardScreen title={def.title} lines={rewards.lines} firstTime={!state.levels[config.id]} building={def.building} onDone={finish} />}
     </div>
   );
 }

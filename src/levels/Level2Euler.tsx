@@ -243,7 +243,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
               <h3>Optional: the Ferry Charter</h3>
               <p>The king wishes the courier could return home. You may build one extra road. Where must it go?</p>
               <button
-                className="btn small"
+                className="btn small ghost"
                 onClick={() => {
                   setMode('pick-road');
                   setRoute([]);

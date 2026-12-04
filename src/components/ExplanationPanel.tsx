@@ -33,7 +33,7 @@ export function CodexEntryView({ conceptId }: { conceptId: string }) {
         {tab === 'example' && <p style={{ marginTop: 0 }}>{c.example}</p>}
         {tab === 'theorem' && (
           <div>
-            <div className="kicker">{c.theorem.name}</div>
+            <h3 style={{ color: 'var(--forest-deep)' }}>{c.theorem.name}</h3>
             <p style={{ fontWeight: 500 }}>{c.theorem.statement}</p>
             {c.theorem.why && (
               <p className="muted">
@@ -75,13 +75,10 @@ export function ExplanationPanel({ conceptId, onClose }: { conceptId: string; on
         </header>
         <div className="body">
           <CodexEntryView conceptId={id} />
-          <div className="divider" />
-          <div className="kicker" style={{ marginBottom: 6 }}>
-            Related entries
-          </div>
-          <div className="row">
+          <h3 className="ledger-head">Related entries</h3>
+          <div className="row" style={{ gap: '6px 18px' }}>
             {CODEX.filter((x) => x.id !== id).map((x) => (
-              <button key={x.id} className="btn small ghost" onClick={() => setId(x.id)}>
+              <button key={x.id} className="text-btn" onClick={() => setId(x.id)}>
                 {x.title}
               </button>
             ))}

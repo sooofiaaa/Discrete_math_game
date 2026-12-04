@@ -72,7 +72,7 @@ export function computeRewards(s: GameState, r: LevelResult): RewardLine[] {
   const prev = s.levels[r.level];
   const lines: RewardLine[] = [];
   if (!prev) {
-    lines.push({ label: `${def.title} restored`, gold: def.reward.gold, knowledge: def.reward.knowledge, xp: def.reward.xp });
+    lines.push({ label: 'Challenge complete', gold: def.reward.gold, knowledge: def.reward.knowledge, xp: def.reward.xp });
   } else {
     lines.push({ label: 'Practice run', xp: 20 });
   }

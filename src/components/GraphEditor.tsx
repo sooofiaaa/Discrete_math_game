@@ -264,14 +264,12 @@ export function GraphEditor() {
   };
 
   const Prop = ({ ok, label, why }: { ok: boolean | null; label: string; why: string }) => (
-    <div style={{ display: 'flex', gap: 8, padding: '5px 0', borderBottom: '1px dotted rgba(143,106,44,.4)' }}>
-      <span style={{ width: 18, color: ok ? 'var(--ok)' : ok === false ? 'var(--danger)' : 'var(--stone)', paddingTop: 1 }}>{ok === null ? '–' : <Icon name={ok ? 'check' : 'cross'} size={14} />}</span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 600, fontSize: '.88rem' }}>{label}</div>
-        <div className="muted" style={{ fontSize: '.78rem', lineHeight: 1.35 }}>
-          {why}
-        </div>
+    <div className={`prop ${ok ? 'yes' : ok === false ? 'no' : 'na'}`}>
+      <div className="prop-head">
+        <b>{label}</b>
+        <span>{ok === null ? '—' : ok ? 'yes' : 'no'}</span>
       </div>
+      <p>{why}</p>
     </div>
   );
 
@@ -281,10 +279,12 @@ export function GraphEditor() {
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 290px', gap: 18 }} className="lab-grid">
       <div>
         <div className="row" style={{ marginBottom: 8 }}>
+          <div className="seg" role="group" aria-label="Tool">
           {(['build', 'erase', 'path'] as Tool[]).map((t) => (
             <button
               key={t}
-              className={`btn small ${tool === t ? '' : 'ghost'}`}
+              className={tool === t ? 'on' : ''}
+              aria-pressed={tool === t}
               onClick={() => {
                 setTool(t);
                 setSel(null);
@@ -294,6 +294,7 @@ export function GraphEditor() {
               <Icon name={t === 'build' ? 'build' : t === 'erase' ? 'erase' : 'path'} size={14} /> {t === 'build' ? 'Build' : t === 'erase' ? 'Erase' : 'Shortest path'}
             </button>
           ))}
+          </div>
           <span className="spacer" />
           <label className="row" style={{ fontSize: '.86rem', cursor: 'pointer', gap: 6 }}>
             <input
@@ -399,12 +400,12 @@ export function GraphEditor() {
                   return sp ? `Shortest path ${sp.path.join(' → ')} has length ${sp.distance}.` : `No path from ${pathPair[0]} to ${pathPair[1]} — they lie in different components.`;
                 })())}
         </p>
-        <div className="row" style={{ marginTop: 4 }}>
-          <span className="kicker">Presets</span>
+        <div className="presets">
+          <span className="muted">Start from</span>
           {PRESETS.map((p) => (
             <button
               key={p.name}
-              className="btn small ghost"
+              className="text-btn"
               onClick={() => {
                 setLab(p.make());
                 setEdited(false);
@@ -420,12 +421,10 @@ export function GraphEditor() {
       </div>
 
       <div>
-        <div className="kicker">Properties</div>
-        <div className="row" style={{ margin: '6px 0', gap: 6 }}>
-          <span className="chip">|V| = {n}</span>
-          <span className="chip">|E| = {m}</span>
-          <span className="chip">components: {comps.length}</span>
-        </div>
+        <h3>Properties</h3>
+        <p className="lab-counts">
+          <span className="math">|V| = {n}</span> · <span className="math">|E| = {m}</span> · {comps.length} component{comps.length === 1 ? '' : 's'}
+        </p>
         {!g.directed && (
           <div className="muted" style={{ fontSize: '.8rem', marginBottom: 4 }}>
             Degrees ({degSeq.join(', ') || '—'}) sum to {degSeq.reduce((a, b) => a + b, 0)} = 2·{m}. Odd-degree vertices: {oddCount}.
@@ -477,10 +476,8 @@ export function GraphEditor() {
         />
         {!g.directed && <Prop ok={m === 0 ? null : bridgeList.length === 0} label="Bridgeless" why={bridgeList.length ? `${bridgeList.length} bridge(s): removing one disconnects the graph.` : 'Every edge lies on a cycle.'} />}
 
-        <div className="kicker" style={{ marginTop: 12 }}>
-          Highlight
-        </div>
-        <div className="row" style={{ marginTop: 6, gap: 6 }}>
+        <h3 style={{ marginTop: 14 }}>Highlight</h3>
+        <div className="seg wrap" role="group" aria-label="Highlight" style={{ marginTop: 6 }}>
           {(
             [
               ['none', 'None'],
@@ -492,7 +489,7 @@ export function GraphEditor() {
           )
             .filter(([k]) => !(g.directed && (k === 'euler' || k === 'bridges')))
             .map(([k, label]) => (
-              <button key={k} className={`btn small ${hl === k ? '' : 'ghost'}`} onClick={() => setHl(k)}>
+              <button key={k} className={hl === k ? 'on' : ''} aria-pressed={hl === k} onClick={() => setHl(k)}>
                 {label}
               </button>
             ))}

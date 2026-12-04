@@ -154,7 +154,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
                     </button>
                   ))}
                   <button
-                    className="btn small"
+                    className="btn small ghost"
                     style={{ marginTop: 10 }}
                     disabled={!testGuess}
                     onClick={() => {
