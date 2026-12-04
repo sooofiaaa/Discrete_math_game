@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useNarrow } from './useNarrow';
 import { Icon } from '../art/icons';
-import { BoardNoteContext } from './boardNote';
+import { BoardNoteContext, BoardOverlayContext } from './boardNote';
 import { ArtDefs, Castle, Village } from '../art/sprites';
 import { BOARD_H, BOARD_W, GraphoriaTerrain, LOCATIONS, riverCrossings } from '../art/GraphoriaTerrain';
 
@@ -219,6 +219,7 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
           <Road key={e.id} e={e} />
         ))}
         {overlay}
+        <FocusUnder />
         {[...vertices]
           .sort((a, b) => LOCATIONS[a.id].y - LOCATIONS[b.id].y)
           .map((v) => (
@@ -230,11 +231,66 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
               onClick={onVertexClick ? () => onVertexClick(v.id) : undefined}
             />
           ))}
+        <GuessMarks />
         {top}
         <rect x="-500" y="-300" width={BOARD_W + 1000} height={BOARD_H + 600} fill="url(#vignette)" pointerEvents="none" />
       </svg>
       <BoardNote svgRef={svgRef} />
     </>
+  );
+}
+
+/** Glow under the places and roads the story or the explanation is talking about. */
+function FocusUnder() {
+  const { focus } = useContext(BoardOverlayContext);
+  if (!focus) return null;
+  return (
+    <g pointerEvents="none" className="focus-layer">
+      {focus.edges?.map(([a, b]) => {
+        const p = LOCATIONS[a],
+          q = LOCATIONS[b];
+        if (!p || !q) return null;
+        return <line key={a + b} x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="focus-road" />;
+      })}
+      {focus.vertices?.map((id) => {
+        const l = LOCATIONS[id];
+        if (!l) return null;
+        return (
+          <g key={id} transform={`translate(${l.x} ${l.y})`}>
+            <ellipse rx="62" ry="34" cy="6" className="focus-place" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** The player's prediction, kept on the map as small violet pennants and a dashed line. */
+function GuessMarks() {
+  const { guess } = useContext(BoardOverlayContext);
+  if (!guess) return null;
+  return (
+    <g pointerEvents="none" className="guess-layer">
+      {guess.edges?.map(([a, b]) => {
+        const p = LOCATIONS[a],
+          q = LOCATIONS[b];
+        if (!p || !q) return null;
+        return <line key={a + b} x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="guess-road" />;
+      })}
+      {guess.vertices?.map((id) => {
+        const l = LOCATIONS[id];
+        if (!l) return null;
+        const left = l.kind === 'castle' ? -44 : -36;
+        return (
+          <g key={id} transform={`translate(${l.x + left} ${l.y - 8})`}>
+            <title>Your prediction</title>
+            <line x1="0" y1="0" x2="0" y2="-34" stroke="#3e2f20" strokeWidth="2" />
+            <path d="M0 -34 H-18 L-14 -27 L-18 -20 H0Z" fill="#59466d" stroke="#2c241a" strokeWidth="0.8" />
+            <circle cx="-8" cy="-27" r="2" fill="#e2bf78" />
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
@@ -274,20 +330,25 @@ function BoardNote({ svgRef }: { svgRef: RefObject<SVGSVGElement> }) {
 
   if (!note) return null;
   const anchored = !!(note.at && pos);
+  const story = note.kind === 'story';
   return (
     <div
-      key={note.title + (note.at ?? '')}
-      className={`board-note tone-${note.tone} ${anchored ? (pos!.below ? 'below' : 'above') : 'floating'}`}
+      key={note.key ?? (note.title ?? '') + (note.at ?? '')}
+      className={`board-note tone-${note.tone} ${story ? 'story-note' : ''} ${anchored ? (pos!.below ? 'below' : 'above') : 'floating'}`}
       style={anchored ? { left: pos!.x, top: pos!.y } : undefined}
       role="status"
     >
-      <button className="board-note-close" onClick={dismiss} aria-label="Dismiss note">
-        <Icon name="cross" size={11} />
-      </button>
-      <div className="board-note-title">
-        <Icon name={NOTE_ICON[note.tone]} size={16} />
-        {note.title}
-      </div>
+      {!story && (
+        <button className="board-note-close" onClick={dismiss} aria-label="Dismiss note">
+          <Icon name="cross" size={11} />
+        </button>
+      )}
+      {note.title && (
+        <div className="board-note-title">
+          <Icon name={NOTE_ICON[note.tone]} size={16} />
+          {note.title}
+        </div>
+      )}
       {note.body && <div className="board-note-body">{note.body}</div>}
     </div>
   );

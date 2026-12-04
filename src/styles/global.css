@@ -1109,24 +1109,51 @@ h4 {
 }
 .stage-tabs {
   display: flex;
-  gap: 18px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--stone);
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(143, 106, 44, 0.35);
 }
 .stage-tabs span {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--stone);
-  padding: 0 0 7px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-tabs span + span::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: rgba(119, 118, 108, 0.6);
+  margin-right: 2px;
+}
+.stage-tabs span i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 0.68rem;
+  border: 1px solid rgba(119, 118, 108, 0.7);
 }
 .stage-tabs span.done {
   color: var(--ink-soft);
 }
+.stage-tabs span.done i {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--parchment-light);
+}
 .stage-tabs span.on {
   color: var(--forest-deep);
   font-weight: 600;
-  border-bottom-color: var(--gold-deep);
+}
+.stage-tabs span.on i {
+  background: var(--gold);
+  border-color: var(--gold-deep);
+  color: #2a1e0c;
 }
 .challenge .side h3 {
   font-family: var(--font-story);
@@ -2337,4 +2364,183 @@ h4 {
 .leave-confirm .text-btn {
   color: var(--gold-bright);
   border-bottom-color: rgba(226, 191, 120, 0.5);
+}
+
+/* ================================================================== */
+/* Challenge flow: story on the map, prediction kept, explained map     */
+/* ================================================================== */
+
+.board-note.story-note {
+  padding: 14px 18px 12px;
+  width: 340px;
+}
+.board-note.story-note.floating {
+  width: min(460px, calc(100% - 24px));
+}
+.story-text {
+  font-family: var(--font-story);
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+.story-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.story-dots {
+  display: inline-flex;
+  gap: 5px;
+  margin-right: auto;
+}
+.story-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(143, 106, 44, 0.35);
+}
+.story-dots i.on {
+  background: var(--gold-deep);
+}
+
+.focus-road {
+  stroke: #f2b441;
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: 0.6;
+  filter: drop-shadow(0 0 6px rgba(242, 180, 65, 0.9));
+  animation: focus-breathe 2.2s ease-in-out infinite;
+}
+.focus-place {
+  fill: rgba(242, 180, 65, 0.32);
+  stroke: #d99a2b;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 6px rgba(242, 180, 65, 0.9));
+  animation: focus-breathe 2.2s ease-in-out infinite;
+}
+@keyframes focus-breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+.guess-road {
+  stroke: #59466d;
+  stroke-width: 3;
+  stroke-dasharray: 9 7;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.prediction-tag {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 300px);
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: rgba(243, 232, 208, 0.92);
+  border: 1px solid rgba(89, 70, 109, 0.45);
+  color: var(--ink);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+.prediction-tag b {
+  color: var(--purple);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prediction-tag .pennant {
+  flex-shrink: 0;
+  width: 10px;
+  height: 12px;
+  background: var(--purple);
+  clip-path: polygon(0 0, 100% 0, 75% 50%, 100% 100%, 0 100%);
+}
+
+.figure-steps {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 8px;
+}
+.figure-steps li + li {
+  margin-top: 4px;
+}
+.figure-steps button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  padding: 6px 8px 6px 10px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  line-height: 1.45;
+  border-radius: 0 4px 4px 0;
+}
+.figure-steps button:hover {
+  background: rgba(198, 155, 82, 0.1);
+}
+.figure-steps button.on {
+  color: var(--ink);
+  border-left-color: var(--gold-deep);
+  background: rgba(226, 191, 120, 0.2);
+}
+.figure-steps .num {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1px solid rgba(143, 106, 44, 0.6);
+  color: var(--gold-deep);
+}
+.figure-steps button.on .num {
+  background: var(--gold);
+  border-color: var(--gold-deep);
+  color: #2a1e0c;
+}
+
+@media (max-width: 560px) {
+  .prediction-tag {
+    top: 50px;
+    max-width: calc(100% - 20px);
+  }
+  .board-note.story-note.floating,
+  .board-note.story-note {
+    width: auto;
+  }
+  .story-panel {
+    margin: 4px 0 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(143, 106, 44, 0.3);
+  }
+  .story-panel .story-controls {
+    justify-content: flex-start;
+  }
+  .story-panel .story-dots {
+    margin-right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-road,
+  .focus-place {
+    animation: none;
+  }
 }

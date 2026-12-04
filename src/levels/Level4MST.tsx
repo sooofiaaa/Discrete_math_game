@@ -1,7 +1,7 @@
 import { Icon } from '../art/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { componentIndex, components, edgeSetSignature, findCycle, findImprovingSwap, isTree, kruskal, makeGraph, totalWeight, withEdges, type Graph } from '../math/graph';
+import { componentIndex, components, edgeSetSignature, findCycle, findImprovingSwap, isTree, kruskal, makeGraph, totalWeight, treePath, withEdges, type Graph } from '../math/graph';
 import { BANNER_COLORS, GraphBoard, LOCATIONS, type BoardEdge, type BoardVertex } from '../components/GraphBoard';
 import type { ExperimentApi, LevelConfig } from '../components/ChallengeShell';
 import { useGame } from '../game/store';
@@ -189,14 +189,21 @@ function Experiment({ api }: { api: ExperimentApi }) {
 
 export const level4: LevelConfig = {
   id: 'g4-mst',
-  story: (
-    <>
-      Graphoria lives again — but the Chaos gnawed through the treasury too. To restore Castle Discreta, every settlement must be linked by permanent stone roads.
-      <br />
-      <br />
-      The royal engineers have priced every possible road. Spend as little gold as possible: any coin saved will rebuild the Golden Treasury.
-    </>
-  ),
+  story: [
+    {
+      text: 'Graphoria lives again, but the Chaos gnawed through the treasury too. Castle Discreta can only be restored once every settlement is linked by permanent stone roads.',
+      at: 'C',
+      focus: { vertices: ['C'] },
+    },
+    {
+      text: 'The royal engineers have priced every possible road. The numbers on the map are their costs in gold.',
+      focus: { edges: G.edges.map((e) => [e.u, e.v] as [string, string]) },
+    },
+    {
+      text: `Building all of them would cost ${ALL_COST} gold. Spend as little as you can: every coin saved will rebuild the Golden Treasury.`,
+      at: 'D',
+    },
+  ],
   objective: 'Choose roads so that all six settlements are connected, at the lowest total cost.',
   predict: {
     kind: 'edge',
@@ -206,7 +213,7 @@ export const level4: LevelConfig = {
     describe: (id) => `${roadName(id)} (${G.edges.find((e) => e.id === id)!.w} gold)`,
     explain: (
       <>
-        The safest choice is the cheapest road of all, <b>Dunmore – Castle Discreta</b> for 2 gold. A single road can never close a loop, and any network that left it out could swap it in for a dearer road and get cheaper. Building greedily, cheapest first and skipping loops, is <b>Kruskal's algorithm</b>, and it always produces the cheapest network.
+        The safest choice is the cheapest road of all, <b>Dunmore – Castle Discreta</b> for 2 gold. A single road can never close a loop, and any network that left it out could swap it in for a dearer road and get cheaper.
       </>
     ),
   },
@@ -230,26 +237,46 @@ export const level4: LevelConfig = {
     ),
   },
   Experiment,
-  discover: () => (
-    <div>
-      <h3>Why your network is optimal</h3>
-      <p>
-        A <b>minimum spanning tree</b> connects all vertices with least total weight. Kruskal's algorithm considers roads cheapest-first and keeps each one unless it closes a cycle:
-      </p>
-      <table className="ledger">
-        <tbody>
-          {MST.steps.map((s) => (
-            <tr key={s.edge.id} style={{ opacity: s.accepted ? 1 : 0.6 }}>
-              <td>{roadName(s.edge.id)}</td>
-              <td className="num">{s.edge.w}</td>
-              <td>{s.accepted ? 'joins two groups' : 'would close a loop'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted">
-        Total: <b>{MST.weight} gold</b>. Why it cannot be beaten: if some spanning tree skipped one of these roads <i>e</i>, adding <i>e</i> would create a cycle on which <i>e</i> is not the most expensive road — removing that dearer road gives a cheaper tree (the <b>cycle property</b>).
-      </p>
-    </div>
-  ),
+  discover: () => {
+    const pair = (e: { u: string; v: string }) => [e.u, e.v] as [string, string];
+    const kept = MST.steps.filter((st) => st.accepted).map((st) => st.edge);
+    const skipped = MST.steps.filter((st) => !st.accepted).map((st) => st.edge);
+    const road = (e: { id: string; w?: number }) => `${roadName(e.id)} (${e.w})`;
+    const [ac] = skipped;
+    // The loop the skipped road would close: it plus the tree's path between its ends.
+    const loop = treePath(withEdges(G, MST.tree), ac.u, ac.v) ?? [];
+    return {
+      title: 'Why your network is the cheapest',
+      steps: [
+        {
+          text: (
+            <>
+              <b>Kruskal's algorithm</b> looks at the roads cheapest first and keeps each one that joins two separate groups: {kept.slice(0, 3).map(road).join(', ')}.
+            </>
+          ),
+          focus: { edges: kept.slice(0, 3).map(pair) },
+        },
+        {
+          text: (
+            <>
+              {kept.slice(3).map(road).join(' and ')} bring in the last settlements. Five roads for six places, {MST.weight} gold in all: a <b>minimum spanning tree</b>.
+            </>
+          ),
+          focus: { edges: kept.map(pair) },
+        },
+        {
+          text: <>Every other road would join two places that are already connected, closing a loop. Kruskal skips them all.</>,
+          focus: { edges: skipped.map(pair) },
+        },
+        {
+          text: (
+            <>
+              Take {road(ac)}. Adding it would close the loop lit on the map, and it is the dearest road on that loop. Any network that used it could swap it for a cheaper road on the loop and save gold. This rule, the <b>cycle property</b>, is why no network can beat yours.
+            </>
+          ),
+          focus: { edges: [pair(ac), ...loop.map(pair)] },
+        },
+      ],
+    };
+  },
 };

@@ -1,13 +1,27 @@
-import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { Icon } from '../art/icons';
 import { LEVELS, levelById, type LevelId } from '../game/content';
 import { computeRewards, type LevelResult } from '../game/state';
 import { useGame } from '../game/store';
-import { BoardNoteContext, type Feedback } from './boardNote';
+import { BoardNoteContext, BoardOverlayContext, type Feedback, type Focus } from './boardNote';
 import { ExplanationPanel } from './ExplanationPanel';
 import type { Celebration } from './celebration';
+import { useNarrow } from './useNarrow';
 
-export type { Feedback };
+export type { Feedback, Focus };
+
+/** One beat of the opening story, told on the map beside the place it is about. */
+export interface StoryBeat {
+  text: ReactNode;
+  at?: string;
+  focus?: Focus;
+}
+
+/** One step of the Discover explanation, with the part of the map it points at. */
+export interface DiscoverStep {
+  text: ReactNode;
+  focus?: Focus;
+}
 
 export interface Bonus {
   id: string;
@@ -73,13 +87,13 @@ export interface Question {
 
 export interface LevelConfig {
   id: LevelId;
-  story: ReactNode;
+  story: StoryBeat[];
   objective: ReactNode;
   predict: PredictConfig;
   hints: ReactNode[];
   exam: Question;
   Experiment: ComponentType<{ api: ExperimentApi }>;
-  discover: (o: Outcome, bonuses: Bonus[]) => ReactNode;
+  discover: (o: Outcome, bonuses: Bonus[]) => { title: string; steps: DiscoverStep[] };
 }
 
 const PHASES: { id: Phase; label: string }[] = [
@@ -98,6 +112,8 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const [phase, setPhase] = useState<Phase>('story');
   const [marks, setMarks] = useState<PredictionMarks>(EMPTY_MARKS);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [beat, setBeat] = useState(0);
+  const [step, setStep] = useState(0);
   const [hintsShown, setHintsShown] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -148,6 +164,57 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
 
   const Experiment = config.Experiment;
 
+  const beats = config.story;
+  const lastBeat = beat >= beats.length - 1;
+  const nextBeat = useCallback(() => (beat >= beats.length - 1 ? setPhase('predict') : setBeat((b) => b + 1)), [beat, beats.length]);
+  useEffect(() => {
+    if (phase !== 'story') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement))) nextBeat();
+      if (e.key === 'ArrowLeft') setBeat((b) => Math.max(0, b - 1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, nextBeat]);
+
+  const storyNote: Feedback = {
+    kind: 'story',
+    tone: 'info',
+    key: `beat-${beat}`,
+    at: beats[beat]?.at,
+    body: (
+      <>
+        <p className="story-text">{beats[beat]?.text}</p>
+        <div className="story-controls">
+          <span className="story-dots" aria-label={`Part ${beat + 1} of ${beats.length}`}>
+            {beats.map((_, i) => (
+              <i key={i} className={i === beat ? 'on' : ''} />
+            ))}
+          </span>
+          {beat > 0 && (
+            <button className="text-btn" onClick={() => setBeat((b) => b - 1)}>
+              Back
+            </button>
+          )}
+          <button className="btn small" onClick={nextBeat} autoFocus>
+            {lastBeat ? 'To the prediction' : 'Next'}
+          </button>
+        </div>
+      </>
+    ),
+  };
+
+  const guess: Focus | null =
+    phase === 'experiment' || phase === 'discover'
+      ? p.kind === 'vertices'
+        ? { vertices: marks.vertices }
+        : p.kind === 'edge' && marks.edge
+          ? { edges: [marks.edge.split('-') as [string, string]] }
+          : null
+      : null;
+  const discovery = phase === 'discover' && outcome ? config.discover(outcome, bonuses) : null;
+  const focus: Focus | null = phase === 'story' ? beats[beat]?.focus ?? null : discovery ? discovery.steps[step]?.focus ?? null : null;
+
   const claim = () => {
     const result: LevelResult = {
       level: config.id,
@@ -174,14 +241,24 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   };
 
   const phaseIdx = PHASES.findIndex((ph) => ph.id === phase);
-  const note = phase === 'experiment' ? feedback : null;
+  // On phones the note would cover most of the map, so the story is told in the panel below it instead.
+  const narrow = useNarrow();
+  const note = phase === 'story' ? (narrow ? null : storyNote) : phase === 'experiment' ? feedback : null;
 
   return (
     <div className="challenge">
       <div className="board">
-        <BoardNoteContext.Provider value={{ note, dismiss: () => setFeedback(null) }}>
-          <Experiment api={api} />
-        </BoardNoteContext.Provider>
+        <BoardOverlayContext.Provider value={{ focus, guess }}>
+          <BoardNoteContext.Provider value={{ note, dismiss: () => setFeedback(null) }}>
+            <Experiment api={api} />
+          </BoardNoteContext.Provider>
+        </BoardOverlayContext.Provider>
+        {(phase === 'experiment' || phase === 'discover') && (
+          <div className="prediction-tag" title="Your prediction stays marked on the map">
+            <span className="pennant" aria-hidden />
+            You predicted <b>{predictionText}</b>
+          </div>
+        )}
         <div className="board-topbar">
           <div className="leave">
             <button className="btn small forest" onClick={() => (phase === 'story' ? onExit() : setConfirmLeave((c) => !c))} aria-expanded={confirmLeave}>
@@ -217,6 +294,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
           <nav className="stage-tabs" aria-label="Challenge stages">
             {PHASES.map((ph, i) => (
               <span key={ph.id} className={i === phaseIdx ? 'on' : i < phaseIdx ? 'done' : ''} aria-current={i === phaseIdx ? 'step' : undefined}>
+                <i>{i < phaseIdx ? '✓' : i + 1}</i>
                 {ph.label}
               </span>
             ))}
@@ -225,13 +303,13 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
 
         {phase === 'story' && (
           <>
-            <div className="story">{config.story}</div>
             <p className="objective-line">
               <Icon name="objective" size={18} />
               <span>{config.objective}</span>
             </p>
-            <button className="btn stage-action" onClick={() => setPhase('predict')}>
-              Begin
+            {narrow ? <div className="story-panel">{storyNote.body}</div> : <p className="muted">The story unfolds on the map.</p>}
+            <button className="text-btn" onClick={() => setPhase('predict')}>
+              Skip to the prediction
             </button>
           </>
         )}
@@ -260,7 +338,6 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
               className="btn stage-action"
               disabled={!predictionReady}
               onClick={() => {
-                dispatch({ type: 'prediction', correct: predictionCorrect });
                 setPhase('experiment');
               }}
             >
@@ -282,7 +359,11 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
         {phase === 'experiment' && (
           <>
             {outcome ? (
-              <button className="btn stage-action" style={{ marginTop: 14 }} onClick={() => setPhase('discover')}>
+              <button className="btn stage-action" style={{ marginTop: 14 }} onClick={() => {
+                  // Score the prediction only now, when Discover reveals the verdict.
+                  dispatch({ type: 'prediction', correct: predictionCorrect });
+                  setPhase('discover');
+                }}>
                 Continue to Discovery
               </button>
             ) : (
@@ -329,7 +410,28 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
                 You predicted <b>{predictionText}</b>. {p.explain}
               </p>
             </section>
-            <section className="principle">{config.discover(outcome, bonuses)}</section>
+            {discovery && (
+              <section className="principle">
+                <h3>{discovery.title}</h3>
+                <ol className="figure-steps">
+                  {discovery.steps.map((st, i) => (
+                    <li key={i}>
+                      <button className={i === step ? 'on' : ''} aria-current={i === step ? 'step' : undefined} onClick={() => setStep(i)}>
+                        <span className="num">{i + 1}</span>
+                        <span>{st.text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                {step < discovery.steps.length - 1 ? (
+                  <button className="text-btn" onClick={() => setStep((n) => n + 1)}>
+                    Show the next step on the map
+                  </button>
+                ) : (
+                  <p className="muted">Tap any step to see it on the map again.</p>
+                )}
+              </section>
+            )}
             <button className="text-btn" onClick={() => setCodexOpen(true)}>
               <Icon name="codex" size={15} /> Read the full Codex entry
             </button>

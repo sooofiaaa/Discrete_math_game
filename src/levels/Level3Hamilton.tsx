@@ -1,9 +1,10 @@
 import { Icon } from '../art/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { degree, eulerInfo, findHamiltonianPath, isHamiltonianCycle, isHamiltonianPath, makeGraph, neighbours, traceTrail, type Graph } from '../math/graph';
+import { eulerInfo, findHamiltonianPath, isHamiltonianCycle, isHamiltonianPath, makeGraph, neighbours, traceTrail, type Graph } from '../math/graph';
 import { GraphBoard, LOCATIONS, type BoardEdge, type BoardVertex } from '../components/GraphBoard';
 import type { ExperimentApi, LevelConfig } from '../components/ChallengeShell';
+import { edgesAlong } from '../components/boardNote';
 import { useGame } from '../game/store';
 
 const V = ['A', 'T', 'D', 'E', 'B', 'C'];
@@ -196,14 +197,21 @@ const odd = eulerInfo(G).odd;
 
 export const level3: LevelConfig = {
   id: 'g3-hamilton',
-  story: (
-    <>
-      Long ago, each new ruler made a <i>Royal Progress</i>: a journey sleeping one night in every settlement of Graphoria — never twice in the same place, lest the others feel slighted.
-      <br />
-      <br />
-      The old route was lost in the Chaos. The heralds have mapped the roads that remain. Find a progress worthy of a ruler.
-    </>
-  ),
+  story: [
+    {
+      text: 'Long ago, each new ruler made a Royal Progress: a journey sleeping one night in every settlement of Graphoria.',
+      focus: { vertices: V },
+    },
+    {
+      text: 'Never twice in the same place, lest the others feel slighted. The castle, too, must host the ruler exactly once.',
+      at: 'C',
+      focus: { vertices: ['C'] },
+    },
+    {
+      text: 'The old route was lost in the Chaos. The heralds have mapped the roads that remain. Find a progress worthy of a ruler.',
+      focus: { edges: PAIRS },
+    },
+  ],
   objective: 'Trace a route that visits every village and the castle exactly once. Bonus: return to where you began.',
   predict: {
     kind: 'count',
@@ -238,18 +246,42 @@ export const level3: LevelConfig = {
     ),
   },
   Experiment,
-  discover: (_o, bonuses) => (
-    <div>
-      <h3>Hamiltonian paths</h3>
-      <p>
-        A <b>Hamiltonian path</b> visits every vertex exactly once; a <b>Hamiltonian cycle</b> also returns to its start. They concern <i>vertices</i>, while Euler trails concern <i>edges</i>.
-      </p>
-      <p className="muted" style={{ margin: '4px 0' }}>
-        This network has {odd.length} odd-degree vertices ({odd.map(name).join(', ')}), so the courier of the Royal Delivery would fail here — yet the king's progress succeeds using just 5 of 9 roads
-        {bonuses.some((b) => b.id === 'cycle') ? ', and even closes into a cycle of 6 roads' : ''}. Dirac's theorem gives a <i>sufficient</i> condition (every degree ≥ n/2), but no simple test is known that is both necessary and sufficient.
-      </p>
-      <p className="muted">Degrees here: {V.map((v) => `${name(v).split(' ')[0]} ${degree(G, v)}`).join(' · ')}.</p>
-    </div>
-  ),
+  discover: (o, bonuses) => {
+    const sig = o.signature ?? '';
+    const cycle = sig.startsWith('cycle:');
+    const route = (cycle ? sig.slice(6) : sig).split('');
+    const walked = edgesAlong(cycle ? [...route, route[0]] : route);
+    const loop = bonuses.some((b) => b.id === 'cycle');
+    return {
+      title: 'Hamiltonian paths',
+      steps: [
+        {
+          text: (
+            <>
+              Your progress visited all six settlements exactly once, using {walked.length} of the 9 roads. A route through every <i>vertex</i> exactly once is a <b>Hamiltonian path</b>
+              {loop ? <>; yours returns home, so it is a <b>Hamiltonian cycle</b>.</> : '.'}
+            </>
+          ),
+          focus: { edges: walked },
+        },
+        {
+          text: (
+            <>
+              Here {odd.length} settlements ({odd.map(name).join(', ')}) have an odd number of roads, so the courier's Euler trail is impossible on this map. Yet the king's route exists: the two problems are different.
+            </>
+          ),
+          focus: { vertices: odd },
+        },
+        {
+          text: (
+            <>
+              Unlike Euler's, no simple count decides whether a Hamiltonian path exists. Dirac's theorem gives one <i>sufficient</i> condition: if every vertex has degree at least <span className="math">n/2</span> (here 3), a Hamiltonian cycle exists. Brookmere has only two roads, so the theorem says nothing about this map, yet a route exists anyway.
+            </>
+          ),
+          focus: { vertices: ['B'] },
+        },
+      ],
+    };
+  },
 };
 

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { componentIndex, components, edgeKey, edgeSetSignature, findCycle, isConnected, isTree, makeGraph, removeEdge, type Graph } from '../math/graph';
 import { BANNER_COLORS, GraphBoard, LOCATIONS, type BoardEdge, type BoardVertex } from '../components/GraphBoard';
 import type { ExperimentApi, LevelConfig } from '../components/ChallengeShell';
+import { edgesFromSignature } from '../components/boardNote';
 import { useGame } from '../game/store';
 
 const V = ['A', 'T', 'D', 'E', 'B'];
@@ -216,14 +217,20 @@ function Experiment({ api }: { api: ExperimentApi }) {
 
 export const level1: LevelConfig = {
   id: 'g1-connect',
-  story: (
-    <>
-      When the Chaos swept through Graphoria, the enchanted roads crumbled to dust. Ashford, Thornwick, Dunmore, Elmstead and Brookmere now stand alone, their banners each a different colour, their markets empty.
-      <br />
-      <br />
-      Gold is scarce. The council begs you: reconnect every village — but do not build a single road more than you must.
-    </>
-  ),
+  story: [
+    {
+      text: 'When the Chaos swept through Graphoria, the enchanted roads crumbled to dust.',
+      focus: { vertices: ['A', 'T', 'D', 'E', 'B'] },
+    },
+    {
+      text: 'Ashford, Thornwick, Dunmore, Elmstead and Brookmere now stand alone. Each flies its own banner, and their markets are empty.',
+      at: 'T',
+      focus: { vertices: ['A', 'T', 'D', 'E', 'B'] },
+    },
+    {
+      text: 'Gold is scarce. The council begs you: reconnect every village, but do not build a single road more than you must.',
+    },
+  ],
   objective: 'Connect all five villages so every village can reach every other, using the fewest possible roads.',
   predict: {
     kind: 'count',
@@ -258,15 +265,33 @@ export const level1: LevelConfig = {
     ),
   },
   Experiment,
-  discover: () => (
-    <div>
-      <h3>Connected graphs and trees</h3>
-      <p>
-        A graph is <b>connected</b> if there is a path between every pair of vertices. A connected graph with no cycles is a <b>tree</b>.
-      </p>
-      <p className="muted" style={{ margin: '4px 0' }}>
-        Your network is a tree on 5 vertices with 4 edges. In general: <b>every tree on n vertices has exactly n − 1 edges</b>, and every connected graph on n vertices has <i>at least</i> n − 1. Adding any road to your tree would create exactly one cycle; removing any road would disconnect it.
-      </p>
-    </div>
-  ),
+  discover: (o) => {
+    const built = edgesFromSignature(o.signature);
+    return {
+      title: 'Connected graphs and trees',
+      steps: [
+        {
+          text: (
+            <>
+              Your roads join all five villages, so the graph is <b>connected</b>: there is a path between every pair of vertices.
+            </>
+          ),
+          focus: { vertices: V, edges: built },
+        },
+        {
+          text: (
+            <>
+              It has no loop anywhere, so it is a <b>tree</b>. Five villages, four roads: every tree on <span className="math">n</span> vertices has exactly{' '}
+              <span className="math">n − 1</span> edges.
+            </>
+          ),
+          focus: { edges: built },
+        },
+        {
+          text: <>Each road is the only link between two parts of the kingdom. Remove this one and the villages split into two groups; add any new road and it closes exactly one loop.</>,
+          focus: { edges: built.slice(0, 1) },
+        },
+      ],
+    };
+  },
 };

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { degree, edgeKey, eulerInfo, findEulerTrail, makeGraph, traceTrail, type Graph } from '../math/graph';
 import { GraphBoard, LOCATIONS, type BoardEdge, type BoardVertex } from '../components/GraphBoard';
 import type { ExperimentApi, LevelConfig } from '../components/ChallengeShell';
+import { edgesAlong } from '../components/boardNote';
 import { useGame } from '../game/store';
 
 const V = ['A', 'T', 'B', 'C', 'D', 'E'];
@@ -281,14 +282,21 @@ function Experiment({ api }: { api: ExperimentApi }) {
 
 export const level2: LevelConfig = {
   id: 'g2-euler',
-  story: (
-    <>
-      With the villages reconnected, the King has a sealed parcel that must be shown on <i>every</i> road of the realm, so that all may see the roads are safe again.
-      <br />
-      <br />
-      But the courier's horse is old. Walking the same road twice would be an insult to the villages that lie along it.
-    </>
-  ),
+  story: [
+    {
+      text: 'With the villages reconnected, the King has a sealed parcel that must be shown on every road of the realm, so that all may see the roads are safe again.',
+      at: 'C',
+      focus: { edges: BASE },
+    },
+    {
+      text: "But the courier's horse is old. Walking the same road twice would be an insult to the villages along it.",
+      at: 'B',
+    },
+    {
+      text: 'So the courier must travel every road exactly once, in one continuous journey.',
+      focus: { edges: BASE },
+    },
+  ],
   objective: 'Trace one continuous route that travels every road exactly once.',
   predict: {
     kind: 'vertices',
@@ -299,7 +307,7 @@ export const level2: LevelConfig = {
     describe: (m) => (m.none ? 'nowhere' : m.vertices.map(name).join(', ')),
     explain: (
       <>
-        Passing <i>through</i> a village uses roads in pairs (one in, one out). So every village in the middle of the route needs an <b>even</b> number of roads. Here exactly two villages — Ashford and Elmstead — have an odd number, so the route must begin at one and end at the other.
+        The courier can only set out from <b>Ashford</b> or <b>Elmstead</b>, the two villages with an odd number of roads, and the route ends at the other. The steps below show why.
       </>
     ),
   },
@@ -324,17 +332,38 @@ export const level2: LevelConfig = {
     ),
   },
   Experiment,
-  discover: (_o, bonuses) => (
-    <div>
-      <h3>Euler's theorem</h3>
-      <p>
-        In a connected graph, an <b>Euler trail</b> (every edge exactly once) exists iff there are <b>0 or 2</b> vertices of odd degree. An <b>Euler circuit</b> (also returning to the start) exists iff <b>every</b> degree is even.
-      </p>
-      <p className="muted" style={{ margin: '4px 0' }}>
-        Your network had degrees Ashford 3, Thornwick 2, Brookmere 2, Castle 4, Dunmore 2, Elmstead 3 — two odd vertices, so a trail from Ashford to Elmstead (or back) exists, but no circuit.
-        {bonuses.some((b) => b.id === 'circuit') &&
-          ' With the Ferry Charter you joined the two odd villages, making every degree even — and found a circuit.'}
-      </p>
-    </div>
-  ),
+  discover: (o, bonuses) => {
+    const route = (o.signature ?? '').split('');
+    const circuit = bonuses.some((b) => b.id === 'circuit');
+    return {
+      title: "Euler's theorem",
+      steps: [
+        {
+          text: (
+            <>
+              Each time the courier passes <i>through</i> a village, it uses two of its roads: one in, one out. The Castle has four roads, so it can be passed through twice.
+            </>
+          ),
+          focus: { vertices: ['C'], edges: BASE.filter(([a, b]) => a === 'C' || b === 'C') },
+        },
+        {
+          text: (
+            <>
+              So every village in the middle of the route needs an <b>even</b> number of roads. Ashford and Elmstead have three each: one road is always left over, so the route must begin at one and end at the other.
+            </>
+          ),
+          focus: { vertices: ['A', 'E'] },
+        },
+        {
+          text: (
+            <>
+              <b>Euler's theorem.</b> A connected graph has a trail using every edge exactly once when it has <b>0 or 2</b> vertices of odd degree. The trail can return to its start only when <b>every</b> degree is even
+              {circuit ? ', which is exactly what your Ferry Charter road achieved.' : '.'}
+            </>
+          ),
+          focus: { edges: route.length > 1 ? edgesAlong(route) : BASE },
+        },
+      ],
+    };
+  },
 };
