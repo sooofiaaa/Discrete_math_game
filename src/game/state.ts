@@ -1,6 +1,6 @@
-import { BUILDINGS, LEVELS, buildingById, levelById, levelFromXp, type BuildingId, type LevelId } from './content';
+import { BUILDINGS, LEVELS, buildingById, capitalOf, levelById, levelFromXp, type BuildingId, type LevelId } from './content';
 import { QUESTS, questById } from './quests';
-import { REGIONS, type RegionId } from './regions';
+import { REGIONS, regionById, type RegionId } from './regions';
 
 export interface LevelRecord {
   completedAt: number;
@@ -108,7 +108,8 @@ export interface AchievementDef {
   test: (s: GameState) => boolean;
 }
 
-const graphoriaDone = (s: GameState) => LEVELS.filter((l) => l.region === 'graphoria').every((l) => s.levels[l.id]);
+/** Every challenge of the region is complete (planned challenges count, so a region is never done early). */
+export const regionDone = (s: GameState, r: RegionId) => LEVELS.filter((l) => l.region === r).every((l) => s.levels[l.id]);
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first-road', title: 'First Road', description: 'Restore your first challenge.', test: (s) => Object.keys(s.levels).length >= 1 },
@@ -138,7 +139,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     description: 'Discover an alternative solution to a solved challenge.',
     test: (s) => Object.values(s.solutions).some((x) => (x?.length ?? 0) >= 2),
   },
-  { id: 'graphoria', title: 'Sovereign of Graphoria', description: 'Restore all of Graphoria.', test: graphoriaDone },
+  { id: 'graphoria', title: 'Sovereign of Graphoria', description: 'Restore all of Graphoria.', test: (s) => regionDone(s, 'graphoria') },
+  { id: 'symmetria', title: 'Sovereign of Symmetria', description: 'Restore all of Symmetria.', test: (s) => regionDone(s, 'symmetria') },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -180,7 +182,7 @@ function apply(s: GameState, a: Action): ReduceOutput {
       if (!prev) {
         buildings[def.building] = Math.max(1, buildings[def.building]);
         prosperity += def.reward.prosperity;
-        notices.push({ kind: 'level', title: `${buildingById(def.building).name} restored`, detail: 'Prosperity rises across Graphoria.' });
+        notices.push({ kind: 'level', title: `${buildingById(def.building).name} restored`, detail: `Prosperity rises across ${regionById(def.region).name}.` });
       }
       let quests = s.quests;
       const q = QUESTS.find((q) => q.level === result.level);
@@ -188,7 +190,7 @@ function apply(s: GameState, a: Action): ReduceOutput {
         quests = [...quests, q.id];
         notices.push({ kind: 'quest', title: `Main quest complete`, detail: q.title });
       }
-      // Castle restores when every Graphoria level is done
+      // The region's capital restores when every one of its challenges is done
       let next: GameState = {
         ...s,
         gold: s.gold + total.gold,
@@ -208,9 +210,11 @@ function apply(s: GameState, a: Action): ReduceOutput {
           },
         },
       };
-      if (graphoriaDone(next) && next.buildings.castle === 0) {
-        next = { ...next, buildings: { ...next.buildings, castle: 1 }, prosperity: next.prosperity + 20 };
-        notices.push({ kind: 'level', title: 'Castle Discreta restored!', detail: 'The fog over Symmetria begins to thin…' });
+      const capital = capitalOf(def.region);
+      if (regionDone(next, def.region) && next.buildings[capital.id] === 0) {
+        next = { ...next, buildings: { ...next.buildings, [capital.id]: 1 }, prosperity: next.prosperity + 20 };
+        const following = REGIONS.find((r) => r.requires === def.region);
+        notices.push({ kind: 'level', title: `${capital.name} restored!`, detail: following ? `The fog over ${following.name} begins to thin…` : undefined });
       }
       return { state: next, notices };
     }
@@ -281,8 +285,9 @@ export function reduce(s: GameState, a: Action): ReduceOutput {
 /* ------------------------------------------------------------------ */
 
 export function isLevelUnlocked(s: GameState, id: LevelId): boolean {
-  const req = levelById(id).requires;
-  return !req || !!s.levels[req];
+  const def = levelById(id);
+  if (def.ready === false || !isRegionUnlocked(s, def.region)) return false;
+  return !def.requires || !!s.levels[def.requires];
 }
 
 export function regionProgress(s: GameState, id: RegionId): number {

@@ -1482,6 +1482,22 @@ h4 {
 .plank svg {
   transition: transform 0.12s;
 }
+.plank.candle svg rect {
+  fill: #6b6380;
+  stroke: #3b3450;
+}
+.plank.candle .flame {
+  fill: transparent;
+  transition: fill 0.12s;
+}
+.plank.candle.lit svg rect {
+  fill: #efe4cc;
+  stroke: #8f6a2c;
+}
+.plank.candle.lit .flame {
+  fill: #f2b441;
+  filter: drop-shadow(0 0 3px rgba(242, 180, 65, 0.9));
+}
 .plank-label {
   margin-top: 4px;
   font-family: var(--font-story);
@@ -2707,4 +2723,41 @@ svg [tabindex]:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Symmetria: the Turning Seal                                         */
+/* ------------------------------------------------------------------ */
+.seal-bar {
+  gap: 10px;
+  padding: 6px 10px 6px 8px;
+}
+.seal-bar .btn.small {
+  padding: 5px 12px;
+}
+.seal-bar .text-btn {
+  color: var(--parchment);
+}
+.seal-bar .text-btn:disabled {
+  opacity: 0.45;
+}
+.seal-bar .phone-only {
+  display: none;
+}
+@media (max-width: 560px) {
+  .seal-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .seal-bar .btn.small {
+    padding: 5px 8px;
+  }
+  .seal-bar .wide-only {
+    display: none;
+  }
+  .seal-bar .phone-only {
+    display: inline;
+  }
 }

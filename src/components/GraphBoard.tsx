@@ -1,7 +1,7 @@
-import { useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useContext, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useNarrow } from './useNarrow';
-import { Icon } from '../art/icons';
-import { BoardNoteContext, BoardOverlayContext } from './boardNote';
+import { BoardOverlayContext } from './boardNote';
+import { BoardNote } from './MapNote';
 import { ArtDefs, Castle, Village } from '../art/sprites';
 import { BOARD_H, BOARD_W, GraphoriaTerrain, LOCATIONS, riverCrossings } from '../art/GraphoriaTerrain';
 
@@ -278,7 +278,7 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
         {top}
         <rect x="-500" y="-300" width={BOARD_W + 1000} height={BOARD_H + 600} fill="url(#vignette)" pointerEvents="none" />
       </svg>
-      <BoardNote svgRef={svgRef} />
+      <BoardNote svgRef={svgRef} anchors={LOCATIONS} />
     </>
   );
 }
@@ -339,62 +339,5 @@ function GuessMarks() {
 
 /** On phones, crop to the villages and leave room for the top buttons and the status bar. */
 const PHONE_VIEW = '110 -50 780 680';
-
-const NOTE_ICON = { info: 'hint', warn: 'objective', success: 'check' } as const;
-
-/** The current feedback, drawn as a parchment slip pinned beside the place it concerns. */
-function BoardNote({ svgRef }: { svgRef: RefObject<SVGSVGElement> }) {
-  const { note, dismiss } = useContext(BoardNoteContext);
-  const [pos, setPos] = useState<{ x: number; y: number; below: boolean } | null>(null);
-
-  useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg || !note) return;
-    const place = () => {
-      const rect = svg.getBoundingClientRect();
-      if (!note.at || !LOCATIONS[note.at]) return setPos(null);
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return;
-      const loc = LOCATIONS[note.at];
-      const pt = svg.createSVGPoint();
-      pt.x = loc.x;
-      pt.y = loc.y;
-      const p = pt.matrixTransform(ctm);
-      const x = p.x - rect.left;
-      const y = p.y - rect.top;
-      const below = y < 230;
-      setPos({ x: Math.max(170, Math.min(rect.width - 170, x)), y: below ? y + 58 : y - 52, below });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(svg);
-    return () => ro.disconnect();
-  }, [note, svgRef]);
-
-  if (!note) return null;
-  const anchored = !!(note.at && pos);
-  const story = note.kind === 'story';
-  return (
-    <div
-      key={note.key ?? (note.title ?? '') + (note.at ?? '')}
-      className={`board-note tone-${note.tone} ${story ? 'story-note' : ''} ${anchored ? (pos!.below ? 'below' : 'above') : 'floating'}`}
-      style={anchored ? { left: pos!.x, top: pos!.y } : undefined}
-      role="status"
-    >
-      {!story && (
-        <button className="board-note-close" onClick={dismiss} aria-label="Dismiss note">
-          <Icon name="cross" size={11} />
-        </button>
-      )}
-      {note.title && (
-        <div className="board-note-title">
-          <Icon name={NOTE_ICON[note.tone]} size={16} />
-          {note.title}
-        </div>
-      )}
-      {note.body && <div className="board-note-body">{note.body}</div>}
-    </div>
-  );
-}
 
 export { LOCATIONS };

@@ -69,6 +69,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-seal',
+    kind: 'main',
+    title: 'Reset the Temple Seal',
+    objective: 'Find every way the square seal of Symmetria can sit in its frame.',
+    level: 's1-seal',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { Icon } from '../art/icons';
-import { LEVELS, levelById, type LevelId } from '../game/content';
+import { LEVELS, capitalOf, levelById, type LevelId } from '../game/content';
+import { regionById } from '../game/regions';
 import { computeRewards, type LevelResult } from '../game/state';
 import { useGame } from '../game/store';
 import { BoardNoteContext, BoardOverlayContext, type Feedback, type Focus } from './boardNote';
@@ -73,7 +74,14 @@ export type PredictConfig = {
   prompt: ReactNode;
   explain: ReactNode;
 } & (
-  | { kind: 'count'; max: number; unit: [string, string]; correct: (n: number) => boolean }
+  | {
+      kind: 'count';
+      max: number;
+      unit: [string, string];
+      correct: (n: number) => boolean;
+      /** What the counters look like and say: road planks to requisition (default), or temple candles to light. */
+      token?: 'plank' | 'candle';
+    }
   | { kind: 'vertices'; how: string; noneLabel?: string; correct: (m: PredictionMarks) => boolean; describe: (m: PredictionMarks) => ReactNode }
   | { kind: 'edge'; how: string; correct: (id: string) => boolean; describe: (id: string) => ReactNode }
 );
@@ -233,7 +241,10 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       title: def.title,
       building: def.building,
       firstTime,
-      castle: firstTime && state.buildings.castle === 0 && LEVELS.every((l) => l.id === config.id || !!state.levels[l.id]),
+      castle:
+        firstTime &&
+        state.buildings[capitalOf(def.region).id] === 0 &&
+        LEVELS.filter((l) => l.region === def.region).every((l) => l.id === config.id || !!state.levels[l.id]),
       lines,
       before: { gold: state.gold, knowledge: state.knowledge, prosperity: state.prosperity, xp: state.xp },
     };
@@ -263,7 +274,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
         <div className="board-topbar">
           <div className="leave">
             <button className="btn small forest" onClick={() => (phase === 'story' ? onExit() : setConfirmLeave((c) => !c))} aria-expanded={confirmLeave}>
-              <Icon name="back" size={14} /> Graphoria
+              <Icon name="back" size={14} /> {regionById(def.region).name}
             </button>
             {confirmLeave && (
               <div className="leave-confirm forest-panel" role="alertdialog" aria-label="Leave the challenge?">
@@ -284,13 +295,15 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
           </button>
         </div>
         {phase === 'predict' && p.kind === 'count' && (
-          <PlankPicker max={p.max} value={marks.count} unit={p.unit} onPick={(n) => setMarks((m) => ({ ...m, count: n }))} />
+          <PlankPicker max={p.max} value={marks.count} unit={p.unit} token={p.token ?? 'plank'} onPick={(n) => setMarks((m) => ({ ...m, count: n }))} />
         )}
       </div>
 
       <aside className="side parchment">
         <header className="panel-head">
-          <div className="panel-eyebrow">The {ORDINAL[def.order]} challenge of Graphoria</div>
+          <div className="panel-eyebrow">
+            The {ORDINAL[def.order]} challenge of {regionById(def.region).name}
+          </div>
           <h2>{def.title}</h2>
           <nav className="stage-tabs" aria-label="Challenge stages">
             {PHASES.map((ph, i) => (
@@ -320,7 +333,9 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
             <p className="lead">{p.prompt}</p>
             <p className="instruction">
               {p.kind === 'count'
-                ? 'Choose how many road planks to requisition from the quarry, at the foot of the map.'
+                ? p.token === 'candle'
+                  ? 'Light one candle for each way, at the foot of the gate.'
+                  : 'Choose how many road planks to requisition from the quarry, at the foot of the map.'
                 : p.how}
             </p>
             {p.kind === 'vertices' && (
@@ -487,7 +502,24 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
 }
 
 /** A quarry cart of road planks at the foot of the board: click a plank to requisition that many. */
-function PlankPicker({ max, value, unit, onPick }: { max: number; value: number | null; unit: [string, string]; onPick: (n: number) => void }) {
+const TOKENS = {
+  plank: { verb: 'Requisition', empty: 'Choose your planks' },
+  candle: { verb: 'Light', empty: 'Light one candle for each' },
+};
+
+function PlankPicker({
+  max,
+  value,
+  unit,
+  token,
+  onPick,
+}: {
+  max: number;
+  value: number | null;
+  unit: [string, string];
+  token: 'plank' | 'candle';
+  onPick: (n: number) => void;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? value ?? 0;
   return (
@@ -499,25 +531,32 @@ function PlankPicker({ max, value, unit, onPick }: { max: number; value: number 
             role="radio"
             aria-checked={value === n}
             aria-label={`${n} ${n === 1 ? unit[0] : unit[1]}`}
-            className={`plank ${n <= shown ? 'lit' : ''}`}
+            className={`plank ${token} ${n <= shown ? 'lit' : ''}`}
             onMouseEnter={() => setHover(n)}
             onFocus={() => setHover(n)}
             onClick={() => onPick(n)}
           >
-            <svg viewBox="0 0 22 44" width="22" height="44" aria-hidden>
-              <rect x="3" y="2" width="16" height="40" rx="2.5" />
-              <path d="M6 10h10M6 22h10M6 34h10" />
-            </svg>
+            {token === 'plank' ? (
+              <svg viewBox="0 0 22 44" width="22" height="44" aria-hidden>
+                <rect x="3" y="2" width="16" height="40" rx="2.5" />
+                <path d="M6 10h10M6 22h10M6 34h10" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 22 44" width="22" height="44" aria-hidden>
+                <path className="flame" d="M11 2 C15 8 15 12 11 15 C7 12 7 8 11 2Z" />
+                <rect x="6" y="16" width="10" height="26" rx="1.5" />
+              </svg>
+            )}
           </button>
         ))}
       </div>
       <div className="plank-label">
         {shown ? (
           <>
-            Requisition <b>{shown}</b> {shown === 1 ? unit[0] : unit[1]}
+            {TOKENS[token].verb} <b>{shown}</b> {shown === 1 ? unit[0] : unit[1]}
           </>
         ) : (
-          'Choose your planks'
+          TOKENS[token].empty
         )}
       </div>
     </div>

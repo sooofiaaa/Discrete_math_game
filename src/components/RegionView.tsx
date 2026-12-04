@@ -1,69 +1,35 @@
 import { Amount, Icon } from '../art/icons';
 import { useEffect, useRef, useState } from 'react';
-import { ArtDefs, Castle, House, QuestBanner, Village } from '../art/sprites';
-import { BOARD_H, BOARD_W, GraphoriaTerrain, LOCATIONS, riverCrossings } from '../art/GraphoriaTerrain';
-import { BUILDINGS, LEVELS, buildingById, type BuildingId, type LevelId } from '../game/content';
+import { ArtDefs, QuestBanner } from '../art/sprites';
+import { BOARD_H, BOARD_W } from '../art/GraphoriaTerrain';
+import { BUILDINGS, LEVELS, capitalOf, type BuildingId, type LevelId } from '../game/content';
 import { isLevelUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
-import { regionById } from '../game/regions';
+import { regionById, type RegionId } from '../game/regions';
+import { GRAPHORIA_SCENE } from '../scenes/GraphoriaScene';
+import { SYMMETRIA_SCENE } from '../scenes/SymmetriaScene';
+import type { RegionScene } from '../scenes/types';
 import type { Celebration } from './celebration';
 import { useNarrow } from './useNarrow';
 import { RewardMoment } from './RewardMoment';
 
-const BANNER_POS: Record<LevelId, [number, number]> = {
-  'g1-connect': [300, 300],
-  'g2-euler': [330, 215],
-  'g3-hamilton': [365, 395],
-  'g4-mst': [700, 250],
+const SCENES: Partial<Record<RegionId, RegionScene>> = {
+  graphoria: GRAPHORIA_SCENE,
+  symmetria: SYMMETRIA_SCENE,
 };
 
-const BUILDING_POS: Partial<Record<BuildingId, { x: number; y: number; roof: string }>> = {
-  'post-house': { x: 300, y: 70, roof: '#3f6f8a' },
-  waystation: { x: 330, y: 560, roof: '#b0703a' },
-  treasury: { x: 905, y: 240, roof: '#c69b52' },
-};
-
-const FINAL_ROADS: [string, string][] = [
-  ['A', 'T'],
-  ['T', 'C'],
-  ['D', 'C'],
-  ['D', 'E'],
-  ['A', 'B'],
-];
-
-function Building({ id, level, rising }: { id: BuildingId; level: number; rising?: boolean }) {
-  const p = BUILDING_POS[id];
-  if (!p) return null;
-  const b = buildingById(id);
-  return (
-    <g transform={`translate(${p.x} ${p.y})`}>
-      <g filter="url(#shadow)" className={rising ? 'rising' : undefined}>
-        <House x={0} y={0} s={1.6 + 0.15 * Math.max(0, level - 1)} roof={p.roof} ruined={level === 0} smoke={level > 0} />
-        {level >= 2 && <House x={-26} y={6} s={0.9} roof={p.roof} />}
-        {level >= 3 && <House x={26} y={8} s={0.9} roof={p.roof} flip />}
-      </g>
-      <g transform="translate(0 24)" opacity={level ? 1 : 0.75}>
-        <path d={`M${-b.name.length * 3.3 - 10} -8 H${b.name.length * 3.3 + 10} l-4 8 l4 8 H${-b.name.length * 3.3 - 10} l4 -8Z`} fill={level ? '#e8d8b8' : '#cfc6b2'} stroke="#8f6a2c" strokeWidth="0.8" />
-        <text textAnchor="middle" y="3.5" fontSize="9.5" fontFamily="Cinzel" fontWeight="700" fill="#2c241a">
-          {b.name}
-        </text>
-      </g>
-      {level > 0 && (
-        <text y="-46" textAnchor="middle" fontSize="11" fill="#c69b52">
-          {'★'.repeat(level)}
-        </text>
-      )}
-    </g>
-  );
-}
+/** Regions that have a map to show. */
+export const hasScene = (id: RegionId) => !!SCENES[id];
 
 export function RegionView({
+  regionId,
   onPlay,
   onBack,
   celebration,
   onLanded,
   onCelebrationDone,
 }: {
+  regionId: RegionId;
   onPlay: (id: LevelId) => void;
   onBack: () => void;
   celebration: Celebration | null;
@@ -71,7 +37,11 @@ export function RegionView({
   onCelebrationDone: () => void;
 }) {
   const { state, dispatch } = useGame();
-  const region = regionById('graphoria');
+  const region = regionById(regionId);
+  const scene = SCENES[regionId]!;
+  const capital = capitalOf(regionId);
+  const levels = LEVELS.filter((l) => l.region === regionId);
+  const buildings = BUILDINGS.filter((b) => b.region === regionId);
   const wide = typeof window !== 'undefined' && window.innerWidth > 900;
   const narrow = useNarrow();
   const [panel, setPanel] = useState(wide && !celebration);
@@ -82,22 +52,16 @@ export function RegionView({
   // During the first beat of a celebration the restored building is still shown in ruins.
   const ruinNow = !!celebration?.firstTime && cel.phase === 'focus';
   const risingNow = !!celebration?.firstTime && (cel.phase === 'rise' || cel.phase === 'coins');
-  const target = celebration?.building;
-  const restored = !!state.levels['g1-connect'] && !(ruinNow && target === 'village-halls');
-  const castle = ruinNow && celebration?.castle ? 0 : state.buildings.castle;
-  const castleRising = risingNow && !!celebration?.castle;
-  const villagesRising = risingNow && target === 'village-halls';
+  const celebrated = (id: BuildingId) => !!celebration && (id === celebration.building || (celebration.castle && id === capital.id));
+  const level = (id: BuildingId) => (ruinNow && celebrated(id) ? 0 : state.buildings[id]);
+  const rising = (id: BuildingId) => risingNow && celebrated(id);
 
-  // Roads the ruler has actually built
-  const roads = new Map<string, [string, string]>();
-  const l1 = state.solutions['g1-connect']?.[0];
-  if (l1 && restored) for (const k of l1.split('|')) roads.set(k, k.split('-') as [string, string]);
-  if (state.levels['g4-mst']) for (const [a, b] of FINAL_ROADS) roads.set([a, b].sort().join('-'), [a, b]);
-
-  const progress = regionProgress(state, 'graphoria');
+  const progress = regionProgress(state, regionId);
+  const Art = scene.Art;
+  const anchor = (c: Celebration) => anchorFor(scene, c, capital.id);
 
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 10, animation: 'fade .4s', background: '#7d9558' }}>
+    <div style={{ position: 'absolute', inset: 0, zIndex: 10, animation: 'fade .4s', background: scene.background }}>
       <svg
         ref={svgRef}
         viewBox={showPanel && wide ? `-300 -10 ${BOARD_W + 300} ${BOARD_H + 20}` : narrow ? '70 0 920 640' : `0 0 ${BOARD_W} ${BOARD_H}`}
@@ -105,47 +69,12 @@ export function RegionView({
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
         <ArtDefs />
-        <g className="camera" style={{ transform: cel.zoomed && celebration ? cameraFor(celebration).css : 'none' }}>
-        <GraphoriaTerrain />
-        {[...roads.values()].map(([a, b]) => {
-          const p = LOCATIONS[a],
-            q = LOCATIONS[b];
-          return (
-            <g key={a + b}>
-              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#7c5f3c" strokeWidth="10" strokeLinecap="round" />
-              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#c8a979" strokeWidth="6" strokeLinecap="round" />
-              {riverCrossings([p.x, p.y], [q.x, q.y]).map((c, i) => (
-                <g key={i} transform={`translate(${c.x} ${c.y}) rotate(${c.angle})`}>
-                  <rect x="-20" y="-9" width="40" height="18" rx="3" fill="#8b6a45" stroke="#4e3a2a" strokeWidth="2" />
-                </g>
-              ))}
-            </g>
-          );
-        })}
-        {BUILDINGS.filter((b) => BUILDING_POS[b.id]).map((b) => (
-          <Building key={b.id} id={b.id} level={ruinNow && b.id === target ? 0 : state.buildings[b.id]} rising={risingNow && b.id === target} />
-        ))}
-        {Object.values(LOCATIONS).map((l) =>
-          l.kind === 'castle' ? (
-            <g key={l.id} filter="url(#shadow)" className={castleRising ? 'rising' : undefined}>
-              <Castle x={l.x} y={l.y + 20} s={0.85 + 0.08 * Math.max(0, castle - 1)} ruined={castle === 0} />
-            </g>
-          ) : (
-            <g key={l.id} filter="url(#shadow)" className={villagesRising ? 'rising' : undefined}>
-              <Village x={l.x} y={l.y} s={1.1} roof={l.roof} ruined={!restored} seed={l.id.charCodeAt(0)} />
-            </g>
-          ),
-        )}
-        {Object.values(LOCATIONS).map((l) => (
-          <g key={l.id} transform={`translate(${l.x} ${l.y + (l.kind === 'castle' ? 40 : 36)})`}>
-            <path d={`M${-l.name.length * 4 - 12} -9 H${l.name.length * 4 + 12} l-5 9 l5 9 H${-l.name.length * 4 - 12} l5 -9Z`} fill="#e8d8b8" stroke="#8f6a2c" />
-            <text textAnchor="middle" y="4.5" fontSize="12" fontFamily="Cinzel" fontWeight="700" fill="#2c241a">
-              {l.name}
-            </text>
-          </g>
-        ))}
-        {LEVELS.map((lv) => {
-          const [x, y] = BANNER_POS[lv.id];
+        <g className="camera" style={{ transform: cel.zoomed && celebration ? cameraFor(anchor(celebration)).css : 'none' }}>
+        <Art level={level} rising={rising} />
+        {levels.map((lv) => {
+          const pos = scene.banners[lv.id];
+          if (!pos || lv.ready === false) return null;
+          const [x, y] = pos;
           const st = state.levels[lv.id] ? 'done' : isLevelUnlocked(state, lv.id) ? 'open' : 'locked';
           return (
             <g key={lv.id} style={{ cursor: st !== 'locked' ? 'pointer' : 'not-allowed' }} onClick={() => st !== 'locked' && onPlay(lv.id)}>
@@ -155,12 +84,12 @@ export function RegionView({
             </g>
           );
         })}
-        {celebration && risingNow && <Burst at={anchorFor(celebration)} />}
+        {celebration && risingNow && <Burst at={anchor(celebration)} />}
         </g>
         <rect x="-500" y="-300" width={BOARD_W + 1000} height={BOARD_H + 600} fill="url(#vignette)" pointerEvents="none" />
       </svg>
 
-      {celebration && cel.phase === 'coins' && <RewardMoment c={celebration} origin={screenPoint(svgRef.current, celebration)} onLanded={onLanded} onContinue={cel.finish} />}
+      {celebration && cel.phase === 'coins' && <RewardMoment c={celebration} origin={screenPoint(svgRef.current, anchor(celebration))} onLanded={onLanded} onContinue={cel.finish} />}
 
       {!celebration && (
       <div className="region-controls">
@@ -186,8 +115,9 @@ export function RegionView({
           <div className="muted">{Math.round(progress * 100)}% restored</div>
 
           <h3 className="ledger-head">Challenges</h3>
-          {LEVELS.map((lv) => {
+          {levels.map((lv) => {
             const done = !!state.levels[lv.id];
+            const planned = lv.ready === false;
             const open = isLevelUnlocked(state, lv.id);
             return (
               <div key={lv.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px dotted rgba(143,106,44,.4)' }}>
@@ -205,12 +135,12 @@ export function RegionView({
                     flexShrink: 0,
                   }}
                 >
-                  {done ? <Icon name="check" size={14} /> : lv.order}
+                  {done ? <Icon name="check" size={14} /> : planned ? <Icon name="lock" size={12} /> : lv.order}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: '.92rem' }}>{lv.title}</div>
                   <div className="muted" style={{ fontSize: '.8rem' }}>
-                    {open ? (done ? 'Restored · replay for discoveries' : lv.questTitle) : 'Requires the previous challenge'}
+                    {planned ? 'Still being built for a future update' : open ? (done ? 'Restored · replay for discoveries' : lv.questTitle) : 'Requires the previous challenge'}
                   </div>
                 </div>
                 {open && !done ? (
@@ -227,7 +157,7 @@ export function RegionView({
           })}
 
           <h3 className="ledger-head">Buildings</h3>
-          {BUILDINGS.map((b) => {
+          {buildings.map((b) => {
             const lv = state.buildings[b.id];
             const cost = b.upgradeCosts[lv - 1];
             return (
@@ -244,7 +174,7 @@ export function RegionView({
                   {lv > 0 && cost === undefined && <span className="muted" style={{ fontSize: '.82rem' }}>Fully upgraded</span>}
                 </div>
                 <div className="muted" style={{ fontSize: '.8rem' }}>
-                  {lv === 0 ? (b.id === 'castle' ? 'Restored when all of Graphoria is restored.' : 'Restored by completing its challenge.') : b.description}
+                  {lv === 0 ? (b.capital ? `Restored when all of ${region.name} is restored.` : 'Restored by completing its challenge.') : b.description}
                 </div>
               </div>
             );
@@ -259,35 +189,26 @@ export function RegionView({
 /* The reward moment                                                    */
 /* ------------------------------------------------------------------ */
 
-const ANCHOR: Record<BuildingId, [number, number]> = {
-  'village-halls': [480, 290],
-  'post-house': [300, 70],
-  waystation: [330, 560],
-  treasury: [905, 240],
-  castle: [615, 318],
-};
-
-function anchorFor(c: Celebration): [number, number] {
-  return c.castle ? ANCHOR.castle : ANCHOR[c.building];
+function anchorFor(scene: RegionScene, c: Celebration, capital: BuildingId): [number, number] {
+  return scene.anchors[c.castle ? capital : c.building] ?? [BOARD_W / 2, BOARD_H / 2];
 }
 
 const ZOOM = 1.35;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Zoom towards the anchor without showing anything past the edge of the board. */
-function cameraFor(c: Celebration) {
-  const [ax, ay] = anchorFor(c);
+function cameraFor([ax, ay]: [number, number]) {
   const tx = clamp(BOARD_W / 2 - ZOOM * ax, BOARD_W - ZOOM * BOARD_W, 0);
   const ty = clamp(BOARD_H / 2 - ZOOM * ay, BOARD_H - ZOOM * BOARD_H, 0);
   return { tx, ty, s: ZOOM, css: `translate(${tx}px, ${ty}px) scale(${ZOOM})` };
 }
 
 /** Where the anchor sits on screen once the camera has zoomed in. */
-function screenPoint(svg: SVGSVGElement | null, c: Celebration): { x: number; y: number } {
+function screenPoint(svg: SVGSVGElement | null, at: [number, number]): { x: number; y: number } {
   const m = svg?.getScreenCTM();
   if (!svg || !m) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  const cam = cameraFor(c);
-  const [ax, ay] = anchorFor(c);
+  const cam = cameraFor(at);
+  const [ax, ay] = at;
   const p = new DOMPoint(cam.s * ax + cam.tx, cam.s * ay + cam.ty).matrixTransform(m);
   return { x: p.x, y: p.y };
 }

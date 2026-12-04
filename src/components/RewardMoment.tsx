@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Amount, Icon } from '../art/icons';
-import { buildingById } from '../game/content';
+import { buildingById, capitalOf } from '../game/content';
 import { sumRewards } from '../game/state';
 import type { Celebration, Counted } from './celebration';
 
@@ -94,7 +94,7 @@ export function RewardMoment({ c, origin, onLanded, onContinue }: { c: Celebrati
         <p className="story">
           {c.firstTime ? (
             <>
-              {c.title} is complete{c.castle ? ', and Castle Discreta rises again.' : '.'}
+              {c.title} is complete{c.castle ? `, and ${capitalOf(b.region).name} rises again.` : '.'}
             </>
           ) : (
             <>{c.title}, played once more.</>

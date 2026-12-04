@@ -4,10 +4,10 @@ import { KingdomMap } from './components/KingdomMap';
 import { NavBar, type View } from './components/NavBar';
 import { LockedRegionPanel, ProgressOverview, QuestPanel } from './components/Panels';
 import { PlayerHUD } from './components/PlayerHUD';
-import { RegionView } from './components/RegionView';
+import { RegionView, hasScene } from './components/RegionView';
 import { StudyLaboratory } from './components/StudyLaboratory';
 import { Toasts } from './components/Toasts';
-import type { LevelId } from './game/content';
+import { levelById, type LevelId } from './game/content';
 import { QUESTS } from './game/quests';
 import type { RegionId } from './game/regions';
 import { isLevelUnlocked } from './game/state';
@@ -74,7 +74,7 @@ export function App() {
 
   const play = (id: LevelId) => {
     setView('map');
-    setRegion('graphoria');
+    setRegion(levelById(id).region);
     setLevel(id);
   };
 
@@ -82,8 +82,10 @@ export function App() {
     <HudHoldContext.Provider value={{ hold, from: hold ? celebration?.before ?? null : null }}>
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
       {!region && <KingdomMap onOpenRegion={(id) => setRegion(id)} onLockedRegion={(id) => setLocked(id)} />}
-      {region === 'graphoria' && !level && (
+      {region && hasScene(region) && !level && (
         <RegionView
+          key={region}
+          regionId={region}
           onPlay={(id) => setLevel(id)}
           onBack={() => setRegion(null)}
           celebration={celebration}
@@ -132,12 +134,12 @@ export function App() {
       {level && (
         <ChallengeShell
           key={level}
-          config={LEVEL_CONFIGS[level]}
+          config={LEVEL_CONFIGS[level]!}
           onExit={(c) => {
             if (c) {
               setCelebration(c);
               setHold(true);
-              setRegion('graphoria');
+              setRegion(levelById(level).region);
               setView('map');
             }
             setLevel(null);

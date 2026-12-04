@@ -40,7 +40,7 @@ export const REGIONS: RegionDef[] = [
     blurb: 'Ancient temples whose symmetries have shattered. Their operations no longer close, associate or invert.',
     concepts: ['Binary operations', 'Closure', 'Associativity', 'Identity', 'Inverses', 'Subgroups', 'Cyclic groups'],
     requires: 'graphoria',
-    playable: false,
+    playable: true,
     accent: '#9B86B8',
   },
   {

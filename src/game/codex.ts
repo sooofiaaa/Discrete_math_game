@@ -1,4 +1,5 @@
 import type { LevelId } from './content';
+import type { RegionId } from './regions';
 
 /**
  * The Royal Codex — explanation-panel content for every concept.
@@ -7,7 +8,7 @@ import type { LevelId } from './content';
 export interface CodexEntry {
   id: string;
   title: string;
-  region: 'graphoria';
+  region: RegionId;
   intuition: string;
   definition: string;
   example: string;
@@ -264,6 +265,42 @@ export const CODEX: CodexEntry[] = [
         after: 'theorem',
         vertices: [v('A', 60, 35), v('B', 240, 35), v('C', 60, 132), v('D', 240, 132)],
         edges: ['A-C:gold:1', 'B-D:gold:2', 'C-D:gold:3', 'A-B:warn:4'].map((x) => e(x)),
+      },
+    ],
+  },
+  {
+    id: 'symmetry',
+    title: 'Symmetries & Combining Moves',
+    region: 'symmetria',
+    intuition:
+      'A symmetry is a move that puts a shape back in its own outline: afterwards only its markings show that anything happened. Do one symmetry and then another, and the result is again a symmetry. Moves can be combined, like numbers.',
+    definition:
+      'A symmetry of a shape is a rigid motion that maps the shape onto itself. A binary operation ∗ on a set S combines any a, b ∈ S into a ∗ b. S is closed under ∗ when a ∗ b always lies in S again. Symmetries, combined by doing one after the other, are closed.',
+    example:
+      'The square has 8 symmetries: Rest, three turns (¼, ½, ¾) and four flips, across the vertical, the horizontal and the two diagonal lines. Flip ↔ then Turn ¼ equals Flip ⟋, while Turn ¼ then Flip ↔ equals Flip ⟍.',
+    theorem: {
+      name: 'Counting symmetries',
+      statement: 'A regular polygon with n corners has exactly 2n symmetries: n turns (including Rest) and n flips. Together they form the dihedral group Dₙ.',
+      why: 'A symmetry is fixed once you know where one corner goes (n choices) and whether the shape is mirrored (2 choices), giving n × 2.',
+    },
+    mistakes: [
+      'Assuming the order of moves does not matter: Flip then Turn is a different move from Turn then Flip.',
+      'Forgetting the move that does nothing. Rest is a symmetry too, the identity.',
+      'Counting the same position twice: four quarter turns are the same move as Rest.',
+    ],
+    seenIn: ['s1-seal'],
+    figures: [
+      {
+        caption: 'The square, with two of its four mirror lines (dashed) running corner to corner. The other two cross the middles of opposite sides.',
+        after: 'example',
+        vertices: [v('A', 100, 35), v('B', 200, 35), v('C', 200, 130), v('D', 100, 130)],
+        edges: ['A-B', 'B-C', 'C-D', 'D-A', 'A-C:faint', 'B-D:faint'].map((x) => e(x)),
+      },
+      {
+        caption: 'A triangle has 3 corners, so 3 turns and 3 flips: 6 symmetries.',
+        after: 'theorem',
+        vertices: [v('A', 150, 30), v('B', 225, 135), v('C', 75, 135)],
+        edges: ['A-B', 'B-C', 'C-A'].map((x) => e(x)),
       },
     ],
   },

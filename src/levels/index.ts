@@ -4,10 +4,13 @@ import { level1 } from './Level1Connect';
 import { level2 } from './Level2Euler';
 import { level3 } from './Level3Hamilton';
 import { level4 } from './Level4MST';
+import { seal } from './symmetria/Seal';
 
-export const LEVEL_CONFIGS: Record<LevelId, LevelConfig> = {
+/** Challenges that can be played. Planned ones (ready: false in content.ts) have no entry yet. */
+export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'g1-connect': level1,
   'g2-euler': level2,
   'g3-hamilton': level3,
   'g4-mst': level4,
+  's1-seal': seal,
 };

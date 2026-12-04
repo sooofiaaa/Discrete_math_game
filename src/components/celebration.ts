@@ -10,7 +10,7 @@ export interface Celebration {
   title: string;
   building: BuildingId;
   firstTime: boolean;
-  /** Castle Discreta was restored by this completion. */
+  /** The region's capital (Castle Discreta, the Great Temple…) was restored by this completion. */
   castle: boolean;
   lines: RewardLine[];
   /** Resource values before the rewards were paid, so the HUD can count up when the coins land. */
