@@ -198,18 +198,17 @@ function Experiment({ api }: { api: ExperimentApi }) {
   return (
     <>
       <GraphBoard vertices={vertices} edges={edges} restored={solved || !!state.levels['g1-connect']} onVertexClick={onVertex} />
-      <div className="board-status forest-panel">
-        <span>
-          Roads <b>{g.edges.length}</b>
-        </span>
-        <span>
-          Villages <b>5</b>
-        </span>
-        <span>
-          Banner groups <b>{nComp}</b>
-        </span>
-        <span>{isConnected(shown) ? 'Connected' : 'Not connected'}</span>
-      </div>
+      {(api.phase === 'experiment' || api.phase === 'discover') && (
+        <div className="board-status forest-panel">
+          <span>
+            Roads <b>{g.edges.length}</b>
+          </span>
+          <span>
+            Banner groups <b>{nComp}</b>
+          </span>
+          <span>{isConnected(shown) ? 'All villages connected' : 'Not yet connected'}</span>
+        </div>
+      )}
       {side}
     </>
   );

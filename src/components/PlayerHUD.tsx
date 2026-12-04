@@ -33,8 +33,9 @@ function Res({ icon, label, k, value }: { icon: IconName; label: string; k: Coun
   );
 }
 
-export function PlayerHUD() {
+export function PlayerHUD({ onName }: { onName?: () => void }) {
   const { state } = useGame();
+  const unnamed = state.rulerName === 'Ruler';
   const xp = useCountedValue(state.xp, 'xp');
   const lv = levelFromXp(xp);
   return (
@@ -42,7 +43,13 @@ export function PlayerHUD() {
       <div className="hud-crest forest-panel" data-res="xp">
         <Crest level={lv.level} />
         <div>
-          <div className="name">{state.rulerName} of Discreta</div>
+          {unnamed && onName ? (
+            <button className="name name-prompt" onClick={onName}>
+              Choose your name
+            </button>
+          ) : (
+            <div className="name">{state.rulerName} of Discreta</div>
+          )}
           <div className="title">{titleForLevel(lv.level)}</div>
           <div className="xpbar" title={`${lv.into} / ${lv.span} XP to level ${lv.level + 1}`}>
             <i style={{ width: `${(100 * lv.into) / lv.span}%` }} />

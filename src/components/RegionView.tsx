@@ -7,6 +7,7 @@ import { isLevelUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
 import { regionById } from '../game/regions';
 import type { Celebration } from './celebration';
+import { useNarrow } from './useNarrow';
 import { RewardMoment } from './RewardMoment';
 
 const BANNER_POS: Record<LevelId, [number, number]> = {
@@ -72,6 +73,7 @@ export function RegionView({
   const { state, dispatch } = useGame();
   const region = regionById('graphoria');
   const wide = typeof window !== 'undefined' && window.innerWidth > 900;
+  const narrow = useNarrow();
   const [panel, setPanel] = useState(wide && !celebration);
   const cel = useCelebration(celebration, onCelebrationDone);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -98,7 +100,7 @@ export function RegionView({
     <div style={{ position: 'absolute', inset: 0, zIndex: 10, animation: 'fade .4s', background: '#7d9558' }}>
       <svg
         ref={svgRef}
-        viewBox={showPanel && wide ? `-300 -10 ${BOARD_W + 300} ${BOARD_H + 20}` : `0 0 ${BOARD_W} ${BOARD_H}`}
+        viewBox={showPanel && wide ? `-300 -10 ${BOARD_W + 300} ${BOARD_H + 20}` : narrow ? '70 0 920 640' : `0 0 ${BOARD_W} ${BOARD_H}`}
         preserveAspectRatio="xMidYMid meet"
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
@@ -161,7 +163,7 @@ export function RegionView({
       {celebration && cel.phase === 'coins' && <RewardMoment c={celebration} origin={screenPoint(svgRef.current, celebration)} onLanded={onLanded} onContinue={cel.finish} />}
 
       {!celebration && (
-      <div style={{ position: 'absolute', top: 84, left: 14, zIndex: 15, display: 'flex', gap: 8 }}>
+      <div className="region-controls">
         <button className="btn small forest" onClick={onBack}>
           <Icon name="back" size={14} /> Kingdom map
         </button>
@@ -172,20 +174,7 @@ export function RegionView({
       )}
 
       {showPanel && (
-        <div
-          className="parchment"
-          style={{
-            position: 'absolute',
-            top: 130,
-            left: 14,
-            bottom: 100,
-            width: 'min(340px, calc(100vw - 28px))',
-            zIndex: 15,
-            padding: '18px 20px',
-            overflowY: 'auto',
-            animation: 'fade .3s',
-          }}
-        >
+        <div className="region-ledger parchment">
           <h2 style={{ color: 'var(--forest-deep)', fontSize: '1.5rem' }}>{region.name}</h2>
           <div className="muted">{region.epithet} · {region.subject}</div>
           <div className="story" style={{ fontSize: '1.05rem' }}>

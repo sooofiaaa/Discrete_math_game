@@ -1,7 +1,7 @@
 import { Icon } from '../art/icons';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { degree, edgeKey, eulerInfo, findEulerTrail, isConnected, makeGraph, traceTrail, type Graph } from '../math/graph';
+import { degree, edgeKey, eulerInfo, findEulerTrail, makeGraph, traceTrail, type Graph } from '../math/graph';
 import { GraphBoard, LOCATIONS, type BoardEdge, type BoardVertex } from '../components/GraphBoard';
 import type { ExperimentApi, LevelConfig } from '../components/ChallengeShell';
 import { useGame } from '../game/store';
@@ -266,15 +266,14 @@ function Experiment({ api }: { api: ExperimentApi }) {
   return (
     <>
       <GraphBoard vertices={vertices} edges={edges} restored={!!state.levels['g1-connect']} onVertexClick={onVertex} />
-      <div className="board-status forest-panel">
-        <span>
-          Roads travelled <b>{used.length}</b> / {g.edges.length}
-        </span>
-        <span>
-          Route <b>{route.length ? route.map((r) => r).join('→') : '—'}</b>
-        </span>
-        <span>{isConnected(g) ? 'Network connected' : ''}</span>
-      </div>
+      {(api.phase === 'experiment' || api.phase === 'discover') && (
+        <div className="board-status forest-panel">
+          <span>
+            Roads travelled <b>{used.length}</b> / {g.edges.length}
+          </span>
+          <span>{cur ? <>Courier at <b>{name(cur)}</b></> : 'Choose a starting village'}</span>
+        </div>
+      )}
       {side}
     </>
   );

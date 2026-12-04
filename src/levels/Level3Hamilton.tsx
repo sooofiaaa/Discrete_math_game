@@ -167,15 +167,17 @@ function Experiment({ api }: { api: ExperimentApi }) {
   return (
     <>
       <GraphBoard vertices={vertices} edges={edges} restored castleRestored={!!state.levels['g4-mst']} onVertexClick={onVertex} />
-      <div className="board-status forest-panel">
-        <span>
-          Villages visited <b>{new Set(route).size}</b> / {V.length}
-        </span>
-        <span>
-          Roads used <b>{used.length}</b>
-        </span>
-        <span>{route.length ? route.map((r) => name(r).slice(0, 3)).join(' → ') : '—'}</span>
-      </div>
+      {(api.phase === 'experiment' || api.phase === 'discover') && (
+        <div className="board-status forest-panel">
+          <span>
+            Settlements visited <b>{new Set(route).size}</b> / {V.length}
+          </span>
+          <span>
+            Roads used <b>{used.length}</b>
+          </span>
+          <span>{cur ? <>King at <b>{name(cur)}</b></> : 'Choose where to begin'}</span>
+        </div>
+      )}
       {side}
     </>
   );

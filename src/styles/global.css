@@ -124,6 +124,7 @@ h4 {
   gap: 8px;
   padding: 9px 18px;
   border-radius: 4px;
+  white-space: nowrap;
   font-family: var(--font-title);
   font-weight: 700;
   font-size: 0.82rem;
@@ -2223,4 +2224,117 @@ h4 {
     transition: none;
     animation: none;
   }
+}
+
+/* Darkened edge of the kingdom map, drawn in screen space so it never shows a seam */
+.map-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(26, 18, 10, 0.5) 100%);
+}
+
+.region-controls {
+  position: absolute;
+  top: 84px;
+  left: 14px;
+  z-index: 15;
+  display: flex;
+  gap: 8px;
+}
+.region-ledger {
+  position: absolute;
+  top: 130px;
+  left: 14px;
+  bottom: 100px;
+  width: min(340px, calc(100vw - 28px));
+  z-index: 15;
+  padding: 18px 20px;
+  overflow-y: auto;
+  animation: fade 0.3s;
+}
+@media (max-width: 560px) {
+  /* The resource bar sits below the crest on phones, so the region controls move under it. */
+  .region-controls {
+    top: 136px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .region-ledger {
+    top: 182px;
+    bottom: 96px;
+    left: 10px;
+    width: calc(100vw - 20px);
+  }
+}
+
+/* --- Challenges on phones ---------------------------------------- */
+@media (max-width: 560px) {
+  .challenge {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .challenge .board {
+    aspect-ratio: 780 / 680;
+  }
+  .challenge .side {
+    padding: 16px 16px 24px;
+  }
+  .board-status {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+    gap: 2px 12px;
+    padding: 5px 12px;
+    border-radius: 14px;
+    font-size: 0.78rem;
+    bottom: 8px;
+    width: max-content;
+    max-width: calc(100% - 16px);
+  }
+  /* Keep the stage's main action reachable without scrolling to the end of the text. */
+  .stage-action {
+    position: sticky;
+    bottom: 10px;
+    z-index: 3;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 200, 0.7),
+      0 2px 0 #6e5020,
+      0 8px 22px rgba(60, 40, 15, 0.35);
+  }
+  .board-topbar .btn {
+    padding: 5px 9px;
+  }
+}
+
+.hud-crest .name-prompt {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  border-bottom: 1px dashed rgba(226, 191, 120, 0.7);
+}
+.hud-crest .name-prompt:hover {
+  color: var(--parchment-light);
+}
+.leave {
+  position: relative;
+}
+.leave-confirm {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 250px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  animation: fade 0.2s;
+}
+.leave-confirm p {
+  margin: 0 0 10px;
+}
+.leave-confirm .text-btn {
+  color: var(--gold-bright);
+  border-bottom-color: rgba(226, 191, 120, 0.5);
 }

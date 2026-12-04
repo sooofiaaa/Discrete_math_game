@@ -169,17 +169,19 @@ function Experiment({ api }: { api: ExperimentApi }) {
   return (
     <>
       <GraphBoard vertices={vertices} edges={edges} restored castleRestored={api.done || !!state.levels['g4-mst']} />
-      <div className="board-status forest-panel">
-        <span>
-          Cost <b>{cost}</b> <Icon name="gold" size={15} style={{ color: '#16291f' }} />
-        </span>
-        <span>
-          Roads <b>{built.length}</b>
-        </span>
-        <span>
-          Groups <b>{nComp}</b>
-        </span>
-      </div>
+      {(api.phase === 'experiment' || api.phase === 'discover') && (
+        <div className="board-status forest-panel">
+          <span>
+            Cost <b>{cost}</b> gold
+          </span>
+          <span>
+            Roads <b>{built.length}</b>
+          </span>
+          <span>
+            Banner groups <b>{nComp}</b>
+          </span>
+        </div>
+      )}
       {side}
     </>
   );

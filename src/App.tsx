@@ -97,7 +97,7 @@ export function App() {
 
       {!level && state.introSeen && (
         <>
-          {view === 'map' && <PlayerHUD />}
+          {view === 'map' && <PlayerHUD onName={() => setView('chronicle')} />}
           {!celebration && <NavBar
             view={view}
             questBadge={openQuests}

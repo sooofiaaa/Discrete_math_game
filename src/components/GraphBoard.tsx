@@ -1,4 +1,5 @@
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useNarrow } from './useNarrow';
 import { Icon } from '../art/icons';
 import { BoardNoteContext } from './boardNote';
 import { ArtDefs, Castle, Village } from '../art/sprites';
@@ -205,9 +206,10 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
   const ghosts = edges.filter((e) => e.style === 'ghost' || e.style === 'faded');
   const roads = edges.filter((e) => e.style !== 'ghost' && e.style !== 'faded');
   const svgRef = useRef<SVGSVGElement>(null);
+  const narrow = useNarrow();
   return (
     <>
-      <svg ref={svgRef} viewBox={`0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphoria road network">
+      <svg ref={svgRef} viewBox={narrow ? PHONE_VIEW : `0 0 ${BOARD_W} ${BOARD_H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphoria road network">
         <ArtDefs />
         <GraphoriaTerrain />
         {ghosts.map((e) => (
@@ -235,6 +237,9 @@ export function GraphBoard({ vertices, edges, restored, castleRestored = false, 
     </>
   );
 }
+
+/** On phones, crop to the villages and leave room for the top buttons and the status bar. */
+const PHONE_VIEW = '110 -50 780 680';
 
 const NOTE_ICON = { info: 'hint', warn: 'objective', success: 'check' } as const;
 

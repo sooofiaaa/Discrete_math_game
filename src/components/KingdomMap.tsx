@@ -204,26 +204,52 @@ interface Props {
 }
 
 type VB = [number, number, number, number];
-const FULL: VB = [0, 0, W, H];
+
+/** Fit a requested view to the screen's shape, keeping its centre, and keep it over the map. */
+function fitView(v: VB, a: number): VB {
+  const cx = v[0] + v[2] / 2;
+  const cy = v[1] + v[3] / 2;
+  const maxW = Math.max(W * 1.1, H * 1.1 * a);
+  const w = Math.max(360, Math.min(maxW, Math.max(v[2], v[3] * a)));
+  const h = w / a;
+  const place = (lo: number, hi: number, size: number, c: number) => (size >= hi - lo ? (lo + hi) / 2 - size / 2 : Math.max(lo, Math.min(hi - size, c - size / 2)));
+  return [place(-120, W + 120, w, cx), place(-120, H + 120, h, cy), w, h];
+}
+
+/** The resting view: the whole island on wide screens; on tall screens, a readable strip centred on Graphoria. */
+function homeView(a: number): VB {
+  if (a >= 1) return fitView([0, 0, W, H], a);
+  const w = Math.min(W, H * 1.5 * a);
+  const h = w / a;
+  return fitView([570 - w / 2, 640 - h / 2, w, h], a);
+}
+
+const screenAspect = () => (window.innerHeight ? window.innerWidth / window.innerHeight : 1.6);
 
 export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
   const { state } = useGame();
-  const [vb, setVb] = useState<VB>(FULL);
+  const [aspect, setAspect] = useState(screenAspect);
+  const [vb, setVb] = useState<VB>(() => homeView(screenAspect()));
   const anim = useRef<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; vb: VB; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [portrait, setPortrait] = useState(() => window.innerHeight > window.innerWidth);
+  // Keep the view the same shape as the screen, so there is never letterboxing.
   useEffect(() => {
-    const on = () => setPortrait(window.innerHeight > window.innerWidth);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
+    const el = svgRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth && el.clientHeight) setAspect(el.clientWidth / el.clientHeight);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
+  useEffect(() => setVb(homeView(aspect)), [aspect]);
 
   const animateTo = useCallback((target: VB, done?: () => void) => {
     if (anim.current) cancelAnimationFrame(anim.current);
     const start = performance.now();
-    let from: VB = FULL;
+    let from: VB = [0, 0, W, H];
     setVb((cur) => ((from = cur), cur));
     const dur = 650;
     const step = (t: number) => {
@@ -238,13 +264,7 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
 
   useEffect(() => () => void (anim.current && cancelAnimationFrame(anim.current)), []);
 
-  const clampVb = (v: VB): VB => {
-    const w = Math.max(360, Math.min(W * 1.1, v[2]));
-    const h = (w * H) / W;
-    const x = Math.max(-120, Math.min(W + 120 - w, v[0]));
-    const y = Math.max(-120, Math.min(H + 120 - h, v[1]));
-    return [x, y, w, h];
-  };
+  const clampVb = (v: VB): VB => fitView(v, aspect);
 
   const toMap = (clientX: number, clientY: number) => {
     const svg = svgRef.current!;
@@ -311,7 +331,7 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
         ref={svgRef}
         className={`map-svg ${dragging ? 'dragging' : ''}`}
         viewBox={vb.join(' ')}
-        preserveAspectRatio={portrait ? 'xMidYMid meet' : 'xMidYMid slice'}
+        preserveAspectRatio="xMidYMid meet"
         onWheel={onWheel}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -322,7 +342,7 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
       >
         <ArtDefs />
         {/* Sea */}
-        <rect x={-400} y={-1400} width={W + 800} height={H + 2800} fill="url(#sea)" />
+        <rect x={-2000} y={-2400} width={W + 4000} height={H + 4800} fill="url(#sea)" />
         <rect x={-400} y={-1400} width={W + 800} height={H + 2800} filter="url(#paper)" fill="#fff" />
         {Array.from({ length: 26 }, (_, i) => {
           const r = rng(100 + i);
@@ -535,9 +555,8 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
             N
           </text>
         </g>
-
-        <rect x={-400} y={-400} width={W + 800} height={H + 800} fill="url(#vignette)" pointerEvents="none" />
       </svg>
+      <div className="map-vignette" aria-hidden />
       <div className="map-controls">
         <button onClick={() => zoomBy(0.8)} aria-label="Zoom in">
           +
@@ -545,7 +564,7 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
         <button onClick={() => zoomBy(1.25)} aria-label="Zoom out">
           −
         </button>
-        <button onClick={() => animateTo(FULL)} aria-label="Show whole kingdom" style={{ fontSize: '0.9rem' }}>
+        <button onClick={() => animateTo(homeView(aspect))} aria-label="Show whole kingdom" style={{ fontSize: '0.9rem' }}>
           ⌂
         </button>
       </div>

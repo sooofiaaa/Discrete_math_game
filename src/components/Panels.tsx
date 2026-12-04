@@ -232,7 +232,8 @@ export function ProgressOverview({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useGame();
   const lv = levelFromXp(state.xp);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [name, setName] = useState(state.rulerName);
+  const unnamed = state.rulerName === 'Ruler';
+  const [name, setName] = useState(unnamed ? '' : state.rulerName);
   const solo = Object.values(state.levels).filter((l) => l?.noHints).length;
   const pred = state.predictions;
   return (
@@ -240,7 +241,7 @@ export function ProgressOverview({ onClose }: { onClose: () => void }) {
       <article className="folio parchment">
         <header className="folio-head">
           <div className="ruler-name">
-            <input value={name} style={{ width: `${Math.max(4, name.length) + 1.5}ch` }} onChange={(e) => setName(e.target.value)} onBlur={() => dispatch({ type: 'setName', name })} maxLength={24} aria-label="Ruler name" />
+            <input value={name} placeholder="Your name" autoFocus={unnamed} style={{ width: `${Math.max(9, name.length) + 1.5}ch` }} onChange={(e) => setName(e.target.value)} onBlur={() => dispatch({ type: 'setName', name })} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} maxLength={24} aria-label="Ruler name" />
             <span>of Discreta</span>
           </div>
           <p className="story">

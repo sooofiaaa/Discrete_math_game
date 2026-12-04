@@ -106,6 +106,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const [exam, setExam] = useState<string | null>(null);
   const [examLocked, setExamLocked] = useState(false);
   const [codexOpen, setCodexOpen] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [sideEl, setSideEl] = useState<HTMLElement | null>(null);
 
   const complete = useCallback((o: Outcome) => setOutcome((cur) => cur ?? o), []);
@@ -182,9 +183,24 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
           <Experiment api={api} />
         </BoardNoteContext.Provider>
         <div className="board-topbar">
-          <button className="btn small forest" onClick={() => onExit()}>
-            <Icon name="back" size={14} /> Graphoria
-          </button>
+          <div className="leave">
+            <button className="btn small forest" onClick={() => (phase === 'story' ? onExit() : setConfirmLeave((c) => !c))} aria-expanded={confirmLeave}>
+              <Icon name="back" size={14} /> Graphoria
+            </button>
+            {confirmLeave && (
+              <div className="leave-confirm forest-panel" role="alertdialog" aria-label="Leave the challenge?">
+                <p>Leave the challenge? {outcome ? 'You have not claimed your rewards yet.' : 'Your progress here will be lost.'}</p>
+                <div className="row" style={{ gap: 14 }}>
+                  <button className="btn small ghost" onClick={() => onExit()}>
+                    Leave
+                  </button>
+                  <button className="text-btn" onClick={() => setConfirmLeave(false)}>
+                    Stay
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
           <button className="btn small forest" onClick={() => setCodexOpen(true)}>
             <Icon name="codex" size={15} /> Royal Codex
           </button>
@@ -214,7 +230,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
               <Icon name="objective" size={18} />
               <span>{config.objective}</span>
             </p>
-            <button className="btn" onClick={() => setPhase('predict')}>
+            <button className="btn stage-action" onClick={() => setPhase('predict')}>
               Begin
             </button>
           </>
@@ -241,7 +257,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
             {p.kind === 'edge' && <p className="pick-summary">{marks.edge ? <>Marked: {p.describe(marks.edge)}</> : <i>No road marked yet.</i>}</p>}
             <p className="muted">Commit to your best guess. You will test it with your own hands next, and being wrong costs nothing.</p>
             <button
-              className="btn"
+              className="btn stage-action"
               disabled={!predictionReady}
               onClick={() => {
                 dispatch({ type: 'prediction', correct: predictionCorrect });
@@ -266,7 +282,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
         {phase === 'experiment' && (
           <>
             {outcome ? (
-              <button className="btn" style={{ marginTop: 14 }} onClick={() => setPhase('discover')}>
+              <button className="btn stage-action" style={{ marginTop: 14 }} onClick={() => setPhase('discover')}>
                 Continue to Discovery
               </button>
             ) : (
