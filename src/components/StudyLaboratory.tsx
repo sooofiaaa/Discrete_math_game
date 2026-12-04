@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useState } from 'react';
 import { CODEX } from '../game/codex';
 import { useGame } from '../game/store';
@@ -24,12 +25,12 @@ export function StudyLaboratory({ onClose }: { onClose: () => void }) {
       <div className="tabs">
         {LABS.map((l) => (
           <button key={l.id} className={tab === l.id ? 'active' : ''} onClick={() => setTab(l.id)} style={{ opacity: l.ready ? 1 : 0.55 }}>
-            {l.ready ? '' : '🔒 '}
+            {!l.ready && <Icon name="lock" size={13} />} 
             {l.name}
           </button>
         ))}
         <button className={tab === 'codex' ? 'active' : ''} onClick={() => setTab('codex')}>
-          📜 Codex
+          <Icon name="codex" size={14} /> Codex
         </button>
       </div>
 
@@ -45,7 +46,7 @@ export function StudyLaboratory({ onClose }: { onClose: () => void }) {
               const done = state.quests.includes(q.id);
               return (
                 <div key={q.id} className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', opacity: done ? 0.65 : 1 }}>
-                  <span>{done ? '✅' : q.kind === 'side' ? '📐' : '🔭'}</span>
+                  <Icon name={done ? 'check' : q.kind === 'side' ? 'side' : 'discovery'} size={18} style={{ color: done ? 'var(--ok)' : 'var(--forest-ink)' }} />
                   <div style={{ fontSize: '.84rem' }}>
                     <b>{q.title}.</b> {q.objective}
                   </div>
@@ -61,7 +62,7 @@ export function StudyLaboratory({ onClose }: { onClose: () => void }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 200 }}>
             {CODEX.map((c) => (
               <button key={c.id} className={`btn small ${entry === c.id ? '' : 'ghost'}`} style={{ justifyContent: 'flex-start' }} onClick={() => setEntry(c.id)}>
-                {state.conceptsRead.includes(c.id) ? '✓ ' : ''}
+                {state.conceptsRead.includes(c.id) && <Icon name="check" size={12} />}
                 {c.title}
               </button>
             ))}

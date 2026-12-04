@@ -1,3 +1,4 @@
+import { Amount, Icon } from '../art/icons';
 import { useState, type ReactNode } from 'react';
 import { BUILDINGS, LEVELS, levelFromXp, titleForLevel, type LevelId } from '../game/content';
 import { CODEX } from '../game/codex';
@@ -60,21 +61,23 @@ export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; on
         const lvlOpen = q.level ? isLevelUnlocked(state, q.level) : true;
         return (
           <div key={q.id} style={{ display: 'flex', gap: 14, padding: '12px 0', borderBottom: '1px dotted rgba(143,106,44,.5)', opacity: lvlOpen ? 1 : 0.55 }}>
-            <div style={{ fontSize: 24, width: 30, textAlign: 'center' }}>{done ? '✅' : !lvlOpen ? '🔒' : kind === 'main' ? '⚔️' : kind === 'side' ? '📐' : '🔭'}</div>
+            <div style={{ width: 30, display: 'grid', placeItems: 'start center', paddingTop: 2, color: 'var(--forest-ink)' }}>
+              <Icon name={done ? 'check' : !lvlOpen ? 'lock' : kind} size={24} style={done ? { color: 'var(--ok)' } : undefined} />
+            </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontFamily: 'var(--font-title)', fontWeight: 700, color: 'var(--forest-deep)' }}>{q.title}</div>
               <div style={{ fontSize: '.92rem' }}>{q.objective}</div>
               <div className="row" style={{ marginTop: 6 }}>
                 {q.level ? (
-                  <span className="chip">Restores the {LEVELS.find((l) => l.id === q.level)!.title}</span>
+                  <span className="chip">Restores {LEVELS.find((l) => l.id === q.level)!.title}</span>
                 ) : (
                   <span className="chip">
-                    +{q.reward.gold} 🪙 · +{q.reward.knowledge} 📖 · +{q.reward.xp} XP
+                    <Amount icon="gold" value={q.reward.gold} /> <Amount icon="knowledge" value={q.reward.knowledge} /> <Amount icon="xp" value={q.reward.xp} />
                   </span>
                 )}
                 {q.hint && !done && (
                   <button className="btn small ghost" onClick={() => setHint(hint === q.id ? null : q.id)}>
-                    🦉 Hint
+                    <Icon name="hint" size={14} /> Hint
                   </button>
                 )}
               </div>

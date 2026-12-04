@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useEffect, useMemo, useRef, useState, type MouseEvent as RME, type PointerEvent as RPE } from 'react';
 import {
   bridges,
@@ -264,7 +265,7 @@ export function GraphEditor() {
 
   const Prop = ({ ok, label, why }: { ok: boolean | null; label: string; why: string }) => (
     <div style={{ display: 'flex', gap: 8, padding: '5px 0', borderBottom: '1px dotted rgba(143,106,44,.4)' }}>
-      <span style={{ width: 18, color: ok ? 'var(--ok)' : ok === false ? 'var(--danger)' : 'var(--stone)', fontWeight: 700 }}>{ok ? '✓' : ok === false ? '✗' : '–'}</span>
+      <span style={{ width: 18, color: ok ? 'var(--ok)' : ok === false ? 'var(--danger)' : 'var(--stone)', paddingTop: 1 }}>{ok === null ? '–' : <Icon name={ok ? 'check' : 'cross'} size={14} />}</span>
       <div style={{ flex: 1 }}>
         <div style={{ fontWeight: 600, fontSize: '.88rem' }}>{label}</div>
         <div className="muted" style={{ fontSize: '.78rem', lineHeight: 1.35 }}>
@@ -290,7 +291,7 @@ export function GraphEditor() {
                 setPathPair([]);
               }}
             >
-              {t === 'build' ? '✎ Build' : t === 'erase' ? '⌫ Erase' : '⇢ Shortest path'}
+              <Icon name={t === 'build' ? 'build' : t === 'erase' ? 'erase' : 'path'} size={14} /> {t === 'build' ? 'Build' : t === 'erase' ? 'Erase' : 'Shortest path'}
             </button>
           ))}
           <span className="spacer" />

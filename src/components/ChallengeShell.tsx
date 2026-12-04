@@ -1,15 +1,13 @@
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { Icon } from '../art/icons';
 import { levelById, type LevelId } from '../game/content';
 import { computeRewards, type LevelResult, type RewardLine } from '../game/state';
 import { useGame } from '../game/store';
+import { BoardNoteContext, type Feedback } from './boardNote';
 import { ExplanationPanel } from './ExplanationPanel';
 import { RewardScreen } from './RewardScreen';
 
-export interface Feedback {
-  tone: 'info' | 'warn' | 'success';
-  title: string;
-  body?: ReactNode;
-}
+export type { Feedback };
 
 export interface Bonus {
   id: string;
@@ -22,9 +20,20 @@ export interface Outcome {
   summary?: ReactNode;
 }
 
+export type Phase = 'story' | 'predict' | 'experiment' | 'discover';
+
+/** What the player has marked on the board as their prediction. */
+export interface PredictionMarks {
+  count: number | null;
+  vertices: string[];
+  edge: string | null;
+  none: boolean;
+}
+
 export interface ExperimentApi {
   /** Portal target inside the side panel for level-specific controls. */
   side: HTMLElement | null;
+  phase: Phase;
   active: boolean;
   done: boolean;
   revealed: boolean;
@@ -34,7 +43,26 @@ export interface ExperimentApi {
   addBonus: (b: Bonus) => void;
   attempt: () => void;
   bonuses: Bonus[];
+  /** Prediction marks (editable only during the predict phase). */
+  marks: PredictionMarks;
+  toggleMarkVertex: (id: string) => void;
+  markEdge: (id: string) => void;
 }
+
+/**
+ * Predictions are made on the board, not picked from a list:
+ *  - count:    requisition a number of road planks
+ *  - vertices: tap the places you believe qualify
+ *  - edge:     tap the one road you believe qualifies
+ */
+export type PredictConfig = {
+  prompt: ReactNode;
+  explain: ReactNode;
+} & (
+  | { kind: 'count'; max: number; unit: [string, string]; correct: (n: number) => boolean }
+  | { kind: 'vertices'; how: string; noneLabel?: string; correct: (m: PredictionMarks) => boolean; describe: (m: PredictionMarks) => ReactNode }
+  | { kind: 'edge'; how: string; correct: (id: string) => boolean; describe: (id: string) => ReactNode }
+);
 
 export interface Question {
   prompt: ReactNode;
@@ -47,26 +75,28 @@ export interface LevelConfig {
   id: LevelId;
   story: ReactNode;
   objective: ReactNode;
-  predict: Question;
+  predict: PredictConfig;
   hints: ReactNode[];
   exam: Question;
   Experiment: ComponentType<{ api: ExperimentApi }>;
   discover: (o: Outcome, bonuses: Bonus[]) => ReactNode;
 }
 
-type Phase = 'story' | 'predict' | 'experiment' | 'discover';
 const PHASES: { id: Phase; label: string }[] = [
   { id: 'predict', label: 'Predict' },
   { id: 'experiment', label: 'Experiment' },
   { id: 'discover', label: 'Discover' },
 ];
 
+const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
+
+const EMPTY_MARKS: PredictionMarks = { count: null, vertices: [], edge: null, none: false };
+
 export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit: () => void }) {
   const { state, dispatch } = useGame();
   const def = levelById(config.id);
   const [phase, setPhase] = useState<Phase>('story');
-  const [prediction, setPrediction] = useState<string | null>(null);
-  const [predictionLocked, setPredictionLocked] = useState(false);
+  const [marks, setMarks] = useState<PredictionMarks>(EMPTY_MARKS);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [attempts, setAttempts] = useState(0);
@@ -82,10 +112,16 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const complete = useCallback((o: Outcome) => setOutcome((cur) => cur ?? o), []);
   const addBonus = useCallback((b: Bonus) => setBonuses((cur) => (cur.some((x) => x.id === b.id) ? cur : [...cur, b])), []);
   const attempt = useCallback(() => setAttempts((a) => a + 1), []);
+  const toggleMarkVertex = useCallback(
+    (id: string) => setMarks((m) => ({ ...m, none: false, vertices: m.vertices.includes(id) ? m.vertices.filter((v) => v !== id) : [...m.vertices, id] })),
+    [],
+  );
+  const markEdge = useCallback((id: string) => setMarks((m) => ({ ...m, edge: m.edge === id ? null : id })), []);
 
   const api: ExperimentApi = useMemo(
     () => ({
       side: sideEl,
+      phase,
       active: phase === 'experiment',
       done: !!outcome,
       revealed,
@@ -95,11 +131,21 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       addBonus,
       attempt,
       bonuses,
+      marks,
+      toggleMarkVertex: phase === 'predict' ? toggleMarkVertex : () => {},
+      markEdge: phase === 'predict' ? markEdge : () => {},
     }),
-    [sideEl, phase, outcome, revealed, hintsShown, complete, addBonus, attempt, bonuses],
+    [sideEl, phase, outcome, revealed, hintsShown, complete, addBonus, attempt, bonuses, marks, toggleMarkVertex, markEdge],
   );
 
-  const predictionCorrect = prediction === config.predict.correct;
+  const p = config.predict;
+  const predictionReady =
+    p.kind === 'count' ? marks.count !== null : p.kind === 'vertices' ? marks.vertices.length > 0 || marks.none : marks.edge !== null;
+  const predictionCorrect =
+    p.kind === 'count' ? marks.count !== null && p.correct(marks.count) : p.kind === 'vertices' ? p.correct(marks) : marks.edge !== null && p.correct(marks.edge);
+  const predictionText =
+    p.kind === 'count' ? `${marks.count} ${marks.count === 1 ? p.unit[0] : p.unit[1]}` : p.kind === 'vertices' ? p.describe(marks) : marks.edge && p.describe(marks.edge);
+
   const Experiment = config.Experiment;
 
   const claim = () => {
@@ -120,48 +166,48 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
     onExit();
   };
 
-  const phaseIdx = PHASES.findIndex((p) => p.id === phase);
+  const phaseIdx = PHASES.findIndex((ph) => ph.id === phase);
+  const note = phase === 'experiment' ? feedback : null;
 
   return (
     <div className="challenge">
       <div className="board">
-        <Experiment api={api} />
+        <BoardNoteContext.Provider value={{ note, dismiss: () => setFeedback(null) }}>
+          <Experiment api={api} />
+        </BoardNoteContext.Provider>
         <div className="board-topbar">
           <button className="btn small forest" onClick={onExit}>
-            ← Graphoria
+            <Icon name="back" size={14} /> Graphoria
           </button>
           <button className="btn small forest" onClick={() => setCodexOpen(true)}>
-            📜 Royal Codex
+            <Icon name="codex" size={15} /> Royal Codex
           </button>
         </div>
+        {phase === 'predict' && p.kind === 'count' && (
+          <PlankPicker max={p.max} value={marks.count} unit={p.unit} onPick={(n) => setMarks((m) => ({ ...m, count: n }))} />
+        )}
       </div>
 
       <aside className="side parchment">
-        <div className="kicker">Graphoria · Challenge {def.order}</div>
-        <h2 style={{ fontSize: '1.45rem', color: 'var(--forest-deep)', marginTop: 2 }}>{def.title}</h2>
-
-        <div className="stages" aria-label="Challenge stages">
-          {PHASES.map((p, i) => (
-            <span key={p.id} style={{ display: 'contents' }}>
-              {i > 0 && <span className="line" />}
-              <span className={`st ${i === phaseIdx ? 'on' : ''} ${i < phaseIdx ? 'done' : ''}`}>
-                <i>{i < phaseIdx ? '✓' : i + 1}</i>
-                {p.label}
+        <header className="panel-head">
+          <div className="panel-eyebrow">The {ORDINAL[def.order]} challenge of Graphoria</div>
+          <h2>{def.title}</h2>
+          <nav className="stage-tabs" aria-label="Challenge stages">
+            {PHASES.map((ph, i) => (
+              <span key={ph.id} className={i === phaseIdx ? 'on' : i < phaseIdx ? 'done' : ''} aria-current={i === phaseIdx ? 'step' : undefined}>
+                {ph.label}
               </span>
-            </span>
-          ))}
-        </div>
+            ))}
+          </nav>
+        </header>
 
         {phase === 'story' && (
           <>
             <div className="story">{config.story}</div>
-            <div className="objective">
-              <span style={{ fontSize: 20 }}>🎯</span>
-              <div>
-                <b>OBJECTIVE</b>
-                {config.objective}
-              </div>
-            </div>
+            <p className="objective-line">
+              <Icon name="objective" size={18} />
+              <span>{config.objective}</span>
+            </p>
             <button className="btn" onClick={() => setPhase('predict')}>
               Begin
             </button>
@@ -170,27 +216,29 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
 
         {phase === 'predict' && (
           <>
-            <div className="kicker" style={{ marginBottom: 6 }}>
-              Stage A · Make a prediction
-            </div>
-            <div style={{ fontWeight: 500, marginBottom: 6 }}>{config.predict.prompt}</div>
-            {config.predict.options.map((o) => (
-              <button
-                key={o.id}
-                className={`choice ${prediction === o.id ? 'sel' : ''}`}
-                disabled={predictionLocked}
-                onClick={() => setPrediction(o.id)}
-              >
-                {o.text}
-              </button>
-            ))}
-            <p className="muted">Commit to your best guess — you will test it with your own hands next. There is no penalty for being wrong.</p>
+            <p className="lead">{p.prompt}</p>
+            <p className="instruction">
+              {p.kind === 'count'
+                ? 'Choose how many road planks to requisition from the quarry, at the foot of the map.'
+                : p.how}
+            </p>
+            {p.kind === 'vertices' && (
+              <p className="pick-summary">
+                {marks.none ? <i>{p.noneLabel}</i> : marks.vertices.length ? <>Marked: {p.describe(marks)}</> : <i>Nothing marked yet.</i>}
+                {p.noneLabel && (
+                  <button className={`text-btn ${marks.none ? 'on' : ''}`} onClick={() => setMarks((m) => ({ ...m, vertices: [], none: !m.none }))}>
+                    {marks.none ? 'Undo' : p.noneLabel}
+                  </button>
+                )}
+              </p>
+            )}
+            {p.kind === 'edge' && <p className="pick-summary">{marks.edge ? <>Marked: {p.describe(marks.edge)}</> : <i>No road marked yet.</i>}</p>}
+            <p className="muted">Commit to your best guess. You will test it with your own hands next, and being wrong costs nothing.</p>
             <button
               className="btn"
-              disabled={!prediction}
+              disabled={!predictionReady}
               onClick={() => {
-                setPredictionLocked(true);
-                dispatch({ type: 'prediction', correct: prediction === config.predict.correct });
+                dispatch({ type: 'prediction', correct: predictionCorrect });
                 setPhase('experiment');
               }}
             >
@@ -200,125 +248,154 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
         )}
 
         {phase === 'experiment' && (
-          <>
-            <div className="kicker">Stage B · Experiment</div>
-            <div className="objective">
-              <span style={{ fontSize: 20 }}>🎯</span>
-              <div>
-                <b>OBJECTIVE</b>
-                {config.objective}
-              </div>
-            </div>
-          </>
+          <p className="objective-line">
+            <Icon name="objective" size={18} />
+            <span>{config.objective}</span>
+          </p>
         )}
 
         {/* Level-specific controls are portalled here */}
-        <div ref={setSideEl} style={{ display: phase === 'experiment' ? 'block' : 'none' }} />
+        <div ref={setSideEl} className="level-controls" style={{ display: phase === 'experiment' ? 'block' : 'none' }} />
 
         {phase === 'experiment' && (
           <>
-            {feedback && (
-              <div className={`feedback ${feedback.tone === 'info' ? '' : feedback.tone}`}>
-                <span className="ft">{feedback.title}</span>
-                {feedback.body}
-              </div>
-            )}
-
             {outcome ? (
-              <div style={{ marginTop: 14 }}>
-                <button className="btn" onClick={() => setPhase('discover')}>
-                  Continue to Discovery →
-                </button>
-              </div>
+              <button className="btn" style={{ marginTop: 14 }} onClick={() => setPhase('discover')}>
+                Continue to Discovery
+              </button>
             ) : (
-              <div style={{ marginTop: 16 }}>
-                <div className="divider" />
-                <div className="row">
-                  <span className="kicker">The Royal Scholar</span>
-                  <span className="spacer" />
+              <section className="scholar">
+                <h3>The Royal Scholar</h3>
+                {config.hints.slice(0, hintsShown).map((h, i) => (
+                  <p key={i} className="marginalia">
+                    <span className="num">{i + 1}</span>
+                    {h}
+                  </p>
+                ))}
+                {hintsShown === 0 && <p className="muted">Solving without the Scholar earns extra knowledge.</p>}
+                <div className="row" style={{ gap: 14 }}>
                   {hintsShown < config.hints.length && (
-                    <button className="btn small ghost" onClick={() => setHintsShown((h) => h + 1)}>
-                      🦉 Ask for a hint
+                    <button className="text-btn" onClick={() => setHintsShown((h) => h + 1)}>
+                      <Icon name="hint" size={15} /> {hintsShown === 0 ? 'Ask for a hint' : 'Another hint'}
+                    </button>
+                  )}
+                  {(attempts >= 3 || hintsShown >= config.hints.length) && !revealed && (
+                    <button
+                      className="text-btn"
+                      onClick={() => {
+                        setRevealed(true);
+                        setFeedback({ tone: 'info', title: 'The Scholar sketches a solution', body: 'It is drawn faintly on the map. Trace it yourself to finish.' });
+                      }}
+                    >
+                      Reveal a solution
                     </button>
                   )}
                 </div>
-                {hintsShown === 0 && <p className="muted" style={{ margin: '6px 0' }}>Stuck? The Scholar offers gentle nudges — solving without them earns extra knowledge.</p>}
-                {config.hints.slice(0, hintsShown).map((h, i) => (
-                  <div key={i} className="hint">
-                    <b>Hint {i + 1}.</b> {h}
-                  </div>
-                ))}
-                {(attempts >= 3 || hintsShown >= config.hints.length) && !revealed && (
-                  <button
-                    className="btn small ghost"
-                    style={{ marginTop: 8 }}
-                    onClick={() => {
-                      setRevealed(true);
-                      setFeedback({ tone: 'info', title: 'The Scholar reveals a solution', body: 'Study it on the map, then try reproducing it yourself.' });
-                    }}
-                  >
-                    Reveal a solution
-                  </button>
-                )}
-              </div>
+              </section>
             )}
           </>
         )}
 
         {phase === 'discover' && outcome && (
           <>
-            <div className="kicker">Stage C · Discover</div>
-            <div className={`feedback ${predictionCorrect ? 'success' : ''}`}>
-              <span className="ft">{predictionCorrect ? 'Your prediction was right' : 'Your prediction, revisited'}</span>
-              You predicted: <i>{config.predict.options.find((o) => o.id === prediction)?.text}</i>
-              <div style={{ marginTop: 6 }}>{config.predict.explain}</div>
-            </div>
-            {config.discover(outcome, bonuses)}
-            <button className="btn small ghost" style={{ margin: '6px 0 4px' }} onClick={() => setCodexOpen(true)}>
-              📜 Read the full Codex entry
+            <section className={`verdict ${predictionCorrect ? 'right' : ''}`}>
+              <h3>
+                <Icon name={predictionCorrect ? 'check' : 'spark'} size={16} />
+                {predictionCorrect ? 'Your prediction held' : 'Your prediction, revisited'}
+              </h3>
+              <p>
+                You predicted <b>{predictionText}</b>. {p.explain}
+              </p>
+            </section>
+            <section className="principle">{config.discover(outcome, bonuses)}</section>
+            <button className="text-btn" onClick={() => setCodexOpen(true)}>
+              <Icon name="codex" size={15} /> Read the full Codex entry
             </button>
 
-            <div className="divider" />
-            <div className="kicker">The Royal Examination</div>
-            <div style={{ fontWeight: 500, margin: '4px 0 6px' }}>{config.exam.prompt}</div>
-            {config.exam.options.map((o) => (
-              <button
-                key={o.id}
-                disabled={examLocked}
-                className={`choice ${exam === o.id ? 'sel' : ''} ${examLocked && o.id === config.exam.correct ? 'right' : ''} ${
-                  examLocked && exam === o.id && o.id !== config.exam.correct ? 'wrong' : ''
-                }`}
-                onClick={() => setExam(o.id)}
-              >
-                {o.text}
-              </button>
-            ))}
-            {!examLocked ? (
-              <div className="row" style={{ marginTop: 8 }}>
-                <button className="btn" disabled={!exam} onClick={() => setExamLocked(true)}>
-                  Submit answer
-                </button>
-                <button className="btn ghost small" onClick={claim}>
-                  Skip & claim rewards
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className={`feedback ${exam === config.exam.correct ? 'success' : 'warn'}`}>
-                  <span className="ft">{exam === config.exam.correct ? 'Precisely reasoned' : 'Not quite — here is why'}</span>
-                  {config.exam.explain}
+            <section className="exam">
+              <h3>The Royal Examination</h3>
+              <p className="lead">{config.exam.prompt}</p>
+              <ol className="answers">
+                {config.exam.options.map((o, i) => (
+                  <li key={o.id}>
+                    <button
+                      disabled={examLocked}
+                      className={`answer ${exam === o.id ? 'sel' : ''} ${examLocked && o.id === config.exam.correct ? 'right' : ''} ${
+                        examLocked && exam === o.id && o.id !== config.exam.correct ? 'wrong' : ''
+                      }`}
+                      onClick={() => setExam(o.id)}
+                    >
+                      <span className="letter">{String.fromCharCode(97 + i)}</span>
+                      <span>{o.text}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              {!examLocked ? (
+                <div className="row" style={{ marginTop: 10, gap: 16 }}>
+                  <button className="btn" disabled={!exam} onClick={() => setExamLocked(true)}>
+                    Give your answer
+                  </button>
+                  <button className="text-btn" onClick={claim}>
+                    Skip and claim rewards
+                  </button>
                 </div>
-                <button className="btn" onClick={claim}>
-                  Claim rewards
-                </button>
-              </>
-            )}
+              ) : (
+                <>
+                  <p className={`exam-verdict ${exam === config.exam.correct ? 'right' : 'wrong'}`}>
+                    <b>{exam === config.exam.correct ? 'Precisely reasoned. ' : 'Not quite. '}</b>
+                    {config.exam.explain}
+                  </p>
+                  <button className="btn" onClick={claim}>
+                    Claim rewards
+                  </button>
+                </>
+              )}
+            </section>
           </>
         )}
       </aside>
 
       {codexOpen && <ExplanationPanel conceptId={def.concept} onClose={() => setCodexOpen(false)} />}
       {rewards && <RewardScreen title={def.title} lines={rewards.lines} firstTime={!state.levels[config.id]} building={def.building} onDone={finish} />}
+    </div>
+  );
+}
+
+/** A quarry cart of road planks at the foot of the board: click a plank to requisition that many. */
+function PlankPicker({ max, value, unit, onPick }: { max: number; value: number | null; unit: [string, string]; onPick: (n: number) => void }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover ?? value ?? 0;
+  return (
+    <div className="plank-picker forest-panel" onMouseLeave={() => setHover(null)}>
+      <div className="plank-row" role="radiogroup" aria-label={`Number of ${unit[1]}`}>
+        {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
+          <button
+            key={n}
+            role="radio"
+            aria-checked={value === n}
+            aria-label={`${n} ${n === 1 ? unit[0] : unit[1]}`}
+            className={`plank ${n <= shown ? 'lit' : ''}`}
+            onMouseEnter={() => setHover(n)}
+            onFocus={() => setHover(n)}
+            onClick={() => onPick(n)}
+          >
+            <svg viewBox="0 0 22 44" width="22" height="44" aria-hidden>
+              <rect x="3" y="2" width="16" height="40" rx="2.5" />
+              <path d="M6 10h10M6 22h10M6 34h10" />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <div className="plank-label">
+        {shown ? (
+          <>
+            Requisition <b>{shown}</b> {shown === 1 ? unit[0] : unit[1]}
+          </>
+        ) : (
+          'Choose your planks'
+        )}
+      </div>
     </div>
   );
 }

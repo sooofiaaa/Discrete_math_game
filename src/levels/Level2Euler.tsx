@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { degree, edgeKey, eulerInfo, findEulerTrail, isConnected, makeGraph, traceTrail, type Graph } from '../math/graph';
@@ -39,12 +40,16 @@ function Experiment({ api }: { api: ExperimentApi }) {
   const reset = () => setRoute([]);
 
   const onVertex = (id: string) => {
+    if (api.phase === 'predict') {
+      api.toggleMarkVertex(id);
+      return;
+    }
     if (!api.active) return;
     if (mode === 'pick-road') {
       if (!pick) return setPick(id);
       if (pick === id) return setPick(null);
       if (g.edges.some((e) => e.id === edgeKey(pick, id))) {
-        api.setFeedback({ tone: 'warn', title: 'A road already exists there', body: 'The charter grants a new road between two villages that are not yet joined.' });
+        api.setFeedback({ tone: 'warn', at: pick, title: 'A road already exists there', body: 'The charter grants a new road between two villages that are not yet joined.' });
         setPick(null);
         return;
       }
@@ -61,12 +66,13 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (id === cur) return;
     const res = traceTrail(g, [...route, id]);
     if (res.error?.reason === 'no-road') {
-      api.setFeedback({ tone: 'warn', title: 'No road there', body: `There is no road between ${name(cur)} and ${name(id)}. The courier can only follow roads.` });
+      api.setFeedback({ tone: 'warn', at: cur, title: 'No road there', body: `There is no road between ${name(cur)} and ${name(id)}. The courier can only follow roads.` });
       return;
     }
     if (res.error?.reason === 'road-used') {
       api.setFeedback({
         tone: 'warn',
+        at: cur,
         title: 'That road is already travelled',
         body: `The ${name(cur)} – ${name(id)} road has been used. The royal decree forbids using any road twice.`,
       });
@@ -102,7 +108,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
             <>
               With the new road, the odd villages are <b>{info.odd.map(name).join(', ')}</b>. A circuit is only possible when <i>every</i> village has an even number of roads.
               <div style={{ marginTop: 6 }}>
-                <button className="btn small ghost" onClick={() => setExtra(null)}>
+                <button className="text-btn" onClick={() => setExtra(null)}>
                   Remove the new road
                 </button>
               </div>
@@ -126,6 +132,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
         api.complete({ signature: route.join('') });
         api.setFeedback({
           tone: 'success',
+          at: cur,
           title: 'Every road travelled exactly once!',
           body: `The parcel went from ${name(route[0])} to ${name(cur)} — an Euler trail. ${closed ? '' : 'Notice the route could not return home.'}`,
         });
@@ -157,12 +164,13 @@ function Experiment({ api }: { api: ExperimentApi }) {
       }
       api.setFeedback({
         tone: 'warn',
+        at: cur,
         title: `Stranded at ${name(cur)} — ${remaining} road${remaining > 1 ? 's' : ''} left`,
         body: (
           <>
             {why}
             <div style={{ marginTop: 6 }}>
-              <button className="btn small ghost" onClick={reset}>
+              <button className="text-btn" onClick={reset}>
                 Start a new route
               </button>
             </div>
@@ -171,7 +179,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       });
       return;
     }
-    api.setFeedback({ tone: 'info', title: `${used.length} of ${g.edges.length} roads travelled`, body: `The courier is at ${name(cur)}.` });
+    api.setFeedback(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, api.active, mode, extra]);
 
@@ -204,7 +212,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     const d = degree(g, id);
     return {
       id,
-      ring: id === cur ? 'current' : id === route[0] ? 'start' : pick === id ? 'select' : solution && solution[0] === id && route.length === 0 ? 'hint' : undefined,
+      ring: api.phase === 'predict' ? (api.marks.vertices.includes(id) ? 'select' : undefined) : id === cur ? 'current' : id === route[0] ? 'start' : pick === id ? 'select' : solution && solution[0] === id && route.length === 0 ? 'hint' : undefined,
       badge: showDeg ? d : undefined,
       badgeTone: showDeg ? (d % 2 ? 'odd' : 'even') : undefined,
     };
@@ -222,19 +230,18 @@ function Experiment({ api }: { api: ExperimentApi }) {
               Red shields: odd number of roads. Green: even. Total of all counts = {g.vertices.reduce((s, v) => s + degree(g, v), 0)} = 2 × {g.edges.length} roads.
             </p>
           )}
-          <div className="row" style={{ margin: '8px 0' }}>
-            <button className="btn small ghost" disabled={route.length === 0 || (mode === 'trail' && api.done) || circuitDone} onClick={() => setRoute(route.slice(0, -1))}>
-              ↶ Undo step
+          <div className="route-controls">
+            <button className="text-btn" disabled={route.length === 0 || (mode === 'trail' && api.done) || circuitDone} onClick={() => setRoute(route.slice(0, -1))}>
+              <Icon name="undo" size={14} /> Undo step
             </button>
-            <button className="btn small ghost" disabled={route.length === 0 || (mode === 'trail' && api.done) || circuitDone} onClick={reset}>
-              Restart route
+            <button className="text-btn" disabled={route.length === 0 || (mode === 'trail' && api.done) || circuitDone} onClick={reset}>
+              <Icon name="restart" size={14} /> Restart route
             </button>
           </div>
           {api.done && mode === 'trail' && (
-            <div style={{ marginTop: 10 }}>
-              <div className="divider" />
-              <div className="kicker">Optional · The Ferry Charter</div>
-              <p style={{ margin: '6px 0' }}>The king wishes the courier could return home. You may build one extra road. Where must it go?</p>
+            <section className="scholar">
+              <h3>Optional: the Ferry Charter</h3>
+              <p>The king wishes the courier could return home. You may build one extra road. Where must it go?</p>
               <button
                 className="btn small"
                 onClick={() => {
@@ -244,7 +251,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
               >
                 Accept the charter
               </button>
-            </div>
+            </section>
           )}
           {state.levels['g2-euler'] && !api.done && (
             <p className="muted" style={{ marginTop: 8 }}>
@@ -285,14 +292,12 @@ export const level2: LevelConfig = {
   ),
   objective: 'Trace one continuous route that travels every road exactly once.',
   predict: {
-    prompt: 'The courier must travel every road exactly once. Where can the journey begin?',
-    options: [
-      { id: 'any', text: 'At any village — it just takes care.' },
-      { id: 'odd', text: 'Only at a village with an odd number of roads.' },
-      { id: 'castle', text: 'Only at the castle, the busiest crossroads.' },
-      { id: 'none', text: 'Nowhere — it cannot be done on this network.' },
-    ],
-    correct: 'odd',
+    kind: 'vertices',
+    prompt: 'The courier must travel every road exactly once. Where could the journey begin?',
+    how: 'Tap every village on the map where you think the courier could set out.',
+    noneLabel: 'It cannot be done from anywhere',
+    correct: (m) => !m.none && m.vertices.length === 2 && ['A', 'E'].every((v) => m.vertices.includes(v)),
+    describe: (m) => (m.none ? 'nowhere' : m.vertices.map(name).join(', ')),
     explain: (
       <>
         Passing <i>through</i> a village uses roads in pairs (one in, one out). So every village in the middle of the route needs an <b>even</b> number of roads. Here exactly two villages — Ashford and Elmstead — have an odd number, so the route must begin at one and end at the other.
@@ -322,8 +327,8 @@ export const level2: LevelConfig = {
   Experiment,
   discover: (_o, bonuses) => (
     <div>
-      <div className="kicker">The principle — Euler's Theorem</div>
-      <p style={{ margin: '4px 0 8px' }}>
+      <h3>Euler's theorem</h3>
+      <p>
         In a connected graph, an <b>Euler trail</b> (every edge exactly once) exists iff there are <b>0 or 2</b> vertices of odd degree. An <b>Euler circuit</b> (also returning to the start) exists iff <b>every</b> degree is even.
       </p>
       <p className="muted" style={{ margin: '4px 0' }}>

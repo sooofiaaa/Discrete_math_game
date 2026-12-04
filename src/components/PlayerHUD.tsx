@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '../art/icons';
 import { useEffect, useRef, useState } from 'react';
 import { levelFromXp, titleForLevel } from '../game/content';
 import { useGame } from '../game/store';
@@ -19,7 +20,7 @@ function Crest({ level }: { level: number }) {
   );
 }
 
-function Res({ icon, label, value }: { icon: string; label: string; value: number }) {
+function Res({ icon, label, value }: { icon: IconName; label: string; value: number }) {
   const prev = useRef(value);
   const [bump, setBump] = useState(false);
   useEffect(() => {
@@ -32,7 +33,7 @@ function Res({ icon, label, value }: { icon: string; label: string; value: numbe
   }, [value]);
   return (
     <div className={`res ${bump ? 'bump' : ''}`} title={label}>
-      <span style={{ fontSize: 20 }}>{icon}</span>
+      <Icon name={icon} size={24} style={{ color: '#16291f' }} />
       <div>
         <small>{label}</small>
         <div className="val">{value}</div>
@@ -57,9 +58,9 @@ export function PlayerHUD() {
         </div>
       </div>
       <div className="hud-resources forest-panel">
-        <Res icon="🪙" label="Gold" value={state.gold} />
-        <Res icon="📖" label="Knowledge" value={state.knowledge} />
-        <Res icon="🌾" label="Prosperity" value={state.prosperity} />
+        <Res icon="gold" label="Gold" value={state.gold} />
+        <Res icon="knowledge" label="Knowledge" value={state.knowledge} />
+        <Res icon="prosperity" label="Prosperity" value={state.prosperity} />
       </div>
     </>
   );

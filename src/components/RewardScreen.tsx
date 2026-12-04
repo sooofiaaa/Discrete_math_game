@@ -1,3 +1,4 @@
+import { Amount } from '../art/icons';
 import { buildingById, type BuildingId } from '../game/content';
 import { sumRewards, type RewardLine } from '../game/state';
 
@@ -38,15 +39,19 @@ export function RewardScreen({
             <div className="line" key={l.label} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>
               <span>{l.label}</span>
               <span className="r">
-                {[l.gold ? `+${l.gold} 🪙` : '', l.knowledge ? `+${l.knowledge} 📖` : '', l.xp ? `+${l.xp} XP` : ''].filter(Boolean).join('  ')}
+                <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+                  {!!l.gold && <Amount icon="gold" value={l.gold} />}
+                  {!!l.knowledge && <Amount icon="knowledge" value={l.knowledge} />}
+                  {!!l.xp && <Amount icon="xp" value={l.xp} />}
+                </span>
               </span>
             </div>
           ))}
         </div>
         <div className="row" style={{ justifyContent: 'center', gap: 18, fontFamily: 'var(--font-title)', fontWeight: 700, marginBottom: 16 }}>
-          <span>🪙 {total.gold}</span>
-          <span>📖 {total.knowledge}</span>
-          <span>✨ {total.xp} XP</span>
+          <Amount icon="gold" value={total.gold} />
+          <Amount icon="knowledge" value={total.knowledge} />
+          <Amount icon="xp" value={total.xp} />
         </div>
         <button className="btn" onClick={onDone}>
           Return to Graphoria

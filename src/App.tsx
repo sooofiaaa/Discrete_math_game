@@ -41,7 +41,7 @@ function Intro() {
             placeholder="Your name"
             style={{ flex: 1, minWidth: 160, font: 'inherit', fontFamily: 'var(--font-title)', fontWeight: 700, fontSize: '1.05rem', padding: '9px 12px', border: '1px solid var(--gold-deep)', background: 'rgba(255,250,235,.7)', borderRadius: 4 }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') {
+              if (e.key === 'Enter' && name.trim()) {
                 dispatch({ type: 'setName', name });
                 dispatch({ type: 'introSeen' });
               }
@@ -49,6 +49,7 @@ function Intro() {
           />
           <button
             className="btn"
+            disabled={!name.trim()}
             onClick={() => {
               dispatch({ type: 'setName', name });
               dispatch({ type: 'introSeen' });
@@ -82,7 +83,7 @@ export function App() {
       {!region && <KingdomMap onOpenRegion={(id) => setRegion(id)} onLockedRegion={(id) => setLocked(id)} />}
       {region === 'graphoria' && !level && <RegionView onPlay={(id) => setLevel(id)} onBack={() => setRegion(null)} />}
 
-      {!level && (
+      {!level && state.introSeen && (
         <>
           <PlayerHUD />
           <NavBar

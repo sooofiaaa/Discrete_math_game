@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { componentIndex, components, edgeKey, edgeSetSignature, findCycle, isConnected, isTree, makeGraph, removeEdge, type Graph } from '../math/graph';
@@ -64,8 +65,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
       api.complete({ signature: edgeSetSignature(g.edges) });
       api.setFeedback({
         tone: 'success',
-        title: 'The kingdom is whole!',
-        body: `All five villages share one banner — connected with just ${m} roads. Notice: no loops anywhere.`,
+        title: 'The kingdom is whole',
+        body: `All five villages fly one banner, joined by just ${m} roads, and there is no loop anywhere.`,
       });
       return;
     }
@@ -73,10 +74,11 @@ function Experiment({ api }: { api: ExperimentApi }) {
       api.attempt();
       api.setFeedback({
         tone: 'warn',
-        title: `Connected — but with ${m} roads`,
+        at: cycle?.[0],
+        title: `Connected, but with ${m} roads`,
         body: (
           <>
-            Every village can reach every other, yet the treasury groans. There is a loop: <b>{cycle && cycleText(cycle)}</b> (glowing red). On a loop, any single road can vanish and travellers simply go the long way round — so one of those roads is redundant.
+            Every village can reach every other, yet the treasury groans. There is a loop through <b>{cycle && cycleText(cycle)}</b>, marked in red. On a loop, any single road can vanish and travellers simply go the long way round — so one of those roads is redundant.
           </>
         ),
       });
@@ -86,6 +88,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       api.attempt();
       api.setFeedback({
         tone: 'warn',
+        at: cycle[0],
         title: `${m} roads, yet ${c} separate groups`,
         body: (
           <>
@@ -137,22 +140,22 @@ function Experiment({ api }: { api: ExperimentApi }) {
     ? createPortal(
         <div>
           {solved && (
-            <div style={{ marginTop: 10 }}>
-              <div className="divider" />
-              <div className="kicker">Optional · The Chaos strikes a road</div>
-              {!testEdge && <p style={{ margin: '6px 0' }}>Click any road on the map. The Chaos will try to destroy it — but first, predict the consequence.</p>}
+            <section className="scholar">
+              <h3>Optional: the Chaos strikes a road</h3>
+              {!testEdge && <p className="instruction">Click any road on the map. Before the Chaos destroys it, predict what will happen.</p>}
               {testEdge && !testRevealed && (
                 <>
-                  <p style={{ margin: '6px 0' }}>
-                    If the road <b>{testEdge.split('-').map(name).join(' – ')}</b> is destroyed, what happens?
+                  <p className="lead">
+                    If the {testEdge.split('-').map(name).join(' – ')} road is destroyed…
                   </p>
                   {(['stay', 'split'] as const).map((o) => (
                     <button key={o} className={`choice ${testGuess === o ? 'sel' : ''}`} onClick={() => setTestGuess(o)}>
-                      {o === 'stay' ? 'All villages stay connected' : 'The kingdom splits into two groups'}
+                      {o === 'stay' ? 'every village stays connected' : 'the kingdom splits into two groups'}
                     </button>
                   ))}
                   <button
                     className="btn small"
+                    style={{ marginTop: 10 }}
                     disabled={!testGuess}
                     onClick={() => {
                       setTestRevealed(true);
@@ -164,24 +167,23 @@ function Experiment({ api }: { api: ExperimentApi }) {
                 </>
               )}
               {testRevealed && (
-                <div className={`feedback ${bridgeGuessRight ? 'success' : ''}`}>
-                  <span className="ft">{bridgeGuessRight ? 'Exactly as you foresaw' : 'The kingdom splits!'}</span>
-                  The banners show {nComp} groups now. In a tree there is exactly <b>one</b> path between any two villages, so every road is a <i>bridge</i>: remove any one and some villages lose their only connection.
-                  <div style={{ marginTop: 8 }}>
-                    <button
-                      className="btn small ghost"
-                      onClick={() => {
-                        setTestRevealed(false);
-                        setTestEdge(null);
-                        setTestGuess(null);
-                      }}
-                    >
-                      Restore the road
-                    </button>
-                  </div>
-                </div>
+                <>
+                  <p>
+                    <b>{bridgeGuessRight ? 'Exactly as you foresaw.' : 'The kingdom splits.'}</b> The banners now show {nComp} groups. A tree has exactly one path between any two villages, so every road is a <i>bridge</i>: lose any one and some villages are cut off.
+                  </p>
+                  <button
+                    className="text-btn"
+                    onClick={() => {
+                      setTestRevealed(false);
+                      setTestEdge(null);
+                      setTestGuess(null);
+                    }}
+                  >
+                    <Icon name="restart" size={14} /> Restore the road
+                  </button>
+                </>
               )}
-            </div>
+            </section>
           )}
           {state.levels['g1-connect'] && !solved && (
             <p className="muted" style={{ marginTop: 8 }}>
@@ -206,7 +208,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
         <span>
           Banner groups <b>{nComp}</b>
         </span>
-        <span>{isConnected(shown) ? '✓ connected' : '✗ not connected'}</span>
+        <span>{isConnected(shown) ? 'Connected' : 'Not connected'}</span>
       </div>
       {side}
     </>
@@ -225,17 +227,14 @@ export const level1: LevelConfig = {
   ),
   objective: 'Connect all five villages so every village can reach every other, using the fewest possible roads.',
   predict: {
+    kind: 'count',
     prompt: 'What is the smallest number of roads that can connect all five villages?',
-    options: [
-      { id: '3', text: '3 roads' },
-      { id: '4', text: '4 roads' },
-      { id: '5', text: '5 roads — one per village' },
-      { id: '10', text: '10 roads — every pair needs its own road' },
-    ],
-    correct: '4',
+    max: 10,
+    unit: ['road', 'roads'],
+    correct: (n) => n === 4,
     explain: (
       <>
-        Five villages start as five separate groups. Every road can merge <i>at most two</i> groups into one, so reaching a single group needs at least 5 − 1 = <b>4</b> roads. Three is never enough; five always leaves a spare road on a loop.
+        Five villages start as five separate groups, and each road can merge <i>at most two</i> groups into one. Reaching a single group therefore takes at least 5 − 1 = <b>4</b> roads. Three is never enough, and a fifth road always closes a loop.
       </>
     ),
   },
@@ -262,8 +261,8 @@ export const level1: LevelConfig = {
   Experiment,
   discover: () => (
     <div>
-      <div className="kicker">The principle</div>
-      <p style={{ margin: '4px 0 8px' }}>
+      <h3>Connected graphs and trees</h3>
+      <p>
         A graph is <b>connected</b> if there is a path between every pair of vertices. A connected graph with no cycles is a <b>tree</b>.
       </p>
       <p className="muted" style={{ margin: '4px 0' }}>

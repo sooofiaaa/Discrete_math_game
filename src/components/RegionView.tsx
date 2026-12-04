@@ -1,3 +1,4 @@
+import { Amount, Icon } from '../art/icons';
 import { useState } from 'react';
 import { ArtDefs, Castle, House, QuestBanner, Village } from '../art/sprites';
 import { BOARD_H, BOARD_W, GraphoriaTerrain, LOCATIONS, riverCrossings } from '../art/GraphoriaTerrain';
@@ -122,12 +123,12 @@ export function RegionView({ onPlay, onBack }: { onPlay: (id: LevelId) => void; 
             </g>
           );
         })}
-        <rect x="-200" y="-200" width={BOARD_W + 400} height={BOARD_H + 400} fill="url(#vignette)" pointerEvents="none" />
+        <rect x="-500" y="-300" width={BOARD_W + 1000} height={BOARD_H + 600} fill="url(#vignette)" pointerEvents="none" />
       </svg>
 
       <div style={{ position: 'absolute', top: 84, left: 14, zIndex: 15, display: 'flex', gap: 8 }}>
         <button className="btn small forest" onClick={onBack}>
-          ← Kingdom map
+          <Icon name="back" size={14} /> Kingdom map
         </button>
         <button className="btn small forest" onClick={() => setPanel((p) => !p)}>
           {panel ? 'Hide ledger' : 'Region ledger'}
@@ -182,7 +183,7 @@ export function RegionView({ onPlay, onBack }: { onPlay: (id: LevelId) => void; 
                     flexShrink: 0,
                   }}
                 >
-                  {done ? '✓' : lv.order}
+                  {done ? <Icon name="check" size={14} /> : lv.order}
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: '.92rem' }}>{lv.title}</div>
@@ -212,7 +213,7 @@ export function RegionView({ onPlay, onBack }: { onPlay: (id: LevelId) => void; 
                   <span className="spacer" />
                   {lv > 0 && cost !== undefined && (
                     <button className="btn small ghost" disabled={state.gold < cost} onClick={() => dispatch({ type: 'upgrade', id: b.id })} title={`Upgrade to ${b.tiers[lv + 1]}`}>
-                      ⬆ {cost} 🪙
+                      <Icon name="upgrade" size={13} /> <Amount icon="gold" value={cost} sign={false} />
                     </button>
                   )}
                   {lv > 0 && cost === undefined && <span className="chip ok">Max</span>}

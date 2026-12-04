@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { degree, eulerInfo, findHamiltonianPath, isHamiltonianCycle, isHamiltonianPath, makeGraph, neighbours, traceTrail, type Graph } from '../math/graph';
@@ -37,18 +38,19 @@ function Experiment({ api }: { api: ExperimentApi }) {
       if (neighbours(G, cur).includes(id)) {
         setRoute([...route, id]);
       } else {
-        api.setFeedback({ tone: 'warn', title: 'No road home', body: `There is no road from ${name(cur)} back to ${name(id)}. Your path is still valid — but it is not a cycle.` });
+        api.setFeedback({ tone: 'warn', at: cur, title: 'No road home', body: `There is no road from ${name(cur)} back to ${name(id)}. Your path is still valid — but it is not a cycle.` });
       }
       return;
     }
     if (api.done && route.length === V.length) return;
     if (!neighbours(G, cur).includes(id)) {
-      api.setFeedback({ tone: 'warn', title: 'No road there', body: `${name(cur)} and ${name(id)} are not joined by a road.` });
+      api.setFeedback({ tone: 'warn', at: cur, title: 'No road there', body: `${name(cur)} and ${name(id)} are not joined by a road.` });
       return;
     }
     if (visited.has(id)) {
       api.setFeedback({
         tone: 'warn',
+        at: id,
         title: `The king has already slept in ${name(id)}`,
         body: 'Every village must host the king exactly once. Choose a village not yet visited.',
       });
@@ -67,7 +69,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setCycleDone(true);
       api.addBonus({ id: 'cycle', label: 'Bonus: a Hamiltonian cycle', knowledge: 20 });
       api.complete({ signature: canonicalCycle(route) });
-      api.setFeedback({ tone: 'success', title: 'Home again — a Hamiltonian cycle!', body: 'Every village exactly once, and back to the start along a road.' });
+      api.setFeedback({ tone: 'success', at: cur, title: 'Home again — a Hamiltonian cycle!', body: 'Every village exactly once, and back to the start along a road.' });
       return;
     }
     if (isHamiltonianPath(G, route)) {
@@ -76,6 +78,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       const unused = G.edges.length - (route.length - 1);
       api.setFeedback({
         tone: 'success',
+        at: cur,
         title: 'Every village visited exactly once!',
         body: (
           <>
@@ -98,6 +101,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       const missed = V.filter((v) => !visited.has(v));
       api.setFeedback({
         tone: 'warn',
+        at: cur,
         title: `Dead end at ${name(cur)}`,
         body: (
           <>
@@ -108,7 +112,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       });
       return;
     }
-    api.setFeedback({ tone: 'info', title: `${route.length} of ${V.length} villages visited`, body: `From ${name(cur)}, unvisited neighbours: ${options.map(name).join(', ')}.` });
+    api.setFeedback(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, api.active]);
 
@@ -137,35 +141,23 @@ function Experiment({ api }: { api: ExperimentApi }) {
   const side = api.side
     ? createPortal(
         <div>
-          <div className="row" style={{ margin: '8px 0' }}>
-            <button className="btn small ghost" disabled={route.length === 0 || cycleDone} onClick={() => setRoute(route.slice(0, -1))}>
-              ↶ Undo step
+          <div className="route-controls">
+            <button className="text-btn" disabled={route.length === 0 || cycleDone} onClick={() => setRoute(route.slice(0, -1))}>
+              <Icon name="undo" size={14} /> Undo step
             </button>
-            <button className="btn small ghost" disabled={route.length === 0 || cycleDone} onClick={() => setRoute([])}>
-              Restart route
+            <button className="text-btn" disabled={route.length === 0 || cycleDone} onClick={() => setRoute([])}>
+              <Icon name="restart" size={14} /> Restart route
             </button>
           </div>
-          <div className="feedback" style={{ fontSize: '0.86rem' }}>
-            <span className="ft">Royal Delivery vs Royal Progress</span>
-            <table className="ledger" style={{ margin: 0 }}>
-              <tbody>
-                <tr>
-                  <td>Courier (Euler)</td>
-                  <td>every <b>road</b> once</td>
-                </tr>
-                <tr>
-                  <td>King (Hamilton)</td>
-                  <td>every <b>village</b> once</td>
-                </tr>
-                <tr>
-                  <td>Roads used so far</td>
-                  <td>
-                    {used.length} of {G.edges.length}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <section className="scholar">
+            <h3>Delivery and Progress compared</h3>
+            <p>
+              The courier had to use every <b>road</b> once. The king must visit every <b>settlement</b> once, and may leave roads untravelled.
+            </p>
+            <p className="muted">
+              Roads used so far: {used.length} of {G.edges.length}
+            </p>
+          </section>
           {state.levels['g3-hamilton'] && !api.done && <p className="muted">Already solved — a new route earns a discovery bonus.</p>}
         </div>,
         api.side,
@@ -212,17 +204,14 @@ export const level3: LevelConfig = {
   ),
   objective: 'Trace a route that visits every village and the castle exactly once. Bonus: return to where you began.',
   predict: {
-    prompt: 'The king must visit every settlement exactly once. Compared with the Royal Delivery, which is true?',
-    options: [
-      { id: 'same', text: 'It is the same puzzle — every road must be used once.' },
-      { id: 'unused', text: 'Some roads may go unused, and simply counting roads at each village will not settle whether it is possible.' },
-      { id: 'odd', text: 'It is impossible: four settlements here have an odd number of roads.' },
-      { id: 'all', text: 'It is possible exactly when every settlement has an even number of roads.' },
-    ],
-    correct: 'unused',
+    kind: 'count',
+    prompt: 'On a route that visits all six settlements once, how many of the nine roads will the king travel?',
+    max: 9,
+    unit: ['road', 'roads'],
+    correct: (n) => n === 5,
     explain: (
       <>
-        Visiting every <b>vertex</b> once is a different problem from using every <b>edge</b> once. Here {odd.length} settlements have odd degree, so no Euler trail exists — yet a Hamiltonian route does. There is no simple degree test for Hamiltonian paths.
+        A route through six settlements makes five journeys between them, so it uses exactly <b>5</b> roads (6 if it returns home). Four roads go unused, unlike the Royal Delivery, which needed every road. Visiting every <b>vertex</b> once is a different problem from using every <b>edge</b> once.
       </>
     ),
   },
@@ -249,8 +238,8 @@ export const level3: LevelConfig = {
   Experiment,
   discover: (_o, bonuses) => (
     <div>
-      <div className="kicker">The principle</div>
-      <p style={{ margin: '4px 0 8px' }}>
+      <h3>Hamiltonian paths</h3>
+      <p>
         A <b>Hamiltonian path</b> visits every vertex exactly once; a <b>Hamiltonian cycle</b> also returns to its start. They concern <i>vertices</i>, while Euler trails concern <i>edges</i>.
       </p>
       <p className="muted" style={{ margin: '4px 0' }}>

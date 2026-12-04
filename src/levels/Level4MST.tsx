@@ -1,3 +1,4 @@
+import { Icon } from '../art/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { componentIndex, components, edgeSetSignature, findCycle, findImprovingSwap, isTree, kruskal, makeGraph, totalWeight, withEdges, type Graph } from '../math/graph';
@@ -39,6 +40,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
   const cycle = findCycle(sub);
 
   const toggle = (id: string) => {
+    if (api.phase === 'predict') return api.markEdge(id);
     if (!api.active || api.done) return;
     setBuilt((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]));
   };
@@ -73,6 +75,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       const swap = findImprovingSwap(G, built);
       api.setFeedback({
         tone: 'warn',
+        at: failedTrees.current >= 2 && swap ? swap.add.u : undefined,
         title: `Everything connected for ${cost} gold — but the Treasurer frowns`,
         body:
           failedTrees.current >= 2 && swap ? (
@@ -90,6 +93,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (cycle) {
       api.setFeedback({
         tone: 'warn',
+        at: cycle[0],
         title: 'A loop wastes gold',
         body: (
           <>
@@ -99,11 +103,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       });
       return;
     }
-    api.setFeedback({
-      tone: 'info',
-      title: `${nComp} separate groups · ${cost} gold so far`,
-      body: `You need ${nComp - 1} more road${nComp - 1 === 1 ? '' : 's'} to join everything.`,
-    });
+    api.setFeedback(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [built, api.active, api.done]);
 
@@ -116,6 +116,10 @@ function Experiment({ api }: { api: ExperimentApi }) {
 
   const edges: BoardEdge[] = G.edges.map((e) => {
     const isBuilt = built.includes(e.id);
+    if (api.phase === 'predict') {
+      const marked = api.marks.edge === e.id;
+      return { id: e.id, u: e.u, v: e.v, style: marked ? 'hint' : 'ghost', label: String(e.w), labelTone: marked ? 'gold' : 'muted', onClick: () => toggle(e.id) };
+    }
     return {
       id: e.id,
       u: e.u,
@@ -146,13 +150,13 @@ function Experiment({ api }: { api: ExperimentApi }) {
                 <tr key={e.id} style={{ cursor: api.done ? undefined : 'pointer' }} onClick={() => toggle(e.id)}>
                   <td>{roadName(e.id)}</td>
                   <td className="num">{e.w}</td>
-                  <td style={{ width: 24 }}>{built.includes(e.id) ? '🛠️' : ''}</td>
+                  <td style={{ width: 24, color: 'var(--forest)' }}>{built.includes(e.id) && <Icon name="build" size={15} />}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="row">
-            <button className="btn small ghost" disabled={api.done || built.length === 0} onClick={() => setBuilt([])}>
+          <div className="route-controls">
+            <button className="text-btn" disabled={api.done || built.length === 0} onClick={() => setBuilt([])}>
               Cancel all roads
             </button>
           </div>
@@ -167,7 +171,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       <GraphBoard vertices={vertices} edges={edges} restored castleRestored={api.done || !!state.levels['g4-mst']} />
       <div className="board-status forest-panel">
         <span>
-          Cost <b>{cost}</b> 🪙
+          Cost <b>{cost}</b> <Icon name="gold" size={15} style={{ color: '#16291f' }} />
         </span>
         <span>
           Roads <b>{built.length}</b>
@@ -193,17 +197,14 @@ export const level4: LevelConfig = {
   ),
   objective: 'Choose roads so that all six settlements are connected, at the lowest total cost.',
   predict: {
-    prompt:
-      "A minister proposes: 'Always build the cheapest remaining road, unless it would close a loop.' Will this greedy rule give the cheapest possible network?",
-    options: [
-      { id: 'yes', text: 'Yes — always.' },
-      { id: 'some', text: 'Only sometimes; it depends on the map.' },
-      { id: 'no', text: 'No — greedy choices are short-sighted; you must compare all networks.' },
-    ],
-    correct: 'yes',
+    kind: 'edge',
+    prompt: 'Before you plan, mark the one road you are certain the cheapest network must include.',
+    how: 'Tap a road (or its cost) on the map.',
+    correct: (id) => MST.tree.some((t) => t.id === id),
+    describe: (id) => `${roadName(id)} (${G.edges.find((e) => e.id === id)!.w} gold)`,
     explain: (
       <>
-        Surprisingly, greed is optimal here. This rule is <b>Kruskal's algorithm</b>, and it always produces a minimum spanning tree. Not every greedy rule works for every problem — but for spanning trees it provably does.
+        The safest choice is the cheapest road of all, <b>Dunmore – Castle Discreta</b> for 2 gold. A single road can never close a loop, and any network that left it out could swap it in for a dearer road and get cheaper. Building greedily, cheapest first and skipping loops, is <b>Kruskal's algorithm</b>, and it always produces the cheapest network.
       </>
     ),
   },
@@ -229,8 +230,8 @@ export const level4: LevelConfig = {
   Experiment,
   discover: () => (
     <div>
-      <div className="kicker">The principle — why your network is optimal</div>
-      <p style={{ margin: '4px 0 8px' }}>
+      <h3>Why your network is optimal</h3>
+      <p>
         A <b>minimum spanning tree</b> connects all vertices with least total weight. Kruskal's algorithm considers roads cheapest-first and keeps each one unless it closes a cycle:
       </p>
       <table className="ledger">
@@ -239,7 +240,7 @@ export const level4: LevelConfig = {
             <tr key={s.edge.id} style={{ opacity: s.accepted ? 1 : 0.6 }}>
               <td>{roadName(s.edge.id)}</td>
               <td className="num">{s.edge.w}</td>
-              <td>{s.accepted ? '✓ joins two groups' : '✗ would close a loop'}</td>
+              <td>{s.accepted ? 'joins two groups' : 'would close a loop'}</td>
             </tr>
           ))}
         </tbody>
