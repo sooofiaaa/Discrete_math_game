@@ -350,6 +350,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['s3-bells'],
     figures: [],
   },
+  {
+    id: 'subgroups',
+    title: "Subgroups & Lagrange's Theorem",
+    region: 'symmetria',
+    intuition:
+      'Inside a group there can be smaller groups: a few of its elements that, combined among themselves, never lead outside. The turns of the square are such a family inside all its moves. Surprisingly, their sizes cannot be just anything.',
+    definition:
+      'A subgroup of a group G is a subset H that is itself a group under the same operation. For a finite, non-empty subset it is enough that H is closed: a ∗ b lies in H whenever a and b do.',
+    example:
+      'The square\'s 8 moves, D₄, have 10 subgroups: {Rest}; Rest with Turn ½ or with any one flip (five of size 2); the four turns; {Rest, Turn ½, Flip ↔, Flip ↕}; {Rest, Turn ½, Flip ⟋, Flip ⟍}; and all of D₄. Their sizes are 1, 2, 4 and 8.',
+    theorem: {
+      name: "Lagrange's theorem",
+      statement: 'If H is a subgroup of a finite group G, then the number of elements of H divides the number of elements of G.',
+      why: 'Shifting H by any element g gives a coset gH with as many elements as H. Two cosets are either equal or share nothing, and every element lies in one, so G splits into equal-sized pieces of size |H|.',
+    },
+    mistakes: [
+      'Believing every divisor gives a subgroup: Lagrange says sizes must divide, not that every divisor occurs. (For D₄ they all do, but not for every group.)',
+      'Forgetting the identity: a closed set of moves always contains Rest.',
+      'Testing only some pairs: closure needs every pair, in both orders.',
+    ],
+    seenIn: ['s4-sanctum'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

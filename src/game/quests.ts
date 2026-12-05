@@ -93,6 +93,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-sanctum',
+    kind: 'main',
+    title: 'Find Every Closed Circle',
+    objective: 'Find every closed circle of the square\'s moves in the Inner Sanctum.',
+    level: 's4-sanctum',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

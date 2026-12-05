@@ -134,3 +134,15 @@ describe('the altars of the Oracle\'s Hall', () => {
     expect(brokenRules(magmaOf(ALTARS[4]))).not.toContain('inverses');
   });
 });
+
+describe('the inner sanctum', () => {
+  it('the subgroups named in the hints and Discover are subgroups of D₄', () => {
+    const d4 = dihedral(4);
+    for (const s of [['r0', 'r1', 'r2', 'r3'], ['r0', 'r2', 'm0', 'm2'], ['r0', 'r2', 'm1', 'm3'], ['r0', 'r2'], ['r0', 'm1']]) expect(isSubgroup(d4, s)).toBe(true);
+  });
+
+  it('doing Turn ¼ first moves {Rest, Turn ½, Flip ↔, Flip ↕} onto the other four moves', () => {
+    const d4 = dihedral(4);
+    expect(['r0', 'r2', 'm0', 'm2'].map((x) => d4.op('r1', x)).sort()).toEqual(['m1', 'm3', 'r1', 'r3']);
+  });
+});

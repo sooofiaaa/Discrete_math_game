@@ -104,12 +104,11 @@ export const LEVELS: LevelDef[] = [
     region: 'symmetria',
     order: 4,
     title: 'The Inner Sanctum',
-    questTitle: 'Light the Sanctum Chambers',
+    questTitle: 'Find Every Closed Circle',
     concept: 'subgroups',
     requires: 's3-bells',
     building: 'inner-sanctum',
     reward: { gold: 140, knowledge: 70, xp: 280, prosperity: 15 },
-    ready: false,
   },
 ];
 

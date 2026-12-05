@@ -94,7 +94,7 @@ export function RewardMoment({ c, origin, onLanded, onContinue }: { c: Celebrati
         <p className="story">
           {c.firstTime ? (
             <>
-              {c.title} is complete{c.castle ? `, and ${capitalOf(b.region).name} rises again.` : '.'}
+              {c.title} is complete{c.castle ? `, and ${capitalOf(b.region).name.replace(/^The /, 'the ')} rises again.` : '.'}
             </>
           ) : (
             <>{c.title}, played once more.</>

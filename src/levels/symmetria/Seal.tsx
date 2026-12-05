@@ -54,13 +54,13 @@ const PHONE_VIEW = '110 -50 780 680';
 const SLOTS = [150, 265, 380, 495].map((y) => ({ x: 175, y })).concat([150, 265, 380, 495].map((y) => ({ x: 825, y })));
 
 /** SVG transform for a position: turn k quarters after mirroring (Rᵏ∘Mᶠ). */
-const pose = (el: string) => {
+export const pose = (el: string) => {
   const [k, f] = parseDihedral(el);
   return `rotate(${90 * k}) scale(${f ? -1 : 1} 1)`;
 };
 
 /** The seal's carving: a sun and a moon in adjacent corners, so all eight positions look different. */
-function SealStone({ size = 180 }: { size?: number }) {
+export function SealStone({ size = 180 }: { size?: number }) {
   const h = size / 2;
   return (
     <g>

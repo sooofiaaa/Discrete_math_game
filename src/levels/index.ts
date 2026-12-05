@@ -6,6 +6,7 @@ import { level3 } from './Level3Hamilton';
 import { level4 } from './Level4MST';
 import { altars } from './symmetria/Altars';
 import { bells } from './symmetria/Bells';
+import { sanctum } from './symmetria/Sanctum';
 import { seal } from './symmetria/Seal';
 
 /** Challenges that can be played. Planned ones (ready: false in content.ts) have no entry yet. */
@@ -17,4 +18,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   's1-seal': seal,
   's2-altars': altars,
   's3-bells': bells,
+  's4-sanctum': sanctum,
 };
