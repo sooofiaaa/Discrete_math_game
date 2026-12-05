@@ -10,7 +10,9 @@ import {
   isTree,
   type Graph,
 } from '../math/graph';
+import type { GroupRule } from '../math/group';
 import type { LevelId } from './content';
+import type { RegionId } from './regions';
 
 export type QuestKind = 'main' | 'side' | 'discovery';
 
@@ -28,10 +30,31 @@ export interface QuestDef {
   reward: QuestReward;
   /** Main quests complete with a level. */
   level?: LevelId;
-  /** Side/discovery quests complete when the Graph Lab graph satisfies this. */
+  /** Side/discovery quests complete when the Graph Lab graph satisfies this… */
   check?: (g: Graph) => boolean;
+  /** …or when the Group Lab's bench does. */
+  groupCheck?: (v: GroupLabView) => boolean;
   hint?: string;
 }
+
+/** What is on the Group Lab's bench, for its quests to check. */
+export interface GroupLabView {
+  bench: 'explore' | 'rule';
+  family: 'cyclic' | 'dihedral';
+  n: number;
+  selected: string | null;
+  selectedOrder: number | null;
+  /** How many generators the group on the bench has. */
+  generators: number;
+  rule: string;
+  m: number;
+  /** The laws the rule on the bench breaks (null on the explore bench). */
+  broken: GroupRule[] | null;
+}
+
+/** The lab a side or discovery quest is built in, and the region that opens it. */
+export const labOf = (q: QuestDef): { tab: 'graph' | 'group'; region: RegionId } | null =>
+  q.groupCheck ? { tab: 'group', region: 'symmetria' } : q.check ? { tab: 'graph', region: 'graphoria' } : null;
 
 const undirected = (g: Graph) => !g.directed;
 
@@ -186,6 +209,42 @@ export const QUESTS: QuestDef[] = [
     check: (g) =>
       undirected(g) && g.vertices.length >= 6 && isTree(g) && g.vertices.filter((v) => degree(g, v) === 1).length === 2,
     hint: 'Every tree with at least two vertices has at least two leaves. Which trees have exactly two?',
+  },
+  {
+    id: 'side-triangle',
+    kind: 'side',
+    title: "The Triangle's Turn",
+    objective: 'In the Group Lab, open the symmetries of the triangle, D₃, and choose a move of order 3.',
+    reward: { gold: 30, knowledge: 15, xp: 50 },
+    groupCheck: (v) => v.bench === 'explore' && v.family === 'dihedral' && v.n === 3 && v.selectedOrder === 3,
+    hint: 'Turns of a third undo themselves after three goes; flips after two.',
+  },
+  {
+    id: 'side-new-altar',
+    kind: 'side',
+    title: 'A New True Altar',
+    objective: "On the Group Lab's rule bench, find a rule other than adding that makes a group.",
+    reward: { gold: 40, knowledge: 20, xp: 60 },
+    groupCheck: (v) => v.bench === 'rule' && v.rule !== 'add' && v.broken !== null && v.broken.length === 0,
+    hint: 'Remember the Altar of Eight: multiplying works when no number shares a factor with m.',
+  },
+  {
+    id: 'disc-prime-clock',
+    kind: 'discovery',
+    title: 'The Clock of Many Keys',
+    objective: 'Find a clock of at least five hours where every hour except 0 is a generator.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    groupCheck: (v) => v.bench === 'explore' && v.family === 'cyclic' && v.n >= 5 && v.generators === v.n - 1,
+    hint: 'A stride generates when it shares no factor with the number of hours. When does no hour share a factor?',
+  },
+  {
+    id: 'disc-almost-altar',
+    kind: 'discovery',
+    title: 'The Almost-Altar',
+    objective: 'Find a rule that keeps closure, associativity and an identity, yet breaks only the law of inverses.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    groupCheck: (v) => v.bench === 'rule' && v.broken !== null && v.broken.length === 1 && v.broken[0] === 'inverses',
+    hint: 'Think of the Altar of the Greatest, or of multiplying when 0 is allowed.',
   },
 ];
 

@@ -146,3 +146,25 @@ describe('the inner sanctum', () => {
     expect(['r0', 'r2', 'm0', 'm2'].map((x) => d4.op('r1', x)).sort()).toEqual(['m1', 'm3', 'r1', 'r3']);
   });
 });
+
+describe('the Group Lab quests can be completed', () => {
+  const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+  it('a prime clock has every non-zero hour as a generator', () => {
+    const z7 = cyclic(7);
+    expect(z7.elements.filter((a) => order(z7, a) === 7)).toHaveLength(6);
+  });
+
+  it('multiplying the numbers that share no factor with m is a group, other than adding', () => {
+    expect(brokenRules(fromRule([1, 3, 7, 9], (a, b) => (a * b) % 10))).toEqual([]);
+  });
+
+  it('keeping the larger, or multiplying with 0 allowed, breaks only inverses', () => {
+    expect(brokenRules(fromRule(range(0, 4), Math.max))).toEqual(['inverses']);
+    expect(brokenRules(fromRule(range(0, 5), (a, b) => (a * b) % 6))).toEqual(['inverses']);
+  });
+
+  it('the triangle has a move of order 3', () => {
+    expect(order(dihedral(3), 'r1')).toBe(3);
+  });
+});

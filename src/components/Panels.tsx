@@ -2,7 +2,7 @@ import { Amount, Icon } from '../art/icons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { buildingById, levelById, levelFromXp, titleForLevel, type LevelId } from '../game/content';
 import { CODEX } from '../game/codex';
-import { QUESTS, type QuestDef, type QuestKind } from '../game/quests';
+import { QUESTS, labOf, type QuestDef, type QuestKind } from '../game/quests';
 import { REGIONS, regionById, type RegionId } from '../game/regions';
 import { ACHIEVEMENTS, isLevelUnlocked, isRegionUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
@@ -91,7 +91,7 @@ function QuestEntry({ q, action }: { q: QuestDef; action: ReactNode }) {
   );
 }
 
-export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: () => void }) {
+export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: (tab: 'graph' | 'group') => void }) {
   const { state } = useGame();
   const main = QUESTS.filter((q) => q.kind === 'main');
   const nextMain = main.find((q) => !state.quests.includes(q.id) && q.level && isLevelUnlocked(state, q.level));
@@ -99,12 +99,16 @@ export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; on
     const qs = QUESTS.filter((q) => q.kind === k);
     return `${qs.filter((q) => state.quests.includes(q.id)).length} of ${qs.length}`;
   };
-  const labAction = (q: QuestDef) =>
-    state.quests.includes(q.id) ? null : (
-      <button className="text-btn" onClick={onLab}>
-        Open the Lab
+  const labAction = (q: QuestDef) => {
+    const lab = labOf(q);
+    if (state.quests.includes(q.id) || !lab) return null;
+    if (!isRegionUnlocked(state, lab.region)) return <span className="muted">Locked</span>;
+    return (
+      <button className="text-btn" onClick={() => onLab(lab.tab)}>
+        Open the {lab.tab === 'graph' ? 'Graph' : 'Group'} Lab
       </button>
     );
+  };
   return (
     <Screen title="Quest Log" sub="Every quest is solved with mathematics." onClose={onClose} className="screen-quests">
       <div className="book">
@@ -144,7 +148,7 @@ export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; on
             <h2>Side quests</h2>
             <span>{count('side')} complete</span>
           </header>
-          <p className="page-note">Built in the Graph Lab of the Royal Academy. They complete themselves when your graph qualifies.</p>
+          <p className="page-note">Built in the labs of the Royal Academy. They complete themselves when your work qualifies.</p>
           <ol className="quest-list">
             {QUESTS.filter((q) => q.kind === 'side').map((q) => (
               <QuestEntry key={q.id} q={q} action={labAction(q)} />

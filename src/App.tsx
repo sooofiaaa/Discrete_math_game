@@ -69,6 +69,7 @@ export function App() {
   const [level, setLevel] = useState<LevelId | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [hold, setHold] = useState(false);
+  const [labTab, setLabTab] = useState<'graph' | 'group'>('graph');
 
   const openQuests = QUESTS.filter((q) => q.kind === 'main' && q.level && !state.quests.includes(q.id) && isLevelUnlocked(state, q.level)).length;
 
@@ -115,10 +116,13 @@ export function App() {
         <QuestPanel
           onClose={() => setView('map')}
           onPlay={play}
-          onLab={() => setView('academy')}
+          onLab={(tab) => {
+            setLabTab(tab);
+            setView('academy');
+          }}
         />
       )}
-      {view === 'academy' && !level && <StudyLaboratory onClose={() => setView('map')} />}
+      {view === 'academy' && !level && <StudyLaboratory key={labTab} initialTab={labTab} onClose={() => setView('map')} />}
       {view === 'chronicle' && !level && <ProgressOverview onClose={() => setView('map')} />}
       {locked && !level && (
         <LockedRegionPanel
