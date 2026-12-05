@@ -2762,6 +2762,61 @@ svg [tabindex]:focus-visible {
   }
 }
 
+/* The Five Altars: entering a result */
+.altar-pad {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pad-key {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #cbbd9c;
+  background: #fbf6ea;
+  color: #3d3550;
+  font-family: Cinzel, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pad-key:hover,
+.pad-key:focus-visible {
+  background: #fff3d6;
+  border-color: #c69b52;
+}
+.pad-key.off {
+  background: #f1e4dc;
+  color: #9a5a4a;
+  border-style: dashed;
+}
+.cell-miss {
+  animation: cell-miss 0.35s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes cell-miss {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@media (max-width: 560px) {
+  .altar-pad {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .pad-key {
+    min-width: 0;
+    width: 28px;
+    height: 32px;
+    padding: 0;
+    font-size: 0.95rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell-miss { animation: none; }
+}
+
 /* The Bell Tower */
 .bell-swing {
   animation: bell-swing 0.32s ease-in-out;

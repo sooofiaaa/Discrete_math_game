@@ -49,11 +49,7 @@ const JUDGED: Record<string, ReactNode> = {
       Every product is a stone, <b>1</b> changes nothing, and each stone is its own inverse: 3 × 3 = 9 leaves 1. The flame takes.
     </>
   ),
-  falling: (
-    <>
-      (4 − 2) − 1 = 1, but 4 − (2 − 1) = 3: grouping changes the answer. And no stone changes nothing from both sides: x − 0 = x, but 0 − 1 is 4.
-    </>
-  ),
+  falling: <>(4 − 2) − 1 = 1, but 4 − (2 − 1) = 3: grouping changes the answer. And no stone changes nothing from both sides: x − 0 = x, but 0 − 1 is 4.</>,
 };
 
 /* ------------------------------------------------------------------ */
@@ -80,6 +76,16 @@ const phoneView = (view: 'altars' | 'table' | 'scale', alt: Altar) => {
 
 const cellKey = (a: number, b: number) => `${a}:${b}`;
 const inside = (alt: Altar, x: number) => alt.stones.includes(x);
+/** Every row and every column holds each stone exactly once. */
+const isLatin = (alt: Altar) => {
+  const want = [...alt.stones].sort((x, y) => x - y).join();
+  const line = (f: (s: number) => number) =>
+    alt.stones
+      .map(f)
+      .sort((x, y) => x - y)
+      .join() === want;
+  return alt.stones.every((a) => line((b) => alt.rule(a, b)) && line((b) => alt.rule(b, a)));
+};
 
 /** Keyboard support for SVG buttons. */
 const pressable = (label: string, fn: () => void) => ({
@@ -170,7 +176,7 @@ function AltarSprite({ alt, i, selected, judged, reveal, focus, onPick }: { alt:
   );
 }
 
-function Table({ alt, shown, focused, onCell, onRow }: { alt: Altar; shown: (a: number, b: number) => boolean; focused: Set<string>; onCell: (a: number, b: number) => void; onRow: (a: number) => void }) {
+function Table({ alt, shown, focused, active, missed, onCell }: { alt: Altar; shown: (a: number, b: number) => boolean; focused: Set<string>; active: string | null; missed: string | null; onCell: (a: number, b: number) => void }) {
   const s = alt.stones;
   const w = (s.length + 1) * C;
   return (
@@ -189,19 +195,29 @@ function Table({ alt, shown, focused, onCell, onRow }: { alt: Altar; shown: (a: 
         const y = GY + (i + 1) * C;
         return (
           <g key={`r${a}`}>
-            <g {...pressable(`Show every result in the row of stone ${a}`, () => onRow(a))}>
-              <rect x={GX + 4} y={y + 4} width={C - 8} height={C - 8} rx="6" fill="rgba(123,111,140,.12)" />
-              <Stone x={GX + C / 2} y={y + C / 2} n={a} />
-            </g>
+            <Stone x={GX + C / 2} y={y + C / 2} n={a} />
             {s.map((b, j) => {
               const x = GX + (j + 1) * C;
               const open = shown(a, b);
               const r = alt.rule(a, b);
               const out = !inside(alt, r);
               const id = `${alt.id}:${cellKey(a, b)}`;
+              const on = active === cellKey(a, b);
+              const miss = missed?.split('#')[0] === cellKey(a, b);
               return (
-                <g key={b} {...pressable(`${a} ${alt.symbol} ${b}: ${open ? (out ? `${r}, not a stone of this altar` : r) : 'hidden'}`, () => onCell(a, b))}>
-                  <rect x={x + 3} y={y + 3} width={C - 6} height={C - 6} rx="4" fill={open ? (out ? '#f6e1da' : '#fbf6ea') : 'rgba(74,66,88,.10)'} stroke={focused.has(id) ? '#c69b52' : '#cbbd9c'} strokeWidth={focused.has(id) ? 4 : 1.5} />
+                <g key={b} {...pressable(`${a} ${alt.symbol} ${b}: ${open ? (out ? `${r}, not a stone of this altar` : r) : on ? 'enter the result' : 'not worked out yet'}`, () => onCell(a, b))}>
+                  <rect
+                    key={miss ? missed! : 'cell'}
+                    x={x + 3}
+                    y={y + 3}
+                    width={C - 6}
+                    height={C - 6}
+                    rx="4"
+                    className={miss ? 'cell-miss' : undefined}
+                    fill={open ? (out ? '#f6e1da' : '#fbf6ea') : on ? '#fff3d6' : 'rgba(74,66,88,.10)'}
+                    stroke={on ? '#c69b52' : focused.has(id) ? '#c69b52' : '#cbbd9c'}
+                    strokeWidth={on || focused.has(id) ? 4 : 1.5}
+                  />
                   {open ? (
                     <>
                       <text x={x + C / 2} y={y + C / 2 + 9} textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="24" fill={out ? '#a33b2c' : '#2c241a'}>
@@ -214,7 +230,7 @@ function Table({ alt, shown, focused, onCell, onRow }: { alt: Altar; shown: (a: 
                       )}
                     </>
                   ) : (
-                    <text x={x + C / 2} y={y + C / 2 + 7} textAnchor="middle" fontFamily="Cinzel" fontSize="18" fill="#a99c80">
+                    <text x={x + C / 2} y={y + C / 2 + 7} textAnchor="middle" fontFamily="Cinzel" fontSize="18" fill={on ? '#7a5a1c' : '#a99c80'}>
                       ?
                     </text>
                   )}
@@ -265,8 +281,18 @@ function Scale({ alt, triple, onCycle, focused }: { alt: Altar; triple: [number,
       <g transform={`rotate(${tilt} ${SX} ${by - 60})`} style={{ transition: 'transform .5s' }}>
         <rect x={SX - 160} y={by - 64} width="320" height="8" rx="3" fill="#8e8370" />
         {[
-          { x: SX - 150, text: `(${a} ${sym} ${b}) ${sym} ${c}`, v: left, out: leftOut },
-          { x: SX + 150, text: `${a} ${sym} (${b} ${sym} ${c})`, v: right, out: rightOut },
+          {
+            x: SX - 150,
+            text: `(${a} ${sym} ${b}) ${sym} ${c}`,
+            v: left,
+            out: leftOut,
+          },
+          {
+            x: SX + 150,
+            text: `${a} ${sym} (${b} ${sym} ${c})`,
+            v: right,
+            out: rightOut,
+          },
         ].map((p, i) => (
           <g key={i} transform={`rotate(${-tilt} ${p.x} ${by - 60})`}>
             <line x1={p.x - 40} y1={by - 60} x2={p.x - 46} y2={by - 6} stroke="#8e8370" strokeWidth="1.5" />
@@ -303,6 +329,9 @@ function Experiment({ api }: { api: ExperimentApi }) {
   const [judged, setJudged] = useState<Record<string, { verdict: Verdict; evidence: boolean }>>({});
   const [choice, setChoice] = useState<Verdict | null>(null);
   const [phoneMode, setPhoneMode] = useState<'table' | 'scale'>('table');
+  /** The square the player is working out, and the last one answered wrongly (to shake it). */
+  const [active, setActive] = useState<string | null>(null);
+  const [missed, setMissed] = useState<{ cell: string; n: number } | null>(null);
   const live = api.active && !api.done;
   const inPlay = api.phase === 'experiment' || api.phase === 'discover';
 
@@ -324,21 +353,105 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (live && tipsNow && !tippedSeen.includes(alt.id)) setTippedSeen((t) => [...t, alt.id]);
   }, [live, tipsNow, alt.id, tippedSeen]);
 
-  const open = (keys: string[]) => setOpened((o) => ({ ...o, [alt.id]: [...new Set([...(o[alt.id] ?? []), ...keys])] }));
+  const open = (keys: string[]) =>
+    setOpened((o) => ({
+      ...o,
+      [alt.id]: [...new Set([...(o[alt.id] ?? []), ...keys])],
+    }));
 
+  const filled = opened[alt.id] ?? [];
   const onCell = (a: number, b: number) => {
-    if (!live) return;
-    open([cellKey(a, b)]);
-    const r = alt.rule(a, b);
-    if (!inside(alt, r))
-      api.setFeedback({ tone: 'warn', at: `${alt.id}:${cellKey(a, b)}`, title: `${a} ${alt.symbol} ${b} gives ${r}`, body: `${r} is not one of this altar's stones.` });
-    else api.setFeedback(null);
+    if (!live || filled.includes(cellKey(a, b))) return;
+    setActive(cellKey(a, b));
+    setPhoneMode('table');
   };
-  const onRow = (a: number) => {
-    if (!live) return;
-    open(alt.stones.map((b) => cellKey(a, b)));
+
+  /** The numbers offered on the pad: every number the rule can give, stones or not. */
+  const pad = Array.from(
+    {
+      length: Math.max(...alt.stones, ...alt.stones.flatMap((a) => alt.stones.map((b) => alt.rule(a, b)))) + 1,
+    },
+    (_, i) => i,
+  );
+
+  /** The next square still to work out, reading along the rows from the given one. */
+  const nextEmpty = (after: string, done: string[]) => {
+    const all = alt.stones.flatMap((a) => alt.stones.map((b) => cellKey(a, b)));
+    const i = all.indexOf(after);
+    return [...all.slice(i + 1), ...all.slice(0, i)].find((k) => !done.includes(k)) ?? null;
+  };
+
+  const answer = (v: number) => {
+    if (!live || !active) return;
+    const [a, b] = active.split(':').map(Number);
+    const r = alt.rule(a, b);
+    if (v !== r) {
+      setMissed({ cell: active, n: (missed?.n ?? 0) + 1 });
+      api.setFeedback({
+        tone: 'warn',
+        at: `${alt.id}:${active}`,
+        title: `Not ${v}`,
+        body: `${alt.says} What is ${a} ${alt.symbol} ${b}?`,
+      });
+      return;
+    }
+    const done = [...filled, active];
+    open([active]);
+    setMissed(null);
+    const next = nextEmpty(active, done);
+    setActive(next);
+    if (!inside(alt, r)) {
+      api.setFeedback({
+        tone: 'warn',
+        at: `${alt.id}:${cellKey(a, b)}`,
+        title: `${a} ${alt.symbol} ${b} gives ${r}`,
+        body: `${r} is not one of this altar's stones.`,
+      });
+      return;
+    }
+    if (!next) {
+      const latin = isLatin(alt);
+      api.setFeedback({
+        tone: 'info',
+        at: alt.id,
+        title: latin ? 'A Latin square' : 'The table is complete',
+        body: latin
+          ? rulesBroken(alt).length
+            ? 'Every row and every column holds each stone exactly once. Yet a Latin square alone does not make a true altar: weigh some stones on the scale.'
+            : 'Every row and every column holds each stone exactly once. The table of a true altar always does.'
+          : 'Some row or column repeats a stone. The table of a true altar never does.',
+      });
+      return;
+    }
     api.setFeedback(null);
   };
+
+  /** Move the square being worked out with the arrow keys. */
+  const moveActive = (dr: number, dc: number) => {
+    const s = alt.stones;
+    const [a, b] = (active ?? cellKey(s[0], s[0])).split(':').map(Number);
+    const i = (s.indexOf(a) + dr + s.length) % s.length;
+    const j = (s.indexOf(b) + dc + s.length) % s.length;
+    setActive(cellKey(s[i], s[j]));
+  };
+
+  // Keyboard: type the result; arrows move between squares; Escape stops.
+  useEffect(() => {
+    if (!live || !active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        answer(Number(e.key));
+      } else if (e.key === 'Escape') setActive(null);
+      else if (e.key === 'ArrowUp') (e.preventDefault(), moveActive(-1, 0));
+      else if (e.key === 'ArrowDown') (e.preventDefault(), moveActive(1, 0));
+      else if (e.key === 'ArrowLeft') (e.preventDefault(), moveActive(0, -1));
+      else if (e.key === 'ArrowRight') (e.preventDefault(), moveActive(0, 1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
   const onCycle = (i: number) => {
     if (!live) return;
     const t = [...triple] as [number, number, number];
@@ -350,6 +463,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (api.phase === 'discover') return;
     setSel(id);
     setChoice(null);
+    setActive(null);
+    setMissed(null);
     api.setFeedback(null);
   };
 
@@ -388,17 +503,28 @@ function Experiment({ api }: { api: ExperimentApi }) {
         title: 'The oracle is silent',
         body:
           choice === 'group'
-            ? 'This altar breaks at least one law. Show its whole table and look for a result that is not a stone, or a stone that cannot get back; weigh three stones on the scale.'
+            ? 'This altar breaks at least one law. Fill in its table and look for a result that is not a stone, or a stone that cannot get back; weigh three stones on the scale.'
             : `${holds[choice]}${broken.length ? ' It breaks a different law.' : ''}`,
       });
       return;
     }
-    const next = { ...judged, [alt.id]: { verdict: choice, evidence: choice === 'group' || hasEvidence(alt, choice) } };
+    const next = {
+      ...judged,
+      [alt.id]: {
+        verdict: choice,
+        evidence: choice === 'group' || hasEvidence(alt, choice),
+      },
+    };
     setJudged(next);
     setChoice(null);
     const done = Object.keys(next).length === ALTARS.length;
     if (done) {
-      if (ALTARS.every((a) => next[a.id].verdict === 'group' || next[a.id].evidence)) api.addBonus({ id: 'evidence', label: 'Bonus: found the proof of every broken law on the board', knowledge: 15 });
+      if (ALTARS.every((a) => next[a.id].verdict === 'group' || next[a.id].evidence))
+        api.addBonus({
+          id: 'evidence',
+          label: 'Bonus: found the proof of every broken law on the board',
+          knowledge: 15,
+        });
       api.complete({});
       api.setFeedback({
         tone: 'success',
@@ -412,7 +538,12 @@ function Experiment({ api }: { api: ExperimentApi }) {
       });
       return;
     }
-    api.setFeedback({ tone: choice === 'group' ? 'success' : 'info', at: alt.id, title: `${alt.name}: ${VERDICT_SHORT[choice].toLowerCase()}`, body: JUDGED[alt.id] });
+    api.setFeedback({
+      tone: choice === 'group' ? 'success' : 'info',
+      at: alt.id,
+      title: `${alt.name}: ${VERDICT_SHORT[choice].toLowerCase()}`,
+      body: JUDGED[alt.id],
+    });
     // Move on to the next altar still waiting.
     const waiting = ALTARS.find((a) => !next[a.id]);
     if (waiting) setSel(waiting.id);
@@ -424,15 +555,25 @@ function Experiment({ api }: { api: ExperimentApi }) {
         tone: 'info',
         at: 'clock',
         title: 'Test each altar',
-        body: 'Press a stone at the left of the table to show its row, or a single square. Weigh three stones on the scale, then judge the altar in the panel.',
+        body: 'Press a square of the table and work out what the rule gives: type the number, or pick it below the board. Weigh three stones on the scale, then judge the altar in the panel.',
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api.phase, live]);
 
-  const anchors: Record<string, { x: number; y: number }> = { scale: { x: SX, y: SY + 60 } };
+  const anchors: Record<string, { x: number; y: number }> = {
+    scale: { x: SX, y: SY + 60 },
+  };
   // On phones the altars are off the board once play starts: notes about an altar point at its table.
   ALTARS.forEach((a, i) => (anchors[a.id] = narrow && inPlay ? { x: GX + 180, y: GY } : { x: ALTAR_X[i], y: ALTAR_Y + 80 }));
-  alt.stones.forEach((a, i) => alt.stones.forEach((b, j) => (anchors[`${alt.id}:${cellKey(a, b)}`] = { x: GX + (j + 1.5) * C, y: GY + (i + 1.5) * C })));
+  alt.stones.forEach((a, i) =>
+    alt.stones.forEach(
+      (b, j) =>
+        (anchors[`${alt.id}:${cellKey(a, b)}`] = {
+          x: GX + (j + 1.5) * C,
+          y: GY + (i + 1.5) * C,
+        }),
+    ),
+  );
 
   const judgedCount = Object.keys(judged).length;
 
@@ -483,7 +624,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
         ))}
         {inPlay && (
           <>
-            <Table alt={alt} shown={isOpen} focused={focusIds} onCell={onCell} onRow={onRow} />
+            <Table alt={alt} shown={isOpen} focused={focusIds} active={api.phase === 'experiment' ? active : null} missed={missed ? `${missed.cell}#${missed.n}` : null} onCell={onCell} />
             <Scale alt={alt} triple={triple} onCycle={onCycle} focused={focusIds.has('scale')} />
           </>
         )}
@@ -492,29 +633,45 @@ function Experiment({ api }: { api: ExperimentApi }) {
       <BoardNote svgRef={svgRef} anchors={anchors} />
       {inPlay && (
         <div className="board-status forest-panel seal-bar">
-          {narrow && api.phase === 'experiment' && (
-            <button className="text-btn" style={{ fontSize: "1.4rem", padding: "0 6px" }} aria-label="Previous altar" onClick={() => step(-1)}>
-              ‹
-            </button>
+          {live && active ? (
+            <span className="altar-pad" role="group" aria-label={`Work out ${active.replace(':', ` ${alt.symbol} `)}`}>
+              <b>{active.replace(':', ` ${alt.symbol} `)} =</b>
+              {pad.map((v) => (
+                <button key={v} className={`pad-key${inside(alt, v) ? '' : ' off'}`} title={inside(alt, v) ? undefined : 'Not a stone of this altar'} aria-label={inside(alt, v) ? String(v) : `${v}, not a stone`} onClick={() => answer(v)}>
+                  {v}
+                </button>
+              ))}
+              <button className="text-btn" aria-label="Stop working out this square" onClick={() => setActive(null)}>
+                ✕
+              </button>
+            </span>
+          ) : (
+            <>
+              {narrow && api.phase === 'experiment' && (
+                <button className="text-btn" style={{ fontSize: '1.4rem', padding: '0 6px' }} aria-label="Previous altar" onClick={() => step(-1)}>
+                  ‹
+                </button>
+              )}
+              <span>
+                <b>{narrow ? alt.short : alt.name}</b>
+                {judged[alt.id] && <span className="phone-only"> {judged[alt.id].verdict === 'group' ? '✓' : '✗'}</span>}
+              </span>
+              {narrow && api.phase === 'experiment' && (
+                <button className="text-btn" style={{ fontSize: '1.4rem', padding: '0 6px' }} aria-label="Next altar" onClick={() => step(1)}>
+                  ›
+                </button>
+              )}
+              {narrow && api.phase === 'experiment' ? (
+                <button className="btn small ghost" onClick={() => setPhoneMode((v) => (v === 'table' ? 'scale' : 'table'))}>
+                  {phoneMode === 'table' ? 'Scale' : 'Table'}
+                </button>
+              ) : null}
+              <span>
+                <span className="wide-only">Judged </span>
+                <b>{judgedCount}</b> / 5
+              </span>
+            </>
           )}
-          <span>
-            <b>{narrow ? alt.short : alt.name}</b>
-            {judged[alt.id] && <span className="phone-only"> {judged[alt.id].verdict === 'group' ? '✓' : '✗'}</span>}
-          </span>
-          {narrow && api.phase === 'experiment' && (
-            <button className="text-btn" style={{ fontSize: "1.4rem", padding: "0 6px" }} aria-label="Next altar" onClick={() => step(1)}>
-              ›
-            </button>
-          )}
-          {narrow && api.phase === 'experiment' ? (
-            <button className="btn small ghost" onClick={() => setPhoneMode((v) => (v === 'table' ? 'scale' : 'table'))}>
-              {phoneMode === 'table' ? 'Scale' : 'Table'}
-            </button>
-          ) : null}
-          <span>
-            <span className="wide-only">Judged </span>
-            <b>{judgedCount}</b> / 5
-          </span>
         </div>
       )}
       <p className="sr-only" aria-live="polite">
@@ -562,14 +719,17 @@ export const altars: LevelConfig = {
     ),
   },
   hints: [
-    'Show whole rows of the table. A red ✗ is a result that is not one of the stones.',
+    'Work out a whole row of the table. A red ✗ is a result that is not one of the stones.',
     'Find the stone that changes nothing: its row repeats the column stones. Then check that every row contains it, so every stone can get back.',
     'Clock and Eight are true. Four breaks closure (2 × 2), Falling breaks associativity (weigh 4, 2, 1), and Greatest breaks inverses (nothing brings 3 back to 0).',
   ],
   exam: {
     prompt: 'The stones 1, 2, 3, 4 are combined by multiplying and keeping the remainder after dividing by 5. Do they form a group?',
     options: [
-      { id: 'yes', text: 'Yes: 1 is the identity, and 2 and 3, and 4 and 4, undo each other' },
+      {
+        id: 'yes',
+        text: 'Yes: 1 is the identity, and 2 and 3, and 4 and 4, undo each other',
+      },
       { id: 'closure', text: 'No: 4 × 4 = 16 is not one of the stones' },
       { id: 'inverses', text: 'No: 2 has no inverse' },
     ],
@@ -587,7 +747,8 @@ export const altars: LevelConfig = {
       {
         text: (
           <>
-            The <b>Clock</b> keeps every law. Each sum is a stone (<b>closure</b>); grouping never matters (<b>associativity</b>); 0 changes nothing (<b>identity</b>); and each stone has a partner that brings it back to 0 (<b>inverses</b>): 1 and 3, 2 and 2. A set with a rule that keeps all four is a <b>group</b>.
+            The <b>Clock</b> keeps every law. Each sum is a stone (<b>closure</b>); grouping never matters (<b>associativity</b>); 0 changes nothing (<b>identity</b>); and each stone has a partner that brings it back to 0 (<b>inverses</b>):
+            1 and 3, 2 and 2. A set with a rule that keeps all four is a <b>group</b>. Its table is a <b>Latin square</b>: every row and every column holds each stone exactly once.
           </>
         ),
         focus: { vertices: ['clock', 'clock:1:3', 'clock:3:1', 'clock:2:2'] },
@@ -617,11 +778,7 @@ export const altars: LevelConfig = {
         focus: { vertices: ['greatest', ...row('greatest', 3, [0, 1, 2, 3])] },
       },
       {
-        text: (
-          <>
-            A group need not be a clock. At the Altar of Eight, 1 is the identity and every stone is its own inverse: 3 × 3 = 9 leaves 1. Different groups, same four laws.
-          </>
-        ),
+        text: <>A group need not be a clock. At the Altar of Eight, 1 is the identity and every stone is its own inverse: 3 × 3 = 9 leaves 1. Different groups, same four laws.</>,
         focus: { vertices: ['eight', 'eight:3:3', 'eight:5:5', 'eight:7:7'] },
       },
     ],
