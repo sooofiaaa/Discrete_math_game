@@ -98,7 +98,6 @@ export const LEVELS: LevelDef[] = [
     requires: 's2-altars',
     building: 'bell-tower',
     reward: { gold: 120, knowledge: 60, xp: 240, prosperity: 12 },
-    ready: false,
   },
   {
     id: 's4-sanctum',

@@ -2761,3 +2761,45 @@ svg [tabindex]:focus-visible {
     display: inline;
   }
 }
+
+/* The Bell Tower */
+.bell-swing {
+  animation: bell-swing 0.32s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+@keyframes bell-swing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-14deg);
+  }
+  70% {
+    transform: rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-swing {
+    animation: none;
+  }
+}
+.ledger-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 16px;
+}
+.ledger-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  break-inside: avoid;
+}
+.ledger-list li.on {
+  background: rgba(198, 155, 82, 0.22);
+}
