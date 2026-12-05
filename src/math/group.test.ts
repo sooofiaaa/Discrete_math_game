@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { ALTARS, magmaOf, rulesBroken } from '../levels/symmetria/altarData';
 import {
+  brokenRules,
   cyclic,
   dihedral,
   findIdentity,
@@ -108,5 +110,27 @@ describe('the five altars', () => {
       ['b', 'b'],
     ]);
     expect(firstBrokenRule(m)).toBe('identity');
+  });
+});
+
+describe('the altars of the Oracle\'s Hall', () => {
+  it('two are true groups and three each break the expected rules', () => {
+    expect(Object.fromEntries(ALTARS.map((a) => [a.id, rulesBroken(a)]))).toEqual({
+      clock: [],
+      four: ['closure', 'inverses'],
+      greatest: ['inverses'],
+      eight: [],
+      falling: ['associativity', 'identity'],
+    });
+  });
+
+  it('the falling altar\'s witness really tips the scale', () => {
+    const a = ALTARS.find((x) => x.id === 'falling')!;
+    const [x, y, z] = a.witness!;
+    expect(a.rule(a.rule(x, y), z)).not.toBe(a.rule(x, a.rule(y, z)));
+  });
+
+  it('inverses are not counted as broken without an identity', () => {
+    expect(brokenRules(magmaOf(ALTARS[4]))).not.toContain('inverses');
   });
 });

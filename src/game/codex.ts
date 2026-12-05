@@ -304,6 +304,29 @@ export const CODEX: CodexEntry[] = [
       },
     ],
   },
+  {
+    id: 'group-axioms',
+    title: 'Groups & Their Four Laws',
+    region: 'symmetria',
+    intuition:
+      'Many things can be combined: numbers by adding, moves by doing one after another. Some ways of combining behave especially well. You never leave the set, brackets do not matter, there is a do-nothing element, and everything can be undone. Those are groups.',
+    definition:
+      'A group is a set G with an operation ∗ such that: (1) closure: a ∗ b is in G for all a, b in G; (2) associativity: (a ∗ b) ∗ c = a ∗ (b ∗ c); (3) identity: there is an e with e ∗ a = a ∗ e = a for every a; (4) inverses: every a has an a⁻¹ with a ∗ a⁻¹ = a⁻¹ ∗ a = e.',
+    example:
+      'Adding on a 4-hour clock is a group: 0 is the identity and 1 and 3 undo each other. The stones 1, 3, 5, 7, multiplied with remainders after dividing by 8, form a group in which every stone is its own inverse. But 1, 2, 3 multiplied with remainders by 4 is not closed (2 × 2 leaves 0), subtraction is not associative, and "take the larger" has no inverses.',
+    theorem: {
+      name: 'The identity and inverses are unique',
+      statement: 'A group has exactly one identity, and each element has exactly one inverse.',
+      why: 'If e and f were both identities, then e = e ∗ f = f. If b and c both undo a, then b = b ∗ (a ∗ c) = (b ∗ a) ∗ c = c, using associativity in the middle.',
+    },
+    mistakes: [
+      'Checking only a few results: one combination outside the set is enough to break closure.',
+      'Checking the identity on one side only. In subtraction, a − 0 = a, but 0 − a is not a.',
+      "Assuming the order of combining never matters. Groups need not be commutative: in the square's symmetries, Flip then Turn differs from Turn then Flip.",
+    ],
+    seenIn: ['s2-altars'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

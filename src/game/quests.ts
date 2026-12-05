@@ -77,6 +77,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-altars',
+    kind: 'main',
+    title: 'Light the True Altars',
+    objective: "Judge the five altars of the Oracle's Hall: which are true groups, and which law each false one breaks.",
+    level: 's2-altars',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

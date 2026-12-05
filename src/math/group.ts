@@ -121,6 +121,16 @@ export function firstBrokenRule(m: Magma): GroupRule | null {
   return null;
 }
 
+/** Every rule the operation breaks. Inverses only count as broken when there is an identity to return to. */
+export function brokenRules(m: Magma): GroupRule[] {
+  const out: GroupRule[] = [];
+  if (closureFailure(m)) out.push('closure');
+  if (associativityFailure(m)) out.push('associativity');
+  if (findIdentity(m) === null) out.push('identity');
+  else if (Object.values(inverses(m)).some((v) => v === null)) out.push('inverses');
+  return out;
+}
+
 export const isGroup = (m: Magma) => firstBrokenRule(m) === null;
 
 export function isAbelian(m: Magma): boolean {

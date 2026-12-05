@@ -87,7 +87,6 @@ export const LEVELS: LevelDef[] = [
     requires: 's1-seal',
     building: 'oracle-hall',
     reward: { gold: 110, knowledge: 55, xp: 220, prosperity: 12 },
-    ready: false,
   },
   {
     id: 's3-bells',

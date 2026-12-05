@@ -334,7 +334,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
             <p className="instruction">
               {p.kind === 'count'
                 ? p.token === 'candle'
-                  ? 'Light one candle for each way, at the foot of the gate.'
+                  ? `Light one candle for each ${p.unit[0]}, at the foot of the board.`
                   : 'Choose how many road planks to requisition from the quarry, at the foot of the map.'
                 : p.how}
             </p>
