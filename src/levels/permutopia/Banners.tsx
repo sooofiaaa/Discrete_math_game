@@ -4,6 +4,7 @@ import { ArtDefs } from '../../art/sprites';
 import type { ExperimentApi, LevelConfig } from '../../components/ChallengeShell';
 import { BoardOverlayContext } from '../../components/boardNote';
 import { BoardNote } from '../../components/MapNote';
+import { BellFrame, Cobbles, Skyline } from './scenery';
 import { useNarrow } from '../../components/useNarrow';
 import { useGame } from '../../game/store';
 import { inverse, order, power, returnTime, type Perm } from '../../math/perm';
@@ -38,16 +39,16 @@ const ROW_BOTTOM = 490;
 const CELL = 56;
 const PHONE_VIEW = '60 0 880 620';
 
-function Sky() {
+function Sky({ bells }: { bells: number }) {
   return (
     <g>
       <rect x="-400" y="-300" width="1800" height="1240" fill="#d9e0d8" />
+      <Skyline y={246} />
       <path d="M-400 250 Q 200 200 500 240 Q 800 200 1400 250 V 940 H -400Z" fill="#c8b37a" />
       <rect x="-400" y={BASE + 2} width="1800" height="600" fill="#c2a96e" />
+      <Cobbles y={BASE + 6} />
       <path d={`M-400 ${BASE + 2} H1400`} stroke="#a58e5a" strokeWidth="3" />
-      {Array.from({ length: 30 }, (_, i) => (
-        <rect key={i} x={-400 + i * 62 + (i % 3) * 7} y={BASE + 14 + (i % 4) * 9} width="38" height="5" rx="2" fill="#b59b67" opacity="0.5" />
-      ))}
+      <BellFrame x={895} y={BASE} swing={bells} />
     </g>
   );
 }
@@ -164,6 +165,8 @@ function RuleCard({ written, active, reveal, focus, missed, onCell }: { written:
 
 interface BoardProps {
   at: number[];
+  /** How many times the bell has rung, to swing it. */
+  bells: number;
   written: (number | null)[];
   active: number | null;
   missed: string | null;
@@ -173,7 +176,7 @@ interface BoardProps {
   onCell: (t: number) => void;
 }
 
-function TownBoard({ at, written, active, missed, home, showCard, reveal, onCell }: BoardProps) {
+function TownBoard({ at, bells, written, active, missed, home, showCard, reveal, onCell }: BoardProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const narrow = useNarrow();
   const { focus } = useContext(BoardOverlayContext);
@@ -194,7 +197,7 @@ function TownBoard({ at, written, active, missed, home, showCard, reveal, onCell
             <path d="M0 0 L10 5 L0 10Z" fill="#6b5a3c" />
           </marker>
         </defs>
-        <Sky />
+        <Sky bells={bells} />
         {focused.has('arrows') && <rect x="140" y="6" width="720" height={CARD_Y - 12} rx="14" className="focus-place" />}
         <ChalkArrows dim={false} />
         {TOWERS.map((t) => (
@@ -410,6 +413,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     <>
       <TownBoard
         at={api.phase === 'discover' ? TOWERS : at}
+        bells={bells}
         written={shownWritten}
         active={api.phase === 'experiment' && stage === 'card' ? active : null}
         missed={missed ? `${missed.t}#${missed.n}` : null}

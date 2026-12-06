@@ -4,6 +4,7 @@ import { ArtDefs } from '../../art/sprites';
 import type { ExperimentApi, LevelConfig } from '../../components/ChallengeShell';
 import { BoardOverlayContext } from '../../components/boardNote';
 import { BoardNote } from '../../components/MapNote';
+import { Cobbles } from './scenery';
 import { useNarrow } from '../../components/useNarrow';
 import { useGame } from '../../game/store';
 import { andThen, inverse, type Perm } from '../../math/perm';
@@ -49,22 +50,58 @@ const PHONE_VIEW = '20 24 960 500';
 
 type Where = 'west' | 'mid' | 'east';
 
+const DECK_TOP = LY(1) - 26;
+const DECK_BOTTOM = LY(5) + 26;
+
+/** A railing of posts and a beam along one edge of the deck. */
+function Railing({ y }: { y: number }) {
+  return (
+    <g>
+      {Array.from({ length: 15 }, (_, i) => 160 + i * 48.5).map((x) => (
+        <rect key={x} x={x - 3} y={y - 12} width="6" height="14" rx="1.5" fill="#6a4a2c" />
+      ))}
+      <rect x="150" y={y - 14} width="700" height="6" rx="3" fill="#7a5634" />
+      <rect x="150" y={y - 2} width="700" height="5" fill="#8a6a44" />
+    </g>
+  );
+}
+
 function Scenery() {
   return (
     <g>
       <rect x="-400" y="-300" width="1800" height="1240" fill="#c8b37a" />
       {/* The river under the bridge */}
       <rect x="170" y="-300" width="660" height="620" fill="#7fa7b2" />
-      <path d="M170 -300 V 318 M830 -300 V 318" stroke="#a58e5a" strokeWidth="10" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <path key={i} d={`M${200 + (i % 5) * 120} ${20 + Math.floor(i / 5) * 280 + (i % 2) * 20} h40`} stroke="#a9cbd1" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} d={`M${200 + (i % 4) * 160 + (i > 3 ? 70 : 0)} ${i > 3 ? 40 : 14} h40`} stroke="#a9cbd1" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
       ))}
-      {/* The banks */}
+      {/* The banks, cobbled where the carts wait */}
       <rect x="-400" y="-300" width="570" height="620" fill="#c8b37a" />
       <rect x="830" y="-300" width="570" height="620" fill="#c8b37a" />
-      {/* The deck: one plank road per lane */}
+      <Cobbles y={DECK_TOP - 10} x0={-400} x1={170} fade={false} />
+      <Cobbles y={DECK_TOP - 10} x0={830} x1={1400} fade={false} />
+      <path d="M170 -300 V 318 M830 -300 V 318" stroke="#a58e5a" strokeWidth="8" />
+      {/* Stone abutments at either end */}
+      <rect x="140" y={DECK_TOP - 6} width="40" height={DECK_BOTTOM - DECK_TOP + 12} rx="4" fill="#a99a80" stroke="#7d705a" strokeWidth="2" />
+      <rect x="820" y={DECK_TOP - 6} width="40" height={DECK_BOTTOM - DECK_TOP + 12} rx="4" fill="#a99a80" stroke="#7d705a" strokeWidth="2" />
+      {/* The deck: planks across the river, one cart lane each */}
+      <rect x="150" y={DECK_TOP} width="700" height={DECK_BOTTOM - DECK_TOP} fill="#d7bb87" />
+      {Array.from({ length: 31 }, (_, i) => 160 + i * 22.6).map((x) => (
+        <line key={x} x1={x} x2={x} y1={DECK_TOP} y2={DECK_BOTTOM} stroke="#c09f68" strokeWidth="1.4" />
+      ))}
       {LANES.map((k) => (
-        <rect key={k} x="150" y={LY(k) - 16} width="700" height="32" rx="4" fill="#e9d6b2" opacity="0.55" />
+        <rect key={k} x="150" y={LY(k) - 15} width="700" height="30" rx="4" fill="#efe0bd" opacity="0.5" />
+      ))}
+      {/* Where gear A's half of the bridge meets gear B's */}
+      <rect x={MID - 7} y={DECK_TOP} width="14" height={DECK_BOTTOM - DECK_TOP} fill="#9a7a4c" opacity="0.55" />
+      <Railing y={DECK_TOP} />
+      <Railing y={DECK_BOTTOM + 10} />
+      {/* The gear houses on the upstream rail */}
+      {[305, 695].map((x) => (
+        <g key={x}>
+          <rect x={x - 36} y={GEAR_Y - 6} width="72" height={DECK_TOP - GEAR_Y + 2} rx="5" fill="#a99a80" stroke="#7d705a" strokeWidth="2" />
+          <path d={`M${x - 40} ${GEAR_Y - 6} H${x + 40}`} stroke="#7d705a" strokeWidth="4" strokeLinecap="round" />
+        </g>
       ))}
       <rect x="-400" y="318" width="1800" height="640" fill="#c2a96e" />
       <path d="M-400 318 H1400" stroke="#a58e5a" strokeWidth="3" />
@@ -231,14 +268,17 @@ function BridgeBoard({ where, turning, card, reveal }: BoardProps) {
         <GearIcon x={305} y={GEAR_Y} label="A" focus={focused.has('gearA')} turning={turning === 'A'} />
         <GearIcon x={695} y={GEAR_Y} label="B" focus={focused.has('gearB')} turning={turning === 'B'} />
         {(['west', 'east'] as const).map((side) => (
-          <text key={side} x={side === 'west' ? WEST : EAST} y={LY(5) + 36} textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="13" fill="#3e3022">
+          <text key={side} x={side === 'west' ? WEST : EAST} y={LY(5) + 43} textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="16" fill="#3e3022">
             {side === 'west' ? 'Home bank' : 'Far bank'}
           </text>
         ))}
         {LANES.map((k) => (
-          <text key={k} x="18" y={LY(k) + 5} fontFamily="Cinzel" fontWeight="700" fontSize="13" fill="#7a6648">
-            {k}
-          </text>
+          <g key={k}>
+            <circle cx="38" cy={LY(k)} r="12" fill="#efe0bd" stroke="#a58e5a" strokeWidth="1.5" />
+            <text x="38" y={LY(k) + 5} textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="14" fill="#5a4a32">
+              {k}
+            </text>
+          </g>
         ))}
         {LANES.map((k) => {
           const p = placeOf(k);

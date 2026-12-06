@@ -36,6 +36,18 @@ const Terrain = memo(function Terrain() {
   return (
     <g>
       <rect x="-400" y="-300" width="1800" height="1240" fill="#c8b37a" />
+      {/* Patches of meadow and dry ground, so the plain is not one flat colour */}
+      {[
+        [130, 470, 190, 90, '#bdb377'],
+        [420, 520, 150, 70, '#d2bd86'],
+        [870, 470, 170, 80, '#bfb479'],
+        [330, 160, 180, 60, '#d1bd86'],
+        [760, 330, 120, 60, '#c2b67b'],
+        [60, 300, 120, 70, '#c0b57a'],
+        [980, 230, 140, 70, '#d0bb84'],
+      ].map(([x, y, rx, ry, c], i) => (
+        <ellipse key={i} cx={x as number} cy={y as number} rx={rx as number} ry={ry as number} fill={c as string} opacity="0.7" />
+      ))}
       <path d="M-400 70 Q 200 30 500 62 Q 800 26 1400 70 V -300 H -400Z" fill="#cfd8d6" />
       <Mountain x={90} y={92} s={1.3} tone={1} />
       <Mountain x={250} y={82} s={0.9} tone={0} />
@@ -77,7 +89,7 @@ const Terrain = memo(function Terrain() {
           <path d={d} stroke="#cdb684" strokeWidth="11" strokeDasharray="2 7" fill="none" />
         </g>
       ))}
-      {/* Little houses of the town */}
+      {/* Houses of the town, gathered along its lanes */}
       {[
         [120, 250, 0.8],
         [330, 380, 0.75],
@@ -89,6 +101,15 @@ const Terrain = memo(function Terrain() {
         [100, 600, 0.7],
         [420, 600, 0.7],
         [760, 140, 0.65],
+        [330, 238, 0.62],
+        [432, 214, 0.6],
+        [522, 204, 0.58],
+        [402, 428, 0.62],
+        [300, 476, 0.6],
+        [690, 470, 0.62],
+        [735, 430, 0.58],
+        [165, 400, 0.6],
+        [565, 520, 0.58],
       ].map(([x, y, s], i) => (
         <House key={i} x={x} y={y} s={s} tilt={((i * 7) % 9) - 4} />
       ))}
@@ -164,18 +185,29 @@ function Towers({ level }: { level: number }) {
 /** A timber bridge on gear wheels, spanning the river. */
 function Bridge({ level }: { level: number }) {
   const up = level > 0;
+  const arch = (x: number) => -(1 - (x / 84) ** 2) * 22;
   return (
     <g transform="rotate(-28)">
-      <ellipse cx="0" cy="6" rx="86" ry="8" fill={INK} opacity="0.2" />
+      <ellipse cx="0" cy="8" rx="90" ry="9" fill={INK} opacity="0.2" />
       {up ? (
         <>
-          <path d="M-84 0 Q 0 -44 84 0 V 10 Q 0 -32 -84 10Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
-          {Array.from({ length: 9 }, (_, i) => -64 + i * 16).map((x) => (
-            <line key={x} x1={x} x2={x} y1={-((1 - (x / 84) ** 2) * 22) - 10} y2={-((1 - (x / 84) ** 2) * 22) + 6} stroke={BRICK_DARK} strokeWidth="1.2" />
+          {/* Stone piers standing in the river */}
+          {[-40, 40].map((x) => (
+            <rect key={x} x={x - 7} y={arch(x) + 4} width="14" height={16 - arch(x)} rx="2" fill="#a99a80" stroke="#7d705a" strokeWidth="1.2" />
+          ))}
+          <path d="M-88 2 Q 0 -44 88 2 V 14 Q 0 -30 -88 14Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
+          {Array.from({ length: 11 }, (_, i) => -70 + i * 14).map((x) => (
+            <line key={x} x1={x} x2={x} y1={arch(x) - 1} y2={arch(x) + 12} stroke={TIMBER_SHADE} strokeWidth="1.4" />
+          ))}
+          {/* The railing */}
+          <path d="M-86 -6 Q 0 -54 86 -6" stroke={BRICK_DARK} strokeWidth="2.4" fill="none" />
+          {Array.from({ length: 9 }, (_, i) => -72 + i * 18).map((x) => (
+            <line key={x} x1={x} x2={x} y1={arch(x) - 8} y2={arch(x) + 1} stroke={BRICK_DARK} strokeWidth="1.6" />
           ))}
           {[-48, 48].map((x) => (
-            <Gear key={x} x={x} y={-2} r={13} color={level >= 2 ? GOLD : '#9a8a6a'} />
+            <Gear key={x} x={x} y={arch(x) - 12} r={11} color={level >= 2 ? GOLD : '#9a8a6a'} />
           ))}
+          {level >= 3 && <path d="M0 -42 V -58 L 14 -52 L0 -47" fill={ROOF} stroke={INK} strokeWidth="0.8" />}
         </>
       ) : (
         <>

@@ -4,6 +4,7 @@ import { ArtDefs } from '../../art/sprites';
 import type { ExperimentApi, LevelConfig } from '../../components/ChallengeShell';
 import { BoardOverlayContext } from '../../components/boardNote';
 import { BoardNote } from '../../components/MapNote';
+import { Bunting, Cobbles, Skyline } from './scenery';
 import { useNarrow } from '../../components/useNarrow';
 import { useGame } from '../../game/store';
 import { cycles, parity, type Perm } from '../../math/perm';
@@ -47,12 +48,12 @@ function Street() {
   return (
     <g>
       <rect x="-400" y="-300" width="1800" height="1240" fill="#d9e0d8" />
+      <Skyline y={196} />
       <path d="M-400 190 Q 500 150 1400 190 V 940 H -400Z" fill="#c8b37a" />
       <rect x="-400" y={STALL_Y + 4} width="1800" height="600" fill="#c2a96e" />
+      <Cobbles y={STALL_Y + 8} />
       <path d={`M-400 ${STALL_Y + 4} H1400`} stroke="#a58e5a" strokeWidth="3" />
-      {Array.from({ length: 26 }, (_, i) => (
-        <rect key={i} x={-400 + i * 72 + (i % 3) * 9} y={STALL_Y + 18 + (i % 4) * 11} width="44" height="6" rx="3" fill="#b59b67" opacity="0.5" />
-      ))}
+      <Bunting y={18} sag={LANTERN.y - 48} />
     </g>
   );
 }

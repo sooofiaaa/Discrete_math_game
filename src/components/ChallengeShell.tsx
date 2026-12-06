@@ -503,8 +503,8 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
 
 /** A quarry cart of road planks at the foot of the board: click a plank to requisition that many. */
 const TOKENS = {
-  plank: { verb: 'Requisition', empty: 'Choose your planks' },
-  candle: { verb: 'Light', empty: 'Light one candle for each' },
+  plank: { verb: 'Requisition', empty: () => 'Choose your planks' },
+  candle: { verb: 'Light', empty: (unit: string) => `Light one candle for each ${unit}` },
 };
 
 function PlankPicker({
@@ -556,7 +556,7 @@ function PlankPicker({
             {TOKENS[token].verb} <b>{shown}</b> {shown === 1 ? unit[0] : unit[1]}
           </>
         ) : (
-          TOKENS[token].empty
+          TOKENS[token].empty(unit[0])
         )}
       </div>
     </div>

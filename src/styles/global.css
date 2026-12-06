@@ -3163,3 +3163,25 @@ svg [tabindex]:focus-visible {
     height: 30px;
   }
 }
+.bell-swing {
+  animation: bell-swing 0.9s ease-out;
+}
+@keyframes bell-swing {
+  20% {
+    transform: rotate(16deg);
+  }
+  45% {
+    transform: rotate(-11deg);
+  }
+  70% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-swing {
+    animation: none;
+  }
+}

@@ -4,6 +4,7 @@ import { ArtDefs } from '../../art/sprites';
 import type { ExperimentApi, LevelConfig } from '../../components/ChallengeShell';
 import { BoardOverlayContext } from '../../components/boardNote';
 import { BoardNote } from '../../components/MapNote';
+import { Cobbles } from './scenery';
 import { useNarrow } from '../../components/useNarrow';
 import { useGame } from '../../game/store';
 import { cycles, inverse, order, type Perm } from '../../math/perm';
@@ -59,14 +60,14 @@ function Square() {
   return (
     <g>
       <rect x="-400" y="-300" width="1800" height="1240" fill="#c8b37a" />
+      <Cobbles y={-300} fade={false} opacity={0.55} />
+      <circle cx={CX} cy={CY} r={R + 64} fill="#b59b67" opacity="0.35" />
       <circle cx={CX} cy={CY} r={R + 52} fill="#d9c49a" stroke="#b59b67" strokeWidth="5" />
       <circle cx={CX} cy={CY} r={R + 40} fill="none" stroke="#c6ad7b" strokeWidth="1.5" strokeDasharray="3 6" />
       {Array.from({ length: 16 }, (_, i) => (
         <line key={i} x1={CX} y1={CY} x2={CX + Math.cos((i / 16) * Math.PI * 2) * (R + 40)} y2={CY + Math.sin((i / 16) * Math.PI * 2) * (R + 40)} stroke="#cdb684" strokeWidth="1" />
       ))}
       <circle cx={CX} cy={CY} r="16" fill="#9a6438" />
-      <rect x="490" y="-300" width="1000" height="1240" fill="#c2a96e" />
-      <path d="M490 -300 V 940" stroke="#a58e5a" strokeWidth="3" />
     </g>
   );
 }
