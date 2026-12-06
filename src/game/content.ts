@@ -4,7 +4,7 @@ import type { RegionId } from './regions';
 /* Challenges (levels)                                                 */
 /* ------------------------------------------------------------------ */
 
-export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market';
+export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible';
 
 export interface LevelDef {
   id: LevelId;
@@ -154,6 +154,53 @@ export const LEVELS: LevelDef[] = [
     building: 'swap-market',
     reward: { gold: 190, knowledge: 95, xp: 380, prosperity: 16 },
   },
+  {
+    id: 'r1-cauldron',
+    region: 'ringheim',
+    order: 1,
+    title: 'The Overflowing Cauldron',
+    questTitle: "Rewrite the Alchemists' Ledger",
+    concept: 'rings',
+    requires: null,
+    building: 'great-cauldron',
+    reward: { gold: 200, knowledge: 100, xp: 400, prosperity: 16 },
+  },
+  {
+    id: 'r2-flasks',
+    region: 'ringheim',
+    order: 2,
+    title: 'The Annihilating Flasks',
+    questTitle: 'Find the Flasks That Annihilate',
+    concept: 'rings',
+    requires: 'r1-cauldron',
+    building: 'flask-hall',
+    reward: { gold: 210, knowledge: 105, xp: 420, prosperity: 16 },
+    ready: false,
+  },
+  {
+    id: 'r3-keys',
+    region: 'ringheim',
+    order: 3,
+    title: "The Alchemist's Keys",
+    questTitle: 'Forge a Key for Every Lock',
+    concept: 'rings',
+    requires: 'r2-flasks',
+    building: 'key-forge',
+    reward: { gold: 220, knowledge: 110, xp: 440, prosperity: 16 },
+    ready: false,
+  },
+  {
+    id: 'r4-crucible',
+    region: 'ringheim',
+    order: 4,
+    title: 'The Pure Crucible',
+    questTitle: 'Find the Pure Cauldrons',
+    concept: 'rings',
+    requires: 'r3-keys',
+    building: 'pure-crucible',
+    reward: { gold: 240, knowledge: 120, xp: 480, prosperity: 18 },
+    ready: false,
+  },
 ];
 
 export const levelById = (id: LevelId) => LEVELS.find((l) => l.id === id)!;
@@ -177,7 +224,12 @@ export type BuildingId =
   | 'clock-bridge'
   | 'dance-square'
   | 'swap-market'
-  | 'still-tower';
+  | 'still-tower'
+  | 'great-cauldron'
+  | 'flask-hall'
+  | 'key-forge'
+  | 'pure-crucible'
+  | 'great-athanor';
 
 export interface BuildingDef {
   id: BuildingId;
@@ -314,6 +366,47 @@ export const BUILDINGS: BuildingDef[] = [
     description: 'The one tower in Permutopia that never moves. It stands again when the town is restored.',
     upgradeCosts: [140, 240],
     tiers: ['Twisted', 'Still Tower', 'Tower of Order', 'Tower of Perfect Stillness'],
+  },
+  {
+    id: 'great-cauldron',
+    region: 'ringheim',
+    name: 'Great Cauldron',
+    description: 'It holds six measures. Pour in more and it overflows back to empty, still counting.',
+    upgradeCosts: [110, 190],
+    tiers: ['Cold', 'Great Cauldron', 'Gilded Cauldron', 'Cauldron of Perfect Measure'],
+  },
+  {
+    id: 'flask-hall',
+    region: 'ringheim',
+    name: 'Hall of Flasks',
+    description: 'Shelves of reagents, some of which annihilate one another.',
+    upgradeCosts: [120, 200],
+    tiers: ['Shattered', 'Hall of Flasks', 'Hall of Reagents', 'Hall of Pure Reagents'],
+  },
+  {
+    id: 'key-forge',
+    region: 'ringheim',
+    name: 'Key Forge',
+    description: 'Where every brew is given the key that undoes it, if it has one.',
+    upgradeCosts: [130, 210],
+    tiers: ['Quenched', 'Key Forge', 'Locksmiths’ Forge', 'Forge of Every Key'],
+  },
+  {
+    id: 'pure-crucible',
+    region: 'ringheim',
+    name: 'Pure Crucible',
+    description: 'A crucible in which nothing non-empty can ever brew to nothing.',
+    upgradeCosts: [140, 220],
+    tiers: ['Cracked', 'Pure Crucible', 'Shining Crucible', 'Crucible of the Primes'],
+  },
+  {
+    id: 'great-athanor',
+    region: 'ringheim',
+    capital: true,
+    name: 'The Great Athanor',
+    description: 'The furnace at the heart of the ring, which keeps every workshop burning. It lights again when Ringheim is restored.',
+    upgradeCosts: [160, 260],
+    tiers: ['Cold', 'Great Athanor', 'Athanor of Gold', 'Athanor of the Philosophers'],
   },
 ];
 

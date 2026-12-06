@@ -3185,3 +3185,24 @@ svg [tabindex]:focus-visible {
     animation: none;
   }
 }
+.overflow-splash circle {
+  animation: overflow-splash 0.7s ease-out forwards;
+}
+.overflow-splash circle:nth-child(odd) {
+  animation-delay: 0.05s;
+}
+@keyframes overflow-splash {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overflow-splash circle {
+    animation-duration: 0.01s;
+  }
+}

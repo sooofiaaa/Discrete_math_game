@@ -62,7 +62,7 @@ export const REGIONS: RegionDef[] = [
     blurb: 'Alembics bubble with arithmetic modulo n. Some ingredients annihilate one another — zero divisors lurk.',
     concepts: ['Rings', 'ℤₙ arithmetic', 'Units', 'Zero divisors', 'Integral domains'],
     requires: 'permutopia',
-    playable: false,
+    playable: true,
     accent: '#B9A15A',
   },
   {

@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { add, brewMarks, distributes, inverseOf, isDomain, isUnit, isZeroDivisor, mod, mul, overflows, units, zeroDivisors } from './ring';
+
+describe('arithmetic in ℤₙ', () => {
+  it('wraps round at n', () => {
+    expect(mod(8, 6)).toBe(2);
+    expect(mod(-1, 6)).toBe(5);
+    expect(add(5, 3, 6)).toBe(2);
+    expect(mul(4, 5, 6)).toBe(2);
+    expect(mul(4, 3, 6)).toBe(0);
+  });
+  it('brews as repeated pouring', () => {
+    expect(brewMarks(5, 4, 6)).toEqual([5, 4, 3, 2]);
+    expect(brewMarks(3, 4, 6)).toEqual([3, 0, 3, 0]);
+    expect(overflows(5, 3, 6)).toBe(1);
+    expect(overflows(1, 2, 6)).toBe(0);
+  });
+  it('multiplying distributes over adding', () => {
+    for (const n of [2, 5, 6, 8, 12]) expect(distributes(n)).toBe(true);
+  });
+});
+
+describe('zero divisors and units', () => {
+  it('finds them in ℤ₆ and ℤ₁₂', () => {
+    expect(zeroDivisors(6)).toEqual([2, 3, 4]);
+    expect(units(6)).toEqual([1, 5]);
+    expect(zeroDivisors(12)).toEqual([2, 3, 4, 6, 8, 9, 10]);
+    expect(units(12)).toEqual([1, 5, 7, 11]);
+  });
+  it('every non-zero element is a unit or a zero divisor', () => {
+    for (let n = 2; n <= 15; n++) for (let a = 1; a < n; a++) expect(isUnit(a, n) !== isZeroDivisor(a, n)).toBe(true);
+  });
+  it('inverts units', () => {
+    expect(inverseOf(5, 6)).toBe(5);
+    expect(inverseOf(7, 12)).toBe(7);
+    expect(inverseOf(3, 10)).toBe(7);
+    expect(inverseOf(4, 6)).toBeNull();
+  });
+  it('ℤₙ is a domain exactly when n is prime', () => {
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].filter(isDomain)).toEqual([2, 3, 5, 7, 11, 13]);
+  });
+});
+
+describe('The Overflowing Cauldron', () => {
+  it('quotes the right numbers', async () => {
+    const { LEDGER, PREDICTED } = await import('../levels/ringheim/Cauldron');
+    expect(PREDICTED).toBe(2);
+    for (const line of LEDGER) expect(line.pours.reduce((s, x) => s + x, 0) % 6).toBe(line.answer);
+    // Both routes of the alchemist's shortcut agree.
+    expect(LEDGER[1].answer).toBe(LEDGER[4].answer);
+    // The exam: 7 × 5 + 7 × 3 in an eight-measure cauldron.
+    expect(add(mul(7, 5, 8), mul(7, 3, 8), 8)).toBe(0);
+    expect(mul(7, add(5, 3, 8), 8)).toBe(0);
+  });
+});

@@ -178,6 +178,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-cauldron',
+    kind: 'main',
+    title: "Rewrite the Alchemists' Ledger",
+    objective: 'Work out where each recipe leaves the Great Cauldron, then test the alchemists’ shortcut on recipes of your own.',
+    level: 'r1-cauldron',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

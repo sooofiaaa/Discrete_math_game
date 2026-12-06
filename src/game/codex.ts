@@ -465,6 +465,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['p4-market'],
     figures: [],
   },
+  {
+    id: 'rings',
+    title: 'Rings & Arithmetic Modulo n',
+    region: 'ringheim',
+    intuition:
+      'Some collections come with two ways of combining things, like adding and multiplying. A ring is such a collection where both behave sensibly together. The everyday example with a twist is clock arithmetic: count round a dial of n marks, and every sum or product wraps back round once it passes n.',
+    definition:
+      'A ring is a set R with two operations, + and ×, such that (R, +) is an abelian group with identity 0; × is associative; and × distributes over +: a × (b + c) = a × b + a × c and (b + c) × a = b × a + c × a. ℤₙ is the set {0, 1, …, n − 1} with + and × taken modulo n: add or multiply as usual, then keep the remainder on division by n.',
+    example:
+      'In the six-measure Great Cauldron, 5 + 3 = 8 overflows to 2, so 5 + 3 = 2 in ℤ₆. Brewing 4 × 5 is four helpings of 5: 5, 10, 15, 20, which wrap to 5, 4, 3, 2, so 4 × 5 = 2. Both routes of the alchemists’ shortcut agree: 4 × (5 + 3) = 4 × 2 = 2, and 4 × 5 + 4 × 3 = 2 + 0 = 2.',
+    theorem: {
+      name: 'ℤₙ is a ring',
+      statement: 'For every n ≥ 2, the numbers 0, 1, …, n − 1 with addition and multiplication modulo n form a commutative ring with identity 1.',
+      why: 'Taking remainders respects sums and products: the remainder of a + b depends only on the remainders of a and b, and likewise for a × b. So every law that holds for ordinary whole numbers, associativity, commutativity and the distributive law among them, still holds after wrapping round.',
+    },
+    mistakes: [
+      'Forgetting to wrap round: in ℤ₆ there is no 8, only 2.',
+      'Expecting a product to be empty only when one factor is: in ℤ₆, 4 × 3 = 0 although neither 4 nor 3 is 0.',
+      'Thinking the distributive law might fail once numbers wrap: it never does, because remainders respect both + and ×.',
+    ],
+    seenIn: ['r1-cauldron'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;
