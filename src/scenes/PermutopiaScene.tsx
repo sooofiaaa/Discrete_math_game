@@ -23,7 +23,7 @@ export const BANNER_COLORS = ['#c0473a', '#e0a83c', '#4f8a5b', '#3f6fa6', '#8a5a
 
 export const PLACES: Record<string, { x: number; y: number; s: number; building: BuildingId; star: number }> = {
   towers: { x: 245, y: 548, s: 1.15, building: 'banner-towers', star: -132 },
-  bridge: { x: 545, y: 420, s: 1.1, building: 'clock-bridge', star: -96 },
+  bridge: { x: 530, y: 432, s: 1.1, building: 'clock-bridge', star: -70 },
   dance: { x: 790, y: 545, s: 1.1, building: 'dance-square', star: -92 },
   market: { x: 225, y: 310, s: 1.1, building: 'swap-market', star: -88 },
   still: { x: 650, y: 215, s: 1.2, building: 'still-tower', star: -176 },
@@ -77,11 +77,11 @@ const Terrain = memo(function Terrain() {
       <path d={RIVER} stroke="#a9cbd1" strokeWidth="3" strokeDasharray="18 30" fill="none" opacity="0.8" />
       {/* Cobbled lanes linking the five places */}
       {[
-        'M245 560 Q 330 500 470 440',
-        'M620 410 Q 720 440 790 545',
+        'M245 560 Q 340 470 446 382',
+        'M614 482 Q 720 480 790 545',
         'M225 322 Q 260 440 245 548',
         'M225 310 Q 420 240 650 222',
-        'M650 222 Q 600 320 560 380',
+        'M640 230 Q 540 300 452 378',
       ].map((d) => (
         <g key={d}>
           <path d={d} stroke="#b59b67" strokeWidth="16" fill="none" strokeLinecap="round" />
@@ -99,17 +99,16 @@ const Terrain = memo(function Terrain() {
         [650, 560, 0.75],
         [930, 600, 0.8],
         [100, 600, 0.7],
-        [420, 600, 0.7],
+        [600, 630, 0.7],
         [760, 140, 0.65],
         [330, 238, 0.62],
         [432, 214, 0.6],
         [522, 204, 0.58],
-        [402, 428, 0.62],
-        [300, 476, 0.6],
-        [690, 470, 0.62],
+        [368, 500, 0.62],
+        [690, 452, 0.62],
         [735, 430, 0.58],
         [165, 400, 0.6],
-        [565, 520, 0.58],
+        [596, 566, 0.58],
       ].map(([x, y, s], i) => (
         <House key={i} x={x} y={y} s={s} tilt={((i * 7) % 9) - 4} />
       ))}
@@ -183,37 +182,46 @@ function Towers({ level }: { level: number }) {
 }
 
 /** A timber bridge on gear wheels, spanning the river. */
+/** The Clockwork Bridge, seen from above: a straight deck laid across the river, square to its flow. */
 function Bridge({ level }: { level: number }) {
   const up = level > 0;
-  const arch = (x: number) => -(1 - (x / 84) ** 2) * 22;
+  const planks = (from: number, to: number) => Array.from({ length: Math.floor((to - from) / 9) }, (_, i) => from + 5 + i * 9);
   return (
-    <g transform="rotate(-28)">
-      <ellipse cx="0" cy="8" rx="90" ry="9" fill={INK} opacity="0.2" />
+    <g transform="rotate(31)">
+      <rect x="-96" y="-10" width="192" height="30" rx="6" fill={INK} opacity="0.18" />
+      {/* Stone piers standing in the river, showing either side of the deck */}
+      {[-22, 22].map((x) => (
+        <rect key={x} x={x - 7} y="-19" width="14" height="38" rx="3" fill="#a99a80" stroke="#7d705a" strokeWidth="1.2" />
+      ))}
+      {/* Stone landings on each bank */}
+      {[-96, 76].map((x) => (
+        <rect key={x} x={x} y="-17" width="20" height="34" rx="3" fill="#b9a98c" stroke="#7d705a" strokeWidth="1.2" />
+      ))}
       {up ? (
         <>
-          {/* Stone piers standing in the river */}
-          {[-40, 40].map((x) => (
-            <rect key={x} x={x - 7} y={arch(x) + 4} width="14" height={16 - arch(x)} rx="2" fill="#a99a80" stroke="#7d705a" strokeWidth="1.2" />
+          <rect x="-84" y="-12" width="168" height="24" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
+          {planks(-84, 84).map((x) => (
+            <line key={x} x1={x} x2={x} y1="-12" y2="12" stroke={TIMBER_SHADE} strokeWidth="1.3" />
           ))}
-          <path d="M-88 2 Q 0 -44 88 2 V 14 Q 0 -30 -88 14Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
-          {Array.from({ length: 11 }, (_, i) => -70 + i * 14).map((x) => (
-            <line key={x} x1={x} x2={x} y1={arch(x) - 1} y2={arch(x) + 12} stroke={TIMBER_SHADE} strokeWidth="1.4" />
+          {/* Railings on both sides */}
+          {[-13, 13].map((y) => (
+            <g key={y}>
+              <line x1="-84" x2="84" y1={y} y2={y} stroke={BRICK_DARK} strokeWidth="2.6" strokeLinecap="round" />
+              {Array.from({ length: 8 }, (_, i) => -77 + i * 22).map((x) => (
+                <circle key={x} cx={x} cy={y} r="2" fill={BRICK_DARK} />
+              ))}
+            </g>
           ))}
-          {/* The railing */}
-          <path d="M-86 -6 Q 0 -54 86 -6" stroke={BRICK_DARK} strokeWidth="2.4" fill="none" />
-          {Array.from({ length: 9 }, (_, i) => -72 + i * 18).map((x) => (
-            <line key={x} x1={x} x2={x} y1={arch(x) - 8} y2={arch(x) + 1} stroke={BRICK_DARK} strokeWidth="1.6" />
+          {/* The two gears, one for each half of the crossing */}
+          {[-42, 42].map((x) => (
+            <Gear key={x} x={x} y={-19} r={10} color={level >= 2 ? GOLD : '#9a8a6a'} />
           ))}
-          {[-48, 48].map((x) => (
-            <Gear key={x} x={x} y={arch(x) - 12} r={11} color={level >= 2 ? GOLD : '#9a8a6a'} />
-          ))}
-          {level >= 3 && <path d="M0 -42 V -58 L 14 -52 L0 -47" fill={ROOF} stroke={INK} strokeWidth="0.8" />}
         </>
       ) : (
         <>
-          <path d="M-84 0 Q -50 -26 -22 -22 V -10 Q -50 -16 -84 10Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
-          <path d="M84 0 Q 50 -26 26 -22 V -10 Q 50 -16 84 10Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
-          <Gear x={4} y={10} r={11} color="#8a7a5c" />
+          <path d="M-84 -12 H -30 L -24 -4 L -32 3 L -26 12 H -84Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
+          <path d="M84 -12 H 34 L 27 -3 L 33 5 L 28 12 H 84Z" fill={TIMBER} stroke={BRICK_DARK} strokeWidth="1.5" />
+          <Gear x={4} y={22} r={10} color="#8a7a5c" />
         </>
       )}
     </g>
@@ -356,7 +364,7 @@ function PermutopiaArt({ level, rising }: SceneArtProps) {
                   <Sprite level={lv} />
                 </g>
               </g>
-              <NamePlate name={buildingById(p.building).name} y={key === 'bridge' ? 44 : 18} dim={!lv} />
+              <NamePlate name={buildingById(p.building).name} y={key === 'bridge' ? 74 : 18} dim={!lv} />
               {lv > 0 && (
                 <text y={p.star * p.s} textAnchor="middle" fontSize="11" fill={GOLD}>
                   {'★'.repeat(lv)}
@@ -374,13 +382,13 @@ export const PERMUTOPIA_SCENE: RegionScene = {
   Art: PermutopiaArt,
   banners: {
     'p1-banners': [365, 545],
-    'p2-bridge': [640, 470],
+    'p2-bridge': [655, 425],
     'p3-dance': [905, 520],
     'p4-market': [340, 300],
   },
   anchors: {
     'banner-towers': [245, 470],
-    'clock-bridge': [545, 380],
+    'clock-bridge': [530, 370],
     'dance-square': [790, 480],
     'swap-market': [225, 260],
     'still-tower': [650, 110],
