@@ -11,6 +11,7 @@ import {
   type Graph,
 } from '../math/graph';
 import type { GroupRule } from '../math/group';
+import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
 import type { LevelId } from './content';
 import type { RegionId } from './regions';
 
@@ -34,6 +35,8 @@ export interface QuestDef {
   check?: (g: Graph) => boolean;
   /** …or when the Group Lab's bench does. */
   groupCheck?: (v: GroupLabView) => boolean;
+  /** …or when the Permutation Lab's bench does. */
+  permCheck?: (v: PermLabView) => boolean;
   hint?: string;
 }
 
@@ -52,9 +55,28 @@ export interface GroupLabView {
   broken: GroupRule[] | null;
 }
 
+/** What is on the Permutation Lab's bench: one permutation to explore, or two to compose. */
+export interface PermLabView {
+  bench: 'explore' | 'compose';
+  n: number;
+  /** The permutation being explored, or the first of the pair (σ). */
+  p: Perm;
+  /** The second of the pair (τ), on the compose bench only. */
+  q: Perm | null;
+}
+
+export type LabTab = 'graph' | 'group' | 'perm';
+export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab' };
+
 /** The lab a side or discovery quest is built in, and the region that opens it. */
-export const labOf = (q: QuestDef): { tab: 'graph' | 'group'; region: RegionId } | null =>
-  q.groupCheck ? { tab: 'group', region: 'symmetria' } : q.check ? { tab: 'graph', region: 'graphoria' } : null;
+export const labOf = (q: QuestDef): { tab: LabTab; region: RegionId } | null =>
+  q.permCheck
+    ? { tab: 'perm', region: 'permutopia' }
+    : q.groupCheck
+      ? { tab: 'group', region: 'symmetria' }
+      : q.check
+        ? { tab: 'graph', region: 'graphoria' }
+        : null;
 
 const undirected = (g: Graph) => !g.directed;
 
@@ -277,6 +299,42 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     groupCheck: (v) => v.bench === 'rule' && v.broken !== null && v.broken.length === 1 && v.broken[0] === 'inverses',
     hint: 'Think of the Altar of the Greatest, or of multiplying when 0 is allowed.',
+  },
+  {
+    id: 'side-long-dance',
+    kind: 'side',
+    title: 'The Longest Dance',
+    objective: 'In the Permutation Lab, build a figure for 7 dancers that takes 12 rounds to bring everyone home.',
+    reward: { gold: 30, knowledge: 15, xp: 50 },
+    permCheck: (v) => v.bench === 'explore' && v.n === 7 && order(v.p) === 12,
+    hint: 'The figure comes home after the lcm of its ring lengths. Which ring lengths fit in 7 and have lcm 12?',
+  },
+  {
+    id: 'side-order-matters',
+    kind: 'side',
+    title: 'The Gear That Goes First',
+    objective: "On the Permutation Lab's compose bench, find two shuffles where doing them in the other order gives a different result.",
+    reward: { gold: 30, knowledge: 15, xp: 50 },
+    permCheck: (v) => v.bench === 'compose' && v.q !== null && !samePerm(andThen(v.p, v.q), andThen(v.q, v.p)),
+    hint: 'Remember the Clockwork Bridge: gear A then gear B was not gear B then gear A. Two swaps that share one thing will do.',
+  },
+  {
+    id: 'disc-even-derangement',
+    kind: 'discovery',
+    title: 'Nobody Stays Put',
+    objective: 'Find an even permutation of at least four things that moves every single one of them.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    permCheck: (v) => v.bench === 'explore' && v.n >= 4 && v.p.every((x, i) => x !== i + 1) && parity(v.p) === 0,
+    hint: 'A ring of length L takes L − 1 swaps. A single ring through all four is odd; what about two rings?',
+  },
+  {
+    id: 'disc-own-undoing',
+    kind: 'discovery',
+    title: 'Its Own Undoing',
+    objective: 'Find a permutation of at least six things that moves every one of them, yet is its own inverse.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    permCheck: (v) => v.bench === 'explore' && v.n >= 6 && v.p.every((x, i) => x !== i + 1) && samePerm(inverse(v.p), v.p),
+    hint: 'Doing it twice must bring everyone home. How long can its rings be?',
   },
 ];
 

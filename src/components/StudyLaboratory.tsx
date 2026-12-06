@@ -8,13 +8,14 @@ import { regionById, type RegionId } from '../game/regions';
 import { CodexEntryView } from './ExplanationPanel';
 import { GraphEditor } from './GraphEditor';
 import { GroupLab } from './GroupLab';
+import { PermLab } from './PermLab';
 import { Screen } from './Panels';
 
-/** A lab opens once its region can be reached on the kingdom map; the last three are not built yet. */
+/** A lab opens once its region can be reached on the kingdom map; the last two are not built yet. */
 const LABS: { id: string; name: string; region: RegionId; built: boolean }[] = [
   { id: 'graph', name: 'Graph Lab', region: 'graphoria', built: true },
   { id: 'group', name: 'Group Lab', region: 'symmetria', built: true },
-  { id: 'perm', name: 'Permutation Lab', region: 'permutopia', built: false },
+  { id: 'perm', name: 'Permutation Lab', region: 'permutopia', built: true },
   { id: 'ring', name: 'Ring Lab', region: 'ringheim', built: false },
   { id: 'field', name: 'Field Lab', region: 'fieldlands', built: false },
 ];
@@ -54,9 +55,9 @@ export function StudyLaboratory({ onClose, initialTab = 'graph' }: { onClose: ()
         </nav>
 
         <main className="academy-desk parchment">
-          {(tab === 'graph' || (tab === 'group' && !sealed)) && (
+          {(tab === 'graph' || ((tab === 'group' || tab === 'perm') && !sealed)) && (
             <>
-              {tab === 'graph' ? <GraphEditor /> : <GroupLab />}
+              {tab === 'graph' ? <GraphEditor /> : tab === 'group' ? <GroupLab /> : <PermLab />}
               <section className="lab-quests">
                 <h3>Lab quests</h3>
                 <p className="muted">These complete themselves as soon as {tab === 'graph' ? 'the graph on the parchment' : 'what is on the bench'} qualifies.</p>

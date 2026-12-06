@@ -3058,3 +3058,108 @@ svg [tabindex]:focus-visible {
 .law-list li.bad b {
   color: #7d3128;
 }
+
+/* The Permutation Lab */
+.perm-left {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.perm-editor {
+  display: grid;
+  gap: 6px;
+}
+.two-line {
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+.two-line td {
+  text-align: center;
+  min-width: 36px;
+}
+.two-line td.top {
+  color: var(--purple);
+  border-bottom: 1px solid rgba(143, 106, 44, 0.5);
+  padding-bottom: 2px;
+}
+.two-line-name {
+  font-size: 1.3rem;
+  padding-right: 6px;
+  color: var(--forest-deep);
+}
+.two-line-cell {
+  font: inherit;
+  width: 36px;
+  height: 36px;
+  border: 2px solid;
+  border-radius: 6px;
+  background: rgba(255, 250, 235, 0.85);
+  color: #2c241a;
+  cursor: pointer;
+}
+.two-line-cell.on {
+  background: var(--gold);
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 1px;
+}
+.cycle-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.cycle-form input {
+  font: inherit;
+  font-family: var(--font-title);
+  width: 13ch;
+  padding: 4px 8px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 4px;
+  background: rgba(255, 250, 235, 0.85);
+}
+.cycle-form input[aria-invalid='true'] {
+  border-color: #a33b2c;
+}
+.cycle-form .tool-row {
+  display: inline-flex;
+  gap: 4px;
+}
+.form-error {
+  margin: 0;
+  color: #7d3128;
+  font-size: 0.9rem;
+}
+.perm-wheel {
+  max-width: 100%;
+  height: auto;
+}
+.perm-wheel .wheel-num {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 13px;
+  fill: #2c241a;
+}
+.wheel-cap {
+  margin: -8px 0 0;
+  font-size: 0.88rem;
+}
+.perm-big {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.powers {
+  columns: 2;
+}
+@media (max-width: 600px) {
+  .two-line td {
+    min-width: 30px;
+  }
+  .two-line-cell {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -8,7 +8,7 @@ import { RegionView, hasScene } from './components/RegionView';
 import { StudyLaboratory } from './components/StudyLaboratory';
 import { Toasts } from './components/Toasts';
 import { levelById, type LevelId } from './game/content';
-import { QUESTS } from './game/quests';
+import { QUESTS, type LabTab } from './game/quests';
 import type { RegionId } from './game/regions';
 import { isLevelUnlocked } from './game/state';
 import { useGame } from './game/store';
@@ -69,7 +69,7 @@ export function App() {
   const [level, setLevel] = useState<LevelId | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [hold, setHold] = useState(false);
-  const [labTab, setLabTab] = useState<'graph' | 'group'>('graph');
+  const [labTab, setLabTab] = useState<LabTab>('graph');
 
   const openQuests = QUESTS.filter((q) => q.kind === 'main' && q.level && !state.quests.includes(q.id) && isLevelUnlocked(state, q.level)).length;
 

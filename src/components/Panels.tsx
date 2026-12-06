@@ -2,7 +2,7 @@ import { Amount, Icon } from '../art/icons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { buildingById, levelById, levelFromXp, titleForLevel, type LevelId } from '../game/content';
 import { CODEX } from '../game/codex';
-import { QUESTS, labOf, type QuestDef, type QuestKind } from '../game/quests';
+import { LAB_NAME, QUESTS, labOf, type LabTab, type QuestDef, type QuestKind } from '../game/quests';
 import { REGIONS, regionById, type RegionId } from '../game/regions';
 import { ACHIEVEMENTS, isLevelUnlocked, isRegionUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
@@ -91,7 +91,7 @@ function QuestEntry({ q, action }: { q: QuestDef; action: ReactNode }) {
   );
 }
 
-export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: (tab: 'graph' | 'group') => void }) {
+export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; onPlay: (id: LevelId) => void; onLab: (tab: LabTab) => void }) {
   const { state } = useGame();
   const main = QUESTS.filter((q) => q.kind === 'main');
   const nextMain = main.find((q) => !state.quests.includes(q.id) && q.level && isLevelUnlocked(state, q.level));
@@ -105,7 +105,7 @@ export function QuestPanel({ onClose, onPlay, onLab }: { onClose: () => void; on
     if (!isRegionUnlocked(state, lab.region)) return <span className="muted">Locked</span>;
     return (
       <button className="text-btn" onClick={() => onLab(lab.tab)}>
-        Open the {lab.tab === 'graph' ? 'Graph' : 'Group'} Lab
+        Open the {LAB_NAME[lab.tab]}
       </button>
     );
   };

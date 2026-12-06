@@ -65,3 +65,30 @@ export const returnTime = (p: Perm, i: number) => cycles(p).find((c) => c.includ
 
 /** Even (0) or odd (1): the number of swaps needed, mod 2. A loop of length L takes L − 1 swaps. */
 export const parity = (p: Perm) => cycles(p).reduce((s, c) => s + c.length - 1, 0) % 2;
+
+/** The permutation of 1..n with the given loops; anything not in a loop stays put. */
+export function fromCycles(n: number, cs: number[][]): Perm {
+  const r = identity(n);
+  for (const c of cs) c.forEach((x, i) => (r[x - 1] = c[(i + 1) % c.length]));
+  return r;
+}
+
+/** Read cycle notation such as "(1 3 5)(2 4)" for a permutation of 1..n. */
+export function parseCycles(text: string, n: number): { perm: Perm } | { error: string } {
+  const s = text.replace(/\s+/g, ' ').trim();
+  if (!/^(\([\d ,]*\) ?)*$/.test(s)) return { error: 'Write loops in brackets, such as (1 3 5)(2 4).' };
+  const cs = [...s.matchAll(/\(([^)]*)\)/g)].map((m) => m[1].split(/[ ,]+/).filter(Boolean).map(Number));
+  const seen = new Set<number>();
+  for (const c of cs)
+    for (const x of c) {
+      if (x < 1 || x > n) return { error: `Only the numbers 1 to ${n} are on the bench.` };
+      if (seen.has(x)) return { error: `${x} appears twice. Each thing belongs to one loop.` };
+      seen.add(x);
+    }
+  return { perm: fromCycles(n, cs) };
+}
+
+/** The fewest swaps that make p: n minus the number of loops (fixed points count as loops). */
+export const fewestSwaps = (p: Perm) => p.length - cycles(p).length;
+
+export const samePerm = (p: Perm, q: Perm) => p.length === q.length && p.every((x, i) => x === q[i]);
