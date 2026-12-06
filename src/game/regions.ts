@@ -51,7 +51,7 @@ export const REGIONS: RegionDef[] = [
     blurb: 'Towers and townsfolk swap places at every bell. Only one who reads cycles can still them.',
     concepts: ['Two-line notation', 'Composition', 'Inverses', 'Cycle notation', 'Transpositions', 'Parity'],
     requires: 'symmetria',
-    playable: false,
+    playable: true,
     accent: '#C98F5C',
   },
   {

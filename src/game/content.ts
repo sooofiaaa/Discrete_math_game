@@ -4,7 +4,7 @@ import type { RegionId } from './regions';
 /* Challenges (levels)                                                 */
 /* ------------------------------------------------------------------ */
 
-export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum';
+export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market';
 
 export interface LevelDef {
   id: LevelId;
@@ -110,6 +110,53 @@ export const LEVELS: LevelDef[] = [
     building: 'inner-sanctum',
     reward: { gold: 140, knowledge: 70, xp: 280, prosperity: 15 },
   },
+  {
+    id: 'p1-banners',
+    region: 'permutopia',
+    order: 1,
+    title: 'The Wandering Banners',
+    questTitle: 'Bring the Banners Home',
+    concept: 'permutations',
+    requires: null,
+    building: 'banner-towers',
+    reward: { gold: 150, knowledge: 75, xp: 300, prosperity: 14 },
+  },
+  {
+    id: 'p2-bridge',
+    region: 'permutopia',
+    order: 2,
+    title: 'The Clockwork Bridge',
+    questTitle: "Undo the Bridge's Turns",
+    concept: 'permutations',
+    requires: 'p1-banners',
+    building: 'clock-bridge',
+    reward: { gold: 160, knowledge: 80, xp: 320, prosperity: 14 },
+    ready: false,
+  },
+  {
+    id: 'p3-dance',
+    region: 'permutopia',
+    order: 3,
+    title: "The Dancers' Square",
+    questTitle: 'Write Every Dance',
+    concept: 'permutations',
+    requires: 'p2-bridge',
+    building: 'dance-square',
+    reward: { gold: 170, knowledge: 85, xp: 340, prosperity: 14 },
+    ready: false,
+  },
+  {
+    id: 'p4-market',
+    region: 'permutopia',
+    order: 4,
+    title: 'The Swap Market',
+    questTitle: 'Sort the Market Stalls',
+    concept: 'permutations',
+    requires: 'p3-dance',
+    building: 'swap-market',
+    reward: { gold: 190, knowledge: 95, xp: 380, prosperity: 16 },
+    ready: false,
+  },
 ];
 
 export const levelById = (id: LevelId) => LEVELS.find((l) => l.id === id)!;
@@ -128,7 +175,12 @@ export type BuildingId =
   | 'oracle-hall'
   | 'bell-tower'
   | 'inner-sanctum'
-  | 'great-temple';
+  | 'great-temple'
+  | 'banner-towers'
+  | 'clock-bridge'
+  | 'dance-square'
+  | 'swap-market'
+  | 'still-tower';
 
 export interface BuildingDef {
   id: BuildingId;
@@ -224,6 +276,47 @@ export const BUILDINGS: BuildingDef[] = [
     description: 'The heart of Symmetria. It rises again when every temple is restored.',
     upgradeCosts: [120, 220],
     tiers: ['Shattered', 'Great Temple', 'Temple of Order', 'Temple of Perfect Symmetry'],
+  },
+  {
+    id: 'banner-towers',
+    region: 'permutopia',
+    name: 'Banner Towers',
+    description: 'Six watchtowers whose banners trade places at every bell.',
+    upgradeCosts: [90, 160],
+    tiers: ['Toppled', 'Banner Towers', 'Pennant Towers', 'Towers of the Watch'],
+  },
+  {
+    id: 'clock-bridge',
+    region: 'permutopia',
+    name: 'Clockwork Bridge',
+    description: 'A bridge of turning gears: every crossing reorders the carts upon it.',
+    upgradeCosts: [100, 170],
+    tiers: ['Jammed', 'Clockwork Bridge', 'Geared Bridge', 'Bridge of Returns'],
+  },
+  {
+    id: 'dance-square',
+    region: 'permutopia',
+    name: "Dancers' Square",
+    description: 'Where the townsfolk dance in rings, each ring turning on its own.',
+    upgradeCosts: [110, 180],
+    tiers: ['Deserted', "Dancers' Square", 'Festival Square', 'Square of Rings'],
+  },
+  {
+    id: 'swap-market',
+    region: 'permutopia',
+    name: 'Swap Market',
+    description: 'Stalls that may only trade places two at a time.',
+    upgradeCosts: [120, 190],
+    tiers: ['Abandoned', 'Swap Market', 'Busy Market', 'Grand Exchange'],
+  },
+  {
+    id: 'still-tower',
+    region: 'permutopia',
+    capital: true,
+    name: 'The Still Tower',
+    description: 'The one tower in Permutopia that never moves. It stands again when the town is restored.',
+    upgradeCosts: [140, 240],
+    tiers: ['Twisted', 'Still Tower', 'Tower of Order', 'Tower of Perfect Stillness'],
   },
 ];
 

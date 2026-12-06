@@ -373,6 +373,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['s4-sanctum'],
     figures: [],
   },
+  {
+    id: 'permutations',
+    title: 'Permutations & Their Order',
+    region: 'permutopia',
+    intuition:
+      'A permutation is a rule for rearranging things: every item moves to a new place, and every place receives exactly one item. Nothing is lost and nothing doubles up. Repeat the same rearrangement again and again, and sooner or later everything is back where it started.',
+    definition:
+      'A permutation of {1, …, n} is a bijection σ from the set to itself. In two-line notation the top row lists 1 to n and the bottom row lists σ(1) to σ(n), so each number in the top row is written above the place it goes to. The order of σ is the smallest k ≥ 1 for which applying σ k times gives the identity.',
+    example:
+      'The bell rule of the Banner Towers is 1 2 3 4 5 6 over 3 1 5 6 2 4. Following it from 1 gives the loop 1 → 3 → 5 → 2 → 1, of length 4; and 4 and 6 swap, a loop of length 2. Banners in the first loop are home every 4 bells, the others every 2, so all six are home together after lcm(4, 2) = 4 bells.',
+    theorem: {
+      name: 'The order is the least common multiple of the loop lengths',
+      statement: 'Every permutation splits its items into disjoint loops (cycles). If the loops have lengths L₁, …, Lₘ, the order of the permutation is lcm(L₁, …, Lₘ).',
+      why: 'An item in a loop of length L is home after k steps exactly when L divides k. All items are home at once when every Lᵢ divides k, and the smallest such k is the least common multiple.',
+    },
+    mistakes: [
+      'Adding the loop lengths instead of taking their least common multiple: loops of 4 and 2 are all home after 4 steps, not 6.',
+      'Reading two-line notation upside down: the bottom row says where each item goes, not where it came from.',
+      'Writing a bottom row with a repeated number: two items cannot move to the same place, so that is not a permutation.',
+    ],
+    seenIn: ['p1-banners'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

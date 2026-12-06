@@ -124,6 +124,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-banners',
+    kind: 'main',
+    title: 'Bring the Banners Home',
+    objective: 'Write down the bell rule of the Banner Towers, then ring until every banner is home.',
+    level: 'p1-banners',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

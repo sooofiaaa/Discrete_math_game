@@ -141,6 +141,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   { id: 'graphoria', title: 'Sovereign of Graphoria', description: 'Restore all of Graphoria.', test: (s) => regionDone(s, 'graphoria') },
   { id: 'symmetria', title: 'Sovereign of Symmetria', description: 'Restore all of Symmetria.', test: (s) => regionDone(s, 'symmetria') },
+  { id: 'permutopia', title: 'Sovereign of Permutopia', description: 'Restore all of Permutopia.', test: (s) => regionDone(s, 'permutopia') },
 ];
 
 /* ------------------------------------------------------------------ */

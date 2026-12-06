@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../../art/icons';
 import { ArtDefs } from '../../art/sprites';
@@ -7,6 +7,7 @@ import { BoardOverlayContext } from '../../components/boardNote';
 import { BoardNote } from '../../components/MapNote';
 import { useNarrow } from '../../components/useNarrow';
 import { findIdentity, inverses, type GroupRule } from '../../math/group';
+import { pressable } from '../pressable';
 import { ALTARS, altarById, magmaOf, rulesBroken, type Altar } from './altarData';
 
 type Verdict = 'group' | GroupRule;
@@ -86,21 +87,6 @@ const isLatin = (alt: Altar) => {
       .join() === want;
   return alt.stones.every((a) => line((b) => alt.rule(a, b)) && line((b) => alt.rule(b, a)));
 };
-
-/** Keyboard support for SVG buttons. */
-const pressable = (label: string, fn: () => void) => ({
-  role: 'button',
-  tabIndex: 0,
-  'aria-label': label,
-  onClick: fn,
-  onKeyDown: (e: ReactKeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      fn();
-    }
-  },
-  style: { cursor: 'pointer' },
-});
 
 /* ------------------------------------------------------------------ */
 /* Drawing                                                              */
