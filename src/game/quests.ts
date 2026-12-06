@@ -194,6 +194,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-keys',
+    kind: 'main',
+    title: 'Forge a Key for Every Lock',
+    objective: 'Forge a key for every lock in the Key Forge that has one, name the locks that have none, then use the keys to open the vault door.',
+    level: 'r3-keys',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

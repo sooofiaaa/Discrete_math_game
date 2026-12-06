@@ -511,6 +511,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['r2-flasks'],
     figures: [],
   },
+  {
+    id: 'units',
+    title: 'Units & Inverses',
+    region: 'ringheim',
+    intuition:
+      'Some elements can be undone by multiplying: multiply by the right partner and you are back at 1. Those partners let you divide, even where fractions make no sense. Others can never be undone, and dividing by them breaks down.',
+    definition:
+      'In a ring with identity 1, an element a is a unit if some b has a × b = b × a = 1. Then b is unique; it is the inverse of a, written a⁻¹. In ℤₙ, a is a unit exactly when gcd(a, n) = 1. The units form a group under ×, written ℤₙ^×, whose size is Euler’s φ(n).',
+    example:
+      'On the nine-mark wheel of the Key Forge, 2 × 5 = 10 and 4 × 7 = 28 both leave 1, and so do 1 × 1 and 8 × 8 = 64. So the units of ℤ₉ are 1, 2, 4, 5, 7 and 8, and φ(9) = 6. 3 and 6 have no inverse: their multiples are only 0, 3 and 6. To solve 7 × x = 4, multiply by 7⁻¹ = 4: x = 16, which leaves 7.',
+    theorem: {
+      name: 'The units of ℤₙ',
+      statement: 'a is a unit of ℤₙ exactly when gcd(a, n) = 1. For a unit a, the equation a × x = c has exactly one solution, x = a⁻¹ × c.',
+      why: 'If gcd(a, n) = 1, the multiples 0, a, 2a, …, (n − 1)a all leave different remainders: if ia and ja left the same one, n would divide (i − j)a, and as n shares no factor with a, n would divide i − j. So they leave every remainder once, 1 among them. If a shares a factor d > 1 with n, every multiple of a leaves a multiple of d, and 1 is not one. For a unit, multiplying a × x = c by a⁻¹ gives x = a⁻¹ × c, and that x does solve it.',
+    },
+    mistakes: [
+      'Confusing the inverse for × with the inverse for +: in ℤ₁₁, 3 + 8 = 0, but the key of 3 is 4, since 3 × 4 = 12 leaves 1.',
+      'Thinking 1 ÷ 3 cannot exist because it is not a whole number: in ℤₙ, dividing by a unit means multiplying by its inverse.',
+      'Dividing by a non-unit: in ℤ₉, 3 × x = 5 has no solution and 3 × x = 6 has three.',
+    ],
+    seenIn: ['r3-keys'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

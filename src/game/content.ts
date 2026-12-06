@@ -182,11 +182,10 @@ export const LEVELS: LevelDef[] = [
     order: 3,
     title: "The Alchemist's Keys",
     questTitle: 'Forge a Key for Every Lock',
-    concept: 'rings',
+    concept: 'units',
     requires: 'r2-flasks',
     building: 'key-forge',
     reward: { gold: 220, knowledge: 110, xp: 440, prosperity: 16 },
-    ready: false,
   },
   {
     id: 'r4-crucible',

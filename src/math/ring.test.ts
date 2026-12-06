@@ -88,3 +88,28 @@ describe('The Annihilating Flasks', () => {
     expect(zeroDivisors(7)).toEqual([]);
   });
 });
+
+describe("The Alchemist's Keys", () => {
+  it('quotes the right numbers', async () => {
+    const { LOCKS, VAULT, PREDICTED, keyOf } = await import('../levels/ringheim/Keys');
+    expect(PREDICTED).toBe(6);
+    expect(LOCKS.map(keyOf)).toEqual([1, 5, null, 7, 2, null, 4, 8]);
+    // Story: key 5 on lock 2 strikes 2, 4, 6, 8, 10 → 1.
+    expect(brewMarks(2, 5, 9)).toEqual([2, 4, 6, 8, 1]);
+    // Keyless locks only ever land on 0, 3 and 6.
+    for (const a of [3, 6]) expect(new Set(brewMarks(a, 9, 9))).toEqual(new Set([0, 3, 6]));
+    // The vault.
+    expect(VAULT.map((l) => l.answer)).toEqual([7, 8, null]);
+    for (const l of VAULT) if (l.answer !== null) expect(mul(l.a, l.answer, 9)).toBe(l.c);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((x) => mul(3, x, 9) === 5)).toEqual([]);
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].filter((x) => mul(3, x, 9) === 6)).toEqual([2, 5, 8]);
+    // Discovery: 2 × 4 = 8 stays a unit; φ(9) = 6.
+    expect(isUnit(mul(2, 4, 9), 9)).toBe(true);
+    expect(units(9)).toEqual([1, 2, 4, 5, 7, 8]);
+    // The exam: in ℤ₁₁ the key of 3 is 4, while 8 is its additive inverse.
+    expect(inverseOf(3, 11)).toBe(4);
+    expect(add(3, 8, 11)).toBe(0);
+    // The riddle: every unit of ℤ₁₂ is its own inverse.
+    for (const a of units(12)) expect(inverseOf(a, 12)).toBe(a);
+  });
+});
