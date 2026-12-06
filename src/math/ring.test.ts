@@ -53,3 +53,38 @@ describe('The Overflowing Cauldron', () => {
     expect(mul(7, add(5, 3, 8), 8)).toBe(0);
   });
 });
+
+describe('The Annihilating Flasks', () => {
+  it('quotes the right numbers', async () => {
+    const { ANNIHILATING, PREDICTED, partnerOf } = await import('../levels/ringheim/Flasks');
+    expect(ANNIHILATING).toEqual([2, 3, 4, 6, 8, 9, 10]);
+    expect(PREDICTED).toBe(7);
+    // Four mixes find them all: 2 × 6, 3 × 4, 8 × 9, 10 × 6.
+    const cover = [
+      [2, 6],
+      [3, 4],
+      [8, 9],
+      [10, 6],
+    ];
+    for (const [a, b] of cover) expect(mul(a, b, 12)).toBe(0);
+    expect(new Set(cover.flat())).toEqual(new Set(ANNIHILATING));
+    // The ten-measure shelf.
+    expect(zeroDivisors(10)).toEqual([2, 4, 5, 6, 8]);
+    expect(units(10)).toEqual([1, 3, 7, 9]);
+    for (const a of [1, 3, 7, 9]) expect(partnerOf(a, 10)).toBeNull();
+    for (const a of [2, 4, 5, 6, 8]) expect(mul(a, partnerOf(a, 10)!, 10)).toBe(0);
+    // Discovery and Codex: 5 × 5 = 25 leaves 1; 4 × 3 = 4 × 6 = 0; 8 × 3 = 24 leaves 0.
+    expect(mul(5, 5, 12)).toBe(1);
+    expect(mul(4, 3, 12)).toBe(mul(4, 6, 12));
+    expect(mul(8, 3, 12)).toBe(0);
+    expect(mul(8, 9, 12)).toBe(0);
+    expect(units(12)).toEqual([1, 5, 7, 11]);
+    // The exam: in fifteens, 6 × 5 = 30 leaves 0, while 7 is stable (7 × 13 = 91 leaves 1).
+    expect(mul(6, 5, 15)).toBe(0);
+    expect(isUnit(7, 15)).toBe(true);
+    expect(mul(7, 13, 15)).toBe(1);
+    expect(mul(7, 8, 15)).toBe(11);
+    // The riddle: a shelf of sevens has no annihilating flask.
+    expect(zeroDivisors(7)).toEqual([]);
+  });
+});

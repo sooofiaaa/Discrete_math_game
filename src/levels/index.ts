@@ -9,6 +9,7 @@ import { bridge } from './permutopia/Bridge';
 import { dance } from './permutopia/Dance';
 import { market } from './permutopia/Market';
 import { cauldron } from './ringheim/Cauldron';
+import { flasks } from './ringheim/Flasks';
 import { altars } from './symmetria/Altars';
 import { bells } from './symmetria/Bells';
 import { sanctum } from './symmetria/Sanctum';
@@ -29,4 +30,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'p3-dance': dance,
   'p4-market': market,
   'r1-cauldron': cauldron,
+  'r2-flasks': flasks,
 };

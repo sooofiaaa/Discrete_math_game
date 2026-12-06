@@ -171,11 +171,10 @@ export const LEVELS: LevelDef[] = [
     order: 2,
     title: 'The Annihilating Flasks',
     questTitle: 'Find the Flasks That Annihilate',
-    concept: 'rings',
+    concept: 'zero-divisors',
     requires: 'r1-cauldron',
     building: 'flask-hall',
     reward: { gold: 210, knowledge: 105, xp: 420, prosperity: 16 },
-    ready: false,
   },
   {
     id: 'r3-keys',

@@ -488,6 +488,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['r1-cauldron'],
     figures: [],
   },
+  {
+    id: 'zero-divisors',
+    title: 'Zero Divisors',
+    region: 'ringheim',
+    intuition:
+      'With ordinary numbers, a product is zero only when one of the factors is. Arithmetic that wraps round breaks this habit: two numbers, neither of them zero, can multiply to a whole number of laps round the dial and leave nothing at all.',
+    definition:
+      'In a ring, a non-zero element a is a zero divisor if a × b = 0 for some non-zero b. An element a is a unit if some b undoes it: a × b = 1. In ℤₙ, a non-zero a is a zero divisor exactly when it shares a factor with n, and a unit exactly when it shares none.',
+    example:
+      'In the twelve-measure Hall of Flasks, 3 × 4 = 12 and 8 × 9 = 72 = 6 × 12 both leave 0, so 3, 4, 8 and 9 are zero divisors. All of 2, 3, 4, 6, 8, 9 and 10 are. The stable flasks 1, 5, 7 and 11 are units: 5 × 5 = 25 leaves 1. On the ten-measure shelf the zero divisors are 2, 4, 5, 6 and 8.',
+    theorem: {
+      name: 'Zero divisor or unit',
+      statement: 'Every non-zero element a of ℤₙ is exactly one of the two: a zero divisor if gcd(a, n) > 1, and a unit if gcd(a, n) = 1.',
+      why: 'If a shares the factor d > 1 with n, then a × (n ÷ d) is a multiple of n, so it is 0, while n ÷ d is not 0. If a shares no factor with n, the multiples a, 2a, …, na all leave different remainders, so one of them leaves 1; and a unit can never be a zero divisor, since a × b = 0 would give b = (a⁻¹ × a) × b = a⁻¹ × 0 = 0.',
+    },
+    mistakes: [
+      'Thinking only even numbers annihilate: in ℤ₁₅, 6 × 5 = 30 leaves 0, and in ℤ₁₂, 3 × 4 = 0 and 9 × 4 = 0.',
+      'Cancelling with a zero divisor: in ℤ₁₂, 4 × 3 = 4 × 6, yet 3 ≠ 6.',
+      'Thinking a flask can be both: if a × b = 1, then a × c = 0 forces c = 0, so a unit never annihilates.',
+    ],
+    seenIn: ['r2-flasks'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

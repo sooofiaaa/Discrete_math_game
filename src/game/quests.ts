@@ -186,6 +186,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-flasks',
+    kind: 'main',
+    title: 'Find the Flasks That Annihilate',
+    objective: 'Mix flasks in the Hall of Flasks until you have found every one that can annihilate, then sort the ten-measure shelf by reasoning alone.',
+    level: 'r2-flasks',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',
