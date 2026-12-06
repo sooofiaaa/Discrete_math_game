@@ -149,11 +149,10 @@ export const LEVELS: LevelDef[] = [
     order: 4,
     title: 'The Swap Market',
     questTitle: 'Sort the Market Stalls',
-    concept: 'permutations',
+    concept: 'parity',
     requires: 'p3-dance',
     building: 'swap-market',
     reward: { gold: 190, knowledge: 95, xp: 380, prosperity: 16 },
-    ready: false,
   },
 ];
 

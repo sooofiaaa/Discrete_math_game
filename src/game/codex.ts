@@ -442,6 +442,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['p3-dance'],
     figures: [],
   },
+  {
+    id: 'parity',
+    title: 'Transpositions & Parity',
+    region: 'permutopia',
+    intuition:
+      'Any jumble can be sorted by swapping two things at a time. There are many ways to do it, using different numbers of swaps. Yet for a given jumble those numbers are either all even or all odd: no clever trick can change that.',
+    definition:
+      'A transposition (a b) swaps two elements and leaves the rest in place. A permutation is even if it is a product of an even number of transpositions and odd otherwise; its sign is +1 for even and −1 for odd. A cycle of length k can be written as k − 1 transpositions: for (1 2 3), swap 1 and 2, then swap 1 and 3.',
+    example:
+      'The Swap Market row 3 1 6 7 5 2 4 has rings (1 3 6 2)(4 7)(5). It needs at least (4 − 1) + (2 − 1) = 4 swaps, and every way of sorting it takes an even number. The guild rows 2 1 3 4 5, 3 1 2 4 5 and 2 3 4 1 5 are odd, even and odd.',
+    theorem: {
+      name: 'Parity is well defined',
+      statement: 'A permutation of n elements with c cycles (counting fixed points) can be sorted in n − c transpositions and no fewer, and every way of writing it as a product of transpositions uses a number of the same parity as n − c. Exactly half of the n! permutations (n ≥ 2) are even, and the even ones form a group, the alternating group Aₙ.',
+      why: 'Each transposition either joins two cycles into one or splits one into two, so it changes the number of cycles by exactly 1. Going from c cycles to the n cycles of the sorted row takes at least n − c swaps, and the count of swaps always has the parity of n − c.',
+    },
+    mistakes: [
+      'Counting misplaced items to find the fewest swaps: one swap can put two items in place.',
+      'Thinking a longer cycle is always odd: a cycle of length k is odd exactly when k is even.',
+      'Believing extra swaps can change parity: swapping two things back and forth adds two.',
+    ],
+    seenIn: ['p4-market'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

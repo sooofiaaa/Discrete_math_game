@@ -78,3 +78,31 @@ describe("The Dancers' Square", () => {
     expect(cycleString([3, 4, 1, 5, 2])).toBe('(1 3)(2 4 5)');
   });
 });
+
+describe('The Swap Market', () => {
+  it('matches the numbers quoted in its text and Codex', async () => {
+    const { ROW, FEWEST, GUILD_ROWS } = await import('../levels/permutopia/Market');
+    expect(cycles(ROW)).toEqual([[1, 3, 6, 2], [4, 7], [5]]);
+    expect(FEWEST).toBe(4);
+    expect(ROW.filter((x, i) => x !== i + 1).length).toBe(6);
+    expect(parity(ROW)).toBe(0);
+    expect(GUILD_ROWS.map(parity)).toEqual([1, 0, 1]);
+  });
+
+  it('sorts any row greedily in exactly n − cycles swaps', () => {
+    const row = [3, 1, 6, 7, 5, 2, 4];
+    let swaps = 0;
+    for (let p = 1; p <= row.length; p++) {
+      while (row[p - 1] !== p) {
+        const g = row[p - 1];
+        [row[p - 1], row[g - 1]] = [row[g - 1], row[p - 1]];
+        swaps++;
+      }
+    }
+    expect(swaps).toBe(4);
+  });
+});
+
+it('writes (1 2 3) as swap 1 and 2, then swap 1 and 3, as the Codex says', () => {
+  expect(andThen([2, 1, 3], [3, 2, 1])).toEqual([2, 3, 1]);
+});

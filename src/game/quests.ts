@@ -148,6 +148,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-market',
+    kind: 'main',
+    title: 'Sort the Market Stalls',
+    objective: 'Sort the Swap Market two stalls at a time, and tell the guild which rows are even and which are odd.',
+    level: 'p4-market',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',
