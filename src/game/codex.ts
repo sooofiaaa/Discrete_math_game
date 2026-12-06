@@ -419,6 +419,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['p2-bridge'],
     figures: [],
   },
+  {
+    id: 'cycles',
+    title: 'Cycle Notation',
+    region: 'permutopia',
+    intuition:
+      'Follow one item of a permutation: it moves, then moves again, and sooner or later comes back. The items it passes on the way form a ring, and rings never share an item. Writing down the rings tells you at a glance how the permutation behaves.',
+    definition:
+      'A cycle (a₁ a₂ … aₖ) is the permutation that sends a₁ to a₂, a₂ to a₃, …, and aₖ back to a₁, leaving everything else in place. Its length is k. Cycles are disjoint when they share no element. Cycles of length 1 are usually left out.',
+    example:
+      "The first figure of the Dancers' Square, 1 2 3 4 5 6 7 8 over 5 8 6 4 2 7 3 1, is (1 5 2 8)(3 6 7), with 4 standing still. The second figure, (1 2 3)(4 8)(5 7), leaves out 6, so its two-line card is 2 3 1 8 7 6 5 4.",
+    theorem: {
+      name: 'Every permutation is a product of disjoint cycles',
+      statement: 'Every permutation of a finite set can be written as a product of disjoint cycles, and this is unique up to the order of the cycles and where each cycle starts. Disjoint cycles commute.',
+      why: 'Start anywhere and follow the permutation: since the set is finite and the permutation is a bijection, you must return to the start, closing a cycle. Repeat with an element not yet used. Disjoint cycles move different elements, so the order in which they are applied makes no difference.',
+    },
+    mistakes: [
+      'Reading a cycle backwards: in (1 5 2 8), 1 goes to 5, not 5 to 1.',
+      'Forgetting the last step of a cycle: the last element goes back to the first.',
+      'Thinking a number missing from the cycle notation is lost: it stays where it is.',
+    ],
+    seenIn: ['p3-dance'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

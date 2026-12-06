@@ -138,11 +138,10 @@ export const LEVELS: LevelDef[] = [
     order: 3,
     title: "The Dancers' Square",
     questTitle: 'Write Every Dance',
-    concept: 'permutations',
+    concept: 'cycles',
     requires: 'p2-bridge',
     building: 'dance-square',
     reward: { gold: 170, knowledge: 85, xp: 340, prosperity: 14 },
-    ready: false,
   },
   {
     id: 'p4-market',

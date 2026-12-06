@@ -140,6 +140,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-dance',
+    kind: 'main',
+    title: 'Write Every Dance',
+    objective: "Trace the rings of the Dancers' Square, and turn a figure written in rings back into a two-line card.",
+    level: 'p3-dance',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

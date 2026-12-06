@@ -64,3 +64,17 @@ describe('The Clockwork Bridge', () => {
     expect(andThen([2, 1, 3], [1, 3, 2])[0]).toBe(3);
   });
 });
+
+describe("The Dancers' Square", () => {
+  it('matches the numbers quoted in its text and Codex', async () => {
+    const { FIGURE_ONE, FIGURE_TWO, FIGURE_TWO_CYCLES, RINGS, FIGURE_ORDER } = await import('../levels/permutopia/Dance');
+    expect(cycleString(FIGURE_ONE)).toBe('(1 5 2 8)(3 6 7)');
+    expect(cycles(FIGURE_ONE)).toEqual([[1, 5, 2, 8], [3, 6, 7], [4]]);
+    expect(RINGS).toBe(3);
+    expect(FIGURE_ORDER).toBe(12);
+    expect(cycleString(FIGURE_TWO)).toBe(FIGURE_TWO_CYCLES.map((c) => `(${c.join(' ')})`).join(''));
+    expect(FIGURE_TWO).toEqual([2, 3, 1, 8, 7, 6, 5, 4]);
+    // The exam: 1 2 3 4 5 over 3 4 1 5 2 is (1 3)(2 4 5).
+    expect(cycleString([3, 4, 1, 5, 2])).toBe('(1 3)(2 4 5)');
+  });
+});
