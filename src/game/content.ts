@@ -127,11 +127,10 @@ export const LEVELS: LevelDef[] = [
     order: 2,
     title: 'The Clockwork Bridge',
     questTitle: "Undo the Bridge's Turns",
-    concept: 'permutations',
+    concept: 'composition',
     requires: 'p1-banners',
     building: 'clock-bridge',
     reward: { gold: 160, knowledge: 80, xp: 320, prosperity: 14 },
-    ready: false,
   },
   {
     id: 'p3-dance',

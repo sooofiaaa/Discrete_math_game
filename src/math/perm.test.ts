@@ -43,3 +43,24 @@ describe('The Wandering Banners', () => {
     expect(cycles(RIDDLE).map((c) => c.length)).toEqual([3, 2]);
   });
 });
+
+describe('The Clockwork Bridge', () => {
+  it('matches the numbers quoted in its text and Codex', async () => {
+    const { GEAR_A, GEAR_B, CROSS, RETURN, SWAPPED } = await import('../levels/permutopia/Bridge');
+    expect(CROSS).toEqual([3, 2, 5, 1, 4]);
+    expect(RETURN).toEqual([4, 2, 1, 5, 3]);
+    expect(SWAPPED).toEqual([1, 4, 5, 3, 2]);
+    expect(andThen(CROSS, RETURN)).toEqual(identity(5));
+    // Undoing goes in reverse order: B⁻¹ then A⁻¹.
+    expect(andThen(inverse(GEAR_B), inverse(GEAR_A))).toEqual(RETURN);
+    expect(andThen(inverse(GEAR_A), inverse(GEAR_B))).not.toEqual(RETURN);
+    // Neither gear keeps a cart in its lane; the crossing keeps exactly cart 2, the swapped crossing cart 1.
+    const fixed = (p: number[]) => p.flatMap((x, i) => (x === i + 1 ? [i + 1] : []));
+    expect(fixed(GEAR_A)).toEqual([]);
+    expect(fixed(GEAR_B)).toEqual([]);
+    expect(fixed(CROSS)).toEqual([2]);
+    expect(fixed(SWAPPED)).toEqual([1]);
+    // The exam: P swaps 1 and 2, Q swaps 2 and 3; P then Q sends 1 to 3.
+    expect(andThen([2, 1, 3], [1, 3, 2])[0]).toBe(3);
+  });
+});

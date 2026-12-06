@@ -5,6 +5,7 @@ import { level2 } from './Level2Euler';
 import { level3 } from './Level3Hamilton';
 import { level4 } from './Level4MST';
 import { banners } from './permutopia/Banners';
+import { bridge } from './permutopia/Bridge';
 import { altars } from './symmetria/Altars';
 import { bells } from './symmetria/Bells';
 import { sanctum } from './symmetria/Sanctum';
@@ -21,4 +22,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   's3-bells': bells,
   's4-sanctum': sanctum,
   'p1-banners': banners,
+  'p2-bridge': bridge,
 };

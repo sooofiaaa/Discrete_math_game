@@ -2817,6 +2817,23 @@ svg [tabindex]:focus-visible {
   .cell-miss { animation: none; }
 }
 
+/* The Clockwork Bridge */
+.gear-turn {
+  animation: gear-turn 0.8s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes gear-turn {
+  to {
+    transform: rotate(144deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gear-turn {
+    animation: none;
+  }
+}
+
 /* The Bell Tower */
 .bell-swing {
   animation: bell-swing 0.32s ease-in-out;

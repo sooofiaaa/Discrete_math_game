@@ -132,6 +132,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-bridge',
+    kind: 'main',
+    title: "Undo the Bridge's Turns",
+    objective: 'Work out where the Clockwork Bridge sends each cart, then build the return gear that brings them all home.',
+    level: 'p2-bridge',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

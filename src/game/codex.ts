@@ -396,6 +396,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['p1-banners'],
     figures: [],
   },
+  {
+    id: 'composition',
+    title: 'Composition & Inverses',
+    region: 'permutopia',
+    intuition:
+      'Two rearrangements done one after the other make a single rearrangement. Every rearrangement can also be undone: just send each item back where it came from. But the order you do things in matters, and undoing goes in reverse order.',
+    definition:
+      'The composition of permutations σ and τ, "σ then τ", sends i to τ(σ(i)); it is often written τ ∘ σ. The inverse σ⁻¹ sends σ(i) back to i, so σ then σ⁻¹ is the identity. In two-line notation, σ⁻¹ is σ with its two rows swapped and the columns re-sorted.',
+    example:
+      'On the Clockwork Bridge, gear A is 2 1 4 5 3 and gear B is 2 3 4 5 1. Crossing, A then B, is 3 2 5 1 4. With the gears the other way round, B then A is 1 4 5 3 2: a different permutation. The return gear is the inverse of the crossing, 4 2 1 5 3.',
+    theorem: {
+      name: 'Undoing goes in reverse order',
+      statement: 'For permutations σ and τ, the inverse of "σ then τ" is "τ⁻¹ then σ⁻¹". Composition is associative, but in general not commutative.',
+      why: 'Doing σ, then τ, then τ⁻¹, then σ⁻¹: the middle two cancel, then the outer two do. So τ⁻¹ then σ⁻¹ undoes σ then τ.',
+    },
+    mistakes: [
+      'Applying the permutations in the wrong order: "σ then τ" means σ first, even though it is written τ ∘ σ.',
+      'Undoing in the same order as doing: the inverse of σ then τ is not σ⁻¹ then τ⁻¹.',
+      'Writing the inverse by reading the same card forwards: that applies the permutation again instead of undoing it.',
+    ],
+    seenIn: ['p2-bridge'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;
