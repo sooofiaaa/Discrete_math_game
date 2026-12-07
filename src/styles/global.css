@@ -3551,3 +3551,13 @@ svg [tabindex]:focus-visible {
   padding: 0 2px;
   font-size: 0.74rem;
 }
+
+/* A lab quest's link into the Royal Codex */
+.lab-quests .codex-link {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.codex-kingdom:has(+ .codex-kingdom) {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../art/icons';
 import { codexById, CODEX, type CodexFigure as Figure } from '../game/codex';
 import { levelById } from '../game/content';
+import { QUESTS } from '../game/quests';
 import { useGame } from '../game/store';
 import { CodexFigure } from './CodexFigure';
 
@@ -23,6 +24,7 @@ export function CodexEntryView({ conceptId }: { conceptId: string }) {
   useEffect(() => {
     dispatch({ type: 'readConcept', id: conceptId });
   }, [conceptId, dispatch]);
+  const labQuests = QUESTS.filter((q) => q.concept === conceptId);
   const figs = (after: Figure['after']) => <Figures figs={c.figures.filter((f) => f.after === after)} />;
   return (
     <article className="codex-page">
@@ -45,6 +47,25 @@ export function CodexEntryView({ conceptId }: { conceptId: string }) {
                 </span>
               );
             })}
+          </span>
+        </p>
+      )}
+      {labQuests.length > 0 && (
+        <p className="codex-kingdom">
+          <Icon name="side" size={15} />
+          <span>
+            In the Academy:{' '}
+            {labQuests.map((q, i) => (
+              <span key={q.id} className="codex-level">
+                {i > 0 && <span className="sep">·</span>}
+                <b>{q.title}</b>
+                {state.quests.includes(q.id) && (
+                  <span className="done" title="Completed">
+                    <Icon name="check" size={13} />
+                  </span>
+                )}
+              </span>
+            ))}
           </span>
         </p>
       )}

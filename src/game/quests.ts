@@ -45,6 +45,8 @@ export interface QuestDef {
   /** …or when the Field Lab's bench does. */
   fieldCheck?: (v: FieldLabView) => boolean;
   hint?: string;
+  /** The Royal Codex entry that explains the idea behind the quest. */
+  concept?: string;
 }
 
 /** What is on the Group Lab's bench, for its quests to check. */
@@ -505,6 +507,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 40, knowledge: 20, xp: 70 },
     ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === 100 && v.cipher.steps <= 8,
     hint: 'Write 100 in binary: 1100100. After the first 1, square for every digit, and multiply as well for every 1.',
+    concept: 'fast-powers',
   },
   {
     id: 'side-two-clocks',
@@ -518,6 +521,7 @@ export const QUESTS: QuestDef[] = [
       return (c.m1 === 3 && c.r1 === 2 && c.m2 === 5 && c.r2 === 4) || (c.m1 === 5 && c.r1 === 4 && c.m2 === 3 && c.r2 === 2);
     },
     hint: 'Set the clocks to 3 and 5 marks, then find the cell where the readings 2 and 4 meet.',
+    concept: 'crt',
   },
   {
     id: 'side-royal-seal',
@@ -527,6 +531,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 50, knowledge: 25, xp: 90 },
     ringCheck: (v) => v.cipher?.tool === 'seal' && v.cipher.p !== v.cipher.q && v.cipher.n > 100 && v.cipher.e > 1 && v.cipher.roundTrips === v.cipher.n,
     hint: 'Choose e sharing no factor with φ(n) = (p − 1)(q − 1). Then d is the inverse of e on a clock of φ(n): e × d must leave 1.',
+    concept: 'rsa',
   },
   {
     id: 'side-cracked-seal',
@@ -536,6 +541,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 50, knowledge: 25, xp: 90 },
     ringCheck: (v) => v.cipher?.tool === 'crack' && v.cipher.cracked,
     hint: 'Try dividing 323 by the primes up to 18. Once you have p and q, φ(n) = (p − 1)(q − 1), and d is the inverse of 5 on that clock.',
+    concept: 'rsa',
   },
   {
     id: 'disc-colliding-clocks',
@@ -545,6 +551,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     ringCheck: (v) => v.cipher?.tool === 'crt' && v.cipher.x === null && v.cipher.m1 > 1 && v.cipher.m2 > 1,
     hint: 'On clocks of 4 and 6, an even number reads even on both. Can a number read 1 on the first and 2 on the second?',
+    concept: 'crt',
   },
   {
     id: 'disc-lying-witness',
@@ -554,6 +561,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === v.cipher.target && v.cipher.target === v.cipher.mod - 1 && isFermatLiar(v.cipher.base, v.cipher.mod),
     hint: 'Try n = 341 = 11 × 31 with base 2, climbing to the exponent 340. Or a small one: n = 15 with base 4.',
+    concept: 'fast-powers',
   },
   {
     id: 'side-short-turn',
@@ -563,6 +571,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 30, knowledge: 15, xp: 50 },
     fieldCheck: (v) => v.bench === 'powers' && v.p >= 11 && v.a === 2 && multOrder(2, v.p) !== v.p - 1,
     hint: '2 lit every face of the prisms of eleven and thirteen. Keep climbing through the primes.',
+    concept: 'generators',
   },
   {
     id: 'side-field-of-nine',
@@ -575,6 +584,7 @@ export const QUESTS: QuestDef[] = [
       return r !== null && r.p === 3 && isFieldRule(r);
     },
     hint: 'The rule makes a field exactly when no number r in 𝔽₃ satisfies r² = s·r + t. Test r = 0, 1 and 2.',
+    concept: 'finite-fields',
   },
   {
     id: 'disc-false-spire',
@@ -587,6 +597,7 @@ export const QUESTS: QuestDef[] = [
       return r !== null && !isFieldRule(r) && qzeroPartners(v.a, r).length > 0;
     },
     hint: 'Over 𝔽₂, try α² = 1: then (α + 1)² = α² + 1 = 0.',
+    concept: 'finite-fields',
   },
   {
     id: 'disc-ninefold-turn',
@@ -599,6 +610,7 @@ export const QUESTS: QuestDef[] = [
       return r !== null && r.p === 3 && isFieldRule(r) && qorder(v.a, r) === 8;
     },
     hint: 'A field of nine has φ(8) = 4 generators. Build one first, then look for an element of order 8.',
+    concept: 'generators',
   },
   {
     id: 'side-two-realms',
@@ -612,6 +624,7 @@ export const QUESTS: QuestDef[] = [
       return a.p !== b.p && a.degree === b.degree && a.degree >= 2 && ((a.irreducible && b.splits) || (b.irreducible && a.splits));
     },
     hint: 'x² + 1 has no root in 𝔽₃ or 𝔽₇. Try it over 𝔽₅ or 𝔽₁₃, where some number squares to −1.',
+    concept: 'irreducibles',
   },
   {
     id: 'side-hidden-square',
@@ -621,6 +634,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 40, knowledge: 20, xp: 70 },
     fieldCheck: (v) => v.poly?.tool === 'hunt' && v.poly.p === 2 && v.poly.d === 4 && v.poly.exact,
     hint: 'No root is not enough at degree 4: one polynomial without roots is the square of x² + x + 1.',
+    concept: 'irreducibles',
   },
   {
     id: 'side-torn-scroll',
@@ -630,6 +644,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 40, knowledge: 20, xp: 70 },
     fieldCheck: (v) => v.poly?.tool === 'scroll' && v.poly.matches === v.poly.survivors,
     hint: 'f(0) = c can be read straight off the scroll. Then f(1) and f(2) give two equations for a and b.',
+    concept: 'interpolation',
   },
   {
     id: 'side-three-keys',
@@ -639,6 +654,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 50, knowledge: 25, xp: 90 },
     fieldCheck: (v) => v.poly?.tool === 'keys' && v.poly.degree === 2 && v.poly.holders === 3 && v.poly.opened,
     hint: 'Keep a₂ above 0, so the curve is a true quadratic, and call any three keyholders.',
+    concept: 'interpolation',
   },
   {
     id: 'disc-irreducible-hunt',
@@ -648,6 +664,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     fieldCheck: (v) => v.poly?.tool === 'hunt' && v.poly.p === 2 && v.poly.d === 3 && v.poly.exact,
     hint: 'At degree 3, a polynomial is irreducible exactly when it has no root. Over 𝔽₂, test x = 0 and x = 1.',
+    concept: 'irreducibles',
   },
   {
     id: 'disc-freshmans-dream',
@@ -657,6 +674,7 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     fieldCheck: (v) => v.poly?.tool === 'realms' && v.poly.realms.some((r) => r.dream),
     hint: 'Try x³ + 1 over 𝔽₃, or x⁵ + 2 over 𝔽₅.',
+    concept: 'irreducibles',
   },
 ];
 

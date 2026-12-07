@@ -558,6 +558,75 @@ export const CODEX: CodexEntry[] = [
     figures: [],
   },
   {
+    id: 'fast-powers',
+    title: 'Fast Powers & Fermat’s Test',
+    region: 'ringheim',
+    intuition:
+      'Multiplying 3 by itself a hundred times is slow. Squaring doubles the exponent in one stroke, so a handful of squarings climbs to 3¹⁰⁰. Fast powers turn Fermat’s little theorem into a test that can tell, in moments, that a huge number is not prime.',
+    definition:
+      'Square-and-multiply computes bᵏ on a clock of n by reading k in binary. Start from b¹. For each binary digit after the first, square (doubling the exponent), and if that digit is 1, also multiply by b (adding 1). Reduce after every step so the numbers stay small. It takes one squaring per digit after the first and one multiplication per extra 1.',
+    example:
+      '100 = 1100100₂. b¹ → square b² → multiply b³ → square b⁶ → square b¹² → square b²⁴ → multiply b²⁵ → square b⁵⁰ → square b¹⁰⁰: 8 steps instead of 99. With b = 3 on a clock of 101, the last step gives 3¹⁰⁰ = 1, just as Fermat’s little theorem promises for the prime 101.',
+    theorem: {
+      name: 'Fermat’s test',
+      statement: 'If bⁿ⁻¹ ≠ 1 on a clock of n for some b that shares no factor with n, then n is not prime.',
+      why: 'If n were prime, Fermat’s little theorem would force bⁿ⁻¹ = 1. So a single failing base proves n composite, without finding any factor. With fast powers the test needs only about twice as many multiplications as n has binary digits.',
+    },
+    mistakes: [
+      'Taking bⁿ⁻¹ = 1 as proof that n is prime: 4¹⁴ = 1 on a clock of 15, and 2³⁴⁰ = 1 on a clock of 341 = 11 × 31. Such bases are lying witnesses.',
+      'Hoping enough bases will always expose a liar: the Carmichael number 561 = 3 × 11 × 17 fools the test for every base sharing no factor with it. Real primality tests use a stronger check (Miller–Rabin).',
+      'Forgetting to reduce after each step: 3¹⁰⁰ has 48 digits, but nothing on the ladder ever needs to exceed 100 × 100.',
+    ],
+    seenIn: [],
+    figures: [],
+  },
+  {
+    id: 'crt',
+    title: 'The Chinese Remainder Theorem',
+    region: 'ringheim',
+    intuition:
+      'Two clocks tick together, one of 3 marks and one of 5. Every number from 0 to 14 shows a different pair of readings, so the pair tells you the number. One clock of 15 is the same as two small clocks side by side.',
+    definition:
+      'If m and n share no factor, then for any readings r and s there is exactly one x among 0, …, mn − 1 with x ≡ r (mod m) and x ≡ s (mod n). In the language of rings, ℤₘₙ ≅ ℤₘ × ℤₙ: adding and multiplying on the big clock is the same as doing it on both small clocks at once.',
+    example:
+      'x ≡ 2 (mod 3) and x ≡ 4 (mod 5). The numbers below 15 that read 4 on the clock of 5 are 4, 9 and 14, and only 14 leaves 2 on the clock of 3. So x = 14, and also 29, 44, and so on. On clocks of 4 and 6, which share the factor 2, no number reads 1 and 2: the first reading says odd, the second says even.',
+    theorem: {
+      name: 'Chinese Remainder Theorem',
+      statement: 'If m and n share no factor, then x ↦ (x mod m, x mod n) matches the numbers of ℤₘₙ one to one with the pairs of ℤₘ × ℤₙ, and it respects + and ×.',
+      why: 'If x and y below mn gave the same pair, m and n would both divide x − y, and so would mn, since they share no factor. Then x = y. So different numbers give different pairs, and as there are mn of each, every pair is met.',
+    },
+    mistakes: [
+      'Using clocks that share a factor: on clocks of 4 and 6 only 12 of the 24 pairs are met, each by two numbers below 24.',
+      'Stopping at one answer: 14 is the only answer below 15, but 29, 44, … read the same on both clocks.',
+      'Thinking ℤ₄ is ℤ₂ × ℤ₂: 2 and 2 share a factor, and ℤ₄ has an element of order 4 while ℤ₂ × ℤ₂ has none.',
+    ],
+    seenIn: [],
+    figures: [],
+  },
+  {
+    id: 'rsa',
+    title: 'RSA: Sealing with Primes',
+    region: 'ringheim',
+    intuition:
+      'A seal that anyone can close but only one person can open. Multiplying two primes is easy; recovering them from their product is so hard that the product can be shown to the whole world, and the secret stays safe.',
+    definition:
+      'Choose two different primes p and q, and let n = pq and φ(n) = (p − 1)(q − 1). Pick e sharing no factor with φ(n), and d with e × d ≡ 1 (mod φ(n)). The public key is (n, e): a message m below n is sealed as c = mᵉ on a clock of n. The private key is d: unsealing computes cᵈ, which is m again.',
+    example:
+      'p = 11 and q = 13 give n = 143 and φ(n) = 120. With e = 7, d must satisfy 7d ≡ 1 (mod 120): 721 = 7 × 103, so d = 103. The message 42 seals to 42⁷ = 81 on a clock of 143, and 81¹⁰³ = 42 again.',
+    theorem: {
+      name: 'Euler’s theorem',
+      statement: 'If m shares no factor with n, then mᵠ⁽ⁿ⁾ = 1 on a clock of n, where φ(n) counts the numbers from 1 to n that share no factor with n.',
+      why: 'Multiplying the φ(n) units of ℤₙ by m only shuffles them, so their product P satisfies mᵠ⁽ⁿ⁾ × P = P, and P, a unit, can be cancelled. So mᵉᵈ = m¹⁺ᵏᵠ⁽ⁿ⁾ = m × (mᵠ⁽ⁿ⁾)ᵏ = m. For n = pq it holds even when m is a multiple of p or q, by the Chinese Remainder Theorem.',
+    },
+    mistakes: [
+      'Choosing e with a factor in common with φ(n): with n = 143 and e = 3, 3 divides 120, no d exists, and different messages seal to the same number.',
+      'Inverting e on a clock of n instead of φ(n): d must undo e in the exponent, and exponents count round φ(n).',
+      'Trusting small primes: the captured key 323 = 17 × 19 falls to a few trial divisions, after which φ(n) = 288 and d = 173 follow at once. Real keys use primes hundreds of digits long.',
+    ],
+    seenIn: [],
+    figures: [],
+  },
+  {
     id: 'fields',
     title: 'Fields & Their Axioms',
     region: 'fieldlands',
@@ -647,6 +716,52 @@ export const CODEX: CodexEntry[] = [
       'Forgetting that in 𝔽₄ every x + x = 0, so subtracting is the same as adding.',
     ],
     seenIn: ['f4-spire'],
+    figures: [],
+  },
+  {
+    id: 'irreducibles',
+    title: 'Irreducible Polynomials',
+    region: 'fieldlands',
+    intuition:
+      'Polynomials can be multiplied and factored just like whole numbers. The ones that cannot be split into smaller pieces play the part of the primes, but which ones they are depends on the field you count in.',
+    definition:
+      'A polynomial f of degree at least 1 over a field F is irreducible if it cannot be written as g × h with g and h of lower degree. A root r in F, where f(r) = 0, splits off the factor x − r, so a polynomial of degree 2 or 3 is irreducible exactly when it has no root in F. An irreducible of degree n over 𝔽ₚ, used as the rule for α, builds the field of pⁿ elements.',
+    example:
+      'x² + 1 has no root in 𝔽₃: 0² + 1 = 1, 1² + 1 = 2 and 2² + 1 = 5, which leaves 2. So it is irreducible there. In 𝔽₅, 2² + 1 = 5 = 0, and x² + 1 = (x + 2)(x + 3). Over 𝔽₂ the only irreducible cubics are x³ + x + 1 and x³ + x² + 1.',
+    theorem: {
+      name: 'Unique factorisation',
+      statement: 'Every polynomial of degree at least 1 over a field is a constant times a product of monic irreducible polynomials, and these are unique apart from their order.',
+      why: 'Over a field, polynomials can be divided with a remainder just like whole numbers, so Euclid’s algorithm works, and an irreducible that divides a product must divide one of its factors. From there the proof is the same as for the prime factorisation of numbers.',
+    },
+    mistakes: [
+      'Judging degree 4 by its roots alone: x⁴ + x² + 1 has no root in 𝔽₂, yet it is (x² + x + 1)².',
+      'Forgetting the field: x² + 1 is irreducible over 𝔽₃ and 𝔽₇, but splits over 𝔽₅ and 𝔽₁₃.',
+      'Expanding (x + a)ᵖ term by term in 𝔽ₚ: every middle coefficient is a multiple of p, so (x + a)ᵖ = xᵖ + aᵖ. The freshman’s dream comes true.',
+    ],
+    seenIn: [],
+    figures: [],
+  },
+  {
+    id: 'interpolation',
+    title: 'Interpolation & Secret Sharing',
+    region: 'fieldlands',
+    intuition:
+      'Two points fix a line, and three fix a parabola. This works just as well in a finite field, and it has two uses: rebuilding values that were lost, and splitting a secret so that only a group together can recover it.',
+    definition:
+      'Given k points (x₁, y₁), …, (xₖ, yₖ) with different xᵢ in a field, exactly one polynomial of degree less than k passes through them all. Lagrange’s formula builds it: f(x) = Σ yᵢ × Lᵢ(x), where Lᵢ(x) = Π (x − xⱼ) / (xᵢ − xⱼ), over j ≠ i, is 1 at xᵢ and 0 at the other points.',
+    example:
+      'The torn scroll’s spell 2x² + 5x + 3 over 𝔽₇ has the values 3, 3, 0, 1, 6 at x = 0 to 4. Any three of the four that survived rebuild it, the fourth checks it, and the torn value f(3) = 1 follows. To share the code 7 among five keyholders over 𝔽₁₃, use f(x) = 5x² + 3x + 7: keyholders 2, 3 and 5 hold 7, 9 and 4, and Lagrange gives f(0) = 7 × 5 + 9 × 8 + 4 × 1 = 111, which leaves 7.',
+    theorem: {
+      name: 'Uniqueness of interpolation',
+      statement: 'Over a field, a polynomial of degree less than k is fixed by its values at any k different points.',
+      why: 'If two such polynomials agreed at k points, their difference would have degree less than k but k roots. A non-zero polynomial of degree d has at most d roots, since each root splits off a factor x − r. So the difference is 0.',
+    },
+    mistakes: [
+      'Interpolating in ℤₙ when n is not prime: Lagrange divides by xᵢ − xⱼ, which may have no inverse, and the answer need not be unique. In ℤ₄, 2x and 0 agree at both x = 0 and x = 2.',
+      'Thinking two shares narrow down the secret: for every guess s there is exactly one quadratic through (0, s) and the two shares, so no guess is better than another.',
+      'Hiding the secret in a line (a₂ = 0) for a three-of-five vault: then any two keyholders already know it.',
+    ],
+    seenIn: [],
     figures: [],
   },
 ];

@@ -1,6 +1,6 @@
 import { Icon } from '../art/icons';
 import { useState } from 'react';
-import { CODEX } from '../game/codex';
+import { CODEX, codexById } from '../game/codex';
 import { useGame } from '../game/store';
 import { QUESTS, labOf } from '../game/quests';
 import { isRegionUnlocked } from '../game/state';
@@ -71,6 +71,20 @@ export function StudyLaboratory({ onClose, initialTab = 'graph' }: { onClose: ()
                         <Icon name={done ? 'check' : q.kind === 'side' ? 'side' : 'discovery'} size={17} />
                         <span>
                           <b>{q.title}.</b> {q.objective}
+                          {q.concept && (
+                            <>
+                              {' '}
+                              <button
+                                className="text-btn codex-link"
+                                onClick={() => {
+                                  setEntry(q.concept!);
+                                  setTab('codex');
+                                }}
+                              >
+                                Read: {codexById(q.concept).title}
+                              </button>
+                            </>
+                          )}
                         </span>
                       </li>
                     );
