@@ -12,6 +12,7 @@ import {
 } from '../math/graph';
 import type { GroupRule } from '../math/group';
 import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
+import { isFermatLiar } from '../math/cipher';
 import { isFieldRule, qorder, qzeroPartners } from '../math/field';
 import { isIdempotent, isNilpotent, mul, multOrder, solutions } from '../math/ring';
 import type { LevelId } from './content';
@@ -71,14 +72,23 @@ export interface PermLabView {
   q: Perm | null;
 }
 
-/** What is on the Ring Lab's bench: the tables of ℤₙ with one element picked, or an equation a × x = c. */
+/** What is on the Ring Lab's cipher bench, tool by tool. */
+export type CipherView =
+  | { tool: 'ladder'; base: number; mod: number; target: number; e: number; steps: number; value: number }
+  | { tool: 'crt'; m1: number; m2: number; r1: number; r2: number; x: number | null }
+  | { tool: 'seal'; p: number; q: number; e: number; d: number; n: number; roundTrips: number }
+  | { tool: 'crack'; factored: boolean; cracked: boolean };
+
+/** What is on the Ring Lab's bench: the tables of ℤₙ with one element picked, an equation a × x = c, or a tool of the cipher bench. */
 export interface RingLabView {
-  bench: 'tables' | 'solve';
+  bench: 'tables' | 'solve' | 'cipher';
   n: number;
   /** The element picked on the tables bench, or the a of a × x = c. */
   a: number;
   /** The c of a × x = c, on the solve bench only. */
   c: number | null;
+  /** The cipher bench's tool, on the cipher bench only. */
+  cipher?: CipherView;
 }
 
 /** What is on the Field Lab's bench: an element of a prime field 𝔽ₚ, or a rule α² = sα + t over 𝔽ₚ with one element a + bα picked (numbered a + b·p). */
@@ -467,6 +477,64 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     ringCheck: (v) => v.bench === 'solve' && v.c !== null && solutions(v.a, v.c, v.n).length === 4,
     hint: 'With d = gcd(a, n), the equation has either no answers or exactly d of them.',
+  },
+  {
+    id: 'side-quick-ladder',
+    kind: 'side',
+    title: 'The Quick Ladder',
+    objective: 'On the Ring Lab’s power ladder, climb from b¹ to b¹⁰⁰ in 8 steps or fewer.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === 100 && v.cipher.steps <= 8,
+    hint: 'Write 100 in binary: 1100100. After the first 1, square for every digit, and multiply as well for every 1.',
+  },
+  {
+    id: 'side-two-clocks',
+    kind: 'side',
+    title: 'Two Clocks at Once',
+    objective: 'On the Ring Lab’s two clocks, find the number that reads 2 on a clock of 3 and 4 on a clock of 5.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    ringCheck: (v) => {
+      const c = v.cipher;
+      if (c?.tool !== 'crt' || c.x !== 14) return false;
+      return (c.m1 === 3 && c.r1 === 2 && c.m2 === 5 && c.r2 === 4) || (c.m1 === 5 && c.r1 === 4 && c.m2 === 3 && c.r2 === 2);
+    },
+    hint: 'Set the clocks to 3 and 5 marks, then find the cell where the readings 2 and 4 meet.',
+  },
+  {
+    id: 'side-royal-seal',
+    kind: 'side',
+    title: 'Forge a Royal Seal',
+    objective: 'Forge an RSA seal from two different primes with n above 100, where every message comes back when you unseal it.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    ringCheck: (v) => v.cipher?.tool === 'seal' && v.cipher.p !== v.cipher.q && v.cipher.n > 100 && v.cipher.e > 1 && v.cipher.roundTrips === v.cipher.n,
+    hint: 'Choose e sharing no factor with φ(n) = (p − 1)(q − 1). Then d is the inverse of e on a clock of φ(n): e × d must leave 1.',
+  },
+  {
+    id: 'side-cracked-seal',
+    kind: 'side',
+    title: 'The Cracked Seal',
+    objective: 'Factor the captured public key n = 323, find its unsealing number d, and read the Chaos’s letter.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    ringCheck: (v) => v.cipher?.tool === 'crack' && v.cipher.cracked,
+    hint: 'Try dividing 323 by the primes up to 18. Once you have p and q, φ(n) = (p − 1)(q − 1), and d is the inverse of 5 on that clock.',
+  },
+  {
+    id: 'disc-colliding-clocks',
+    kind: 'discovery',
+    title: 'When Clocks Collide',
+    objective: 'Set two clocks whose sizes share a factor, and pick a pair of readings that no number shows at once.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    ringCheck: (v) => v.cipher?.tool === 'crt' && v.cipher.x === null && v.cipher.m1 > 1 && v.cipher.m2 > 1,
+    hint: 'On clocks of 4 and 6, an even number reads even on both. Can a number read 1 on the first and 2 on the second?',
+  },
+  {
+    id: 'disc-lying-witness',
+    kind: 'discovery',
+    title: 'The Lying Witness',
+    objective: 'On the power ladder, find a composite n and a base b, not 1 or n − 1, with bⁿ⁻¹ = 1: a number that fools Fermat’s test.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === v.cipher.target && v.cipher.target === v.cipher.mod - 1 && isFermatLiar(v.cipher.base, v.cipher.mod),
+    hint: 'Try n = 341 = 11 × 31 with base 2, climbing to the exponent 340. Or a small one: n = 15 with base 4.',
   },
   {
     id: 'side-short-turn',
