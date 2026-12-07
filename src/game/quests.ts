@@ -233,6 +233,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-mirror',
+    kind: 'main',
+    title: 'Find Every Inverse by Powers',
+    objective: 'Raise each stone of the Mirror Pool until it comes back to 1 and find its inverse, then find the one power that inverts every stone of the pool of thirteen.',
+    level: 'f2-mirror',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

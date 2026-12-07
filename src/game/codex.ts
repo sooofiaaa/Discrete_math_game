@@ -580,6 +580,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['f1-crystals'],
     figures: [],
   },
+  {
+    id: 'fermat',
+    title: "Fermat's Little Theorem",
+    region: 'fieldlands',
+    intuition:
+      'Take any non-zero number on a clock with a prime number p of marks and keep multiplying it by itself. Sooner or later it comes back to 1, and it is always back at 1 by the (p − 1)th power. One step before that sits its inverse.',
+    definition:
+      'For a prime p and any a not divisible by p, aᵖ⁻¹ = 1 in 𝔽ₚ (that is, aᵖ⁻¹ ≡ 1 mod p). The order of a is the least k ≥ 1 with aᵏ = 1; it always divides p − 1.',
+    example:
+      'In 𝔽₇: 2, 4, 1 (order 3), 3, 2, 6, 4, 5, 1 (order 6), and 6, 1 (order 2). Every a⁶ = 1, so a⁻¹ = a⁵: 3⁵ = 243 leaves 5, and 3 × 5 = 15 leaves 1. In 𝔽₁₃, a⁻¹ = a¹¹.',
+    theorem: {
+      name: 'Inverses by powers',
+      statement: 'In 𝔽ₚ, the inverse of every non-zero a is aᵖ⁻².',
+      why: 'The non-zero elements form a group of p − 1 elements under ×. The powers of a form a subgroup whose size is the order of a, so by Lagrange the order divides p − 1, and aᵖ⁻¹ = 1. Then a × aᵖ⁻² = aᵖ⁻¹ = 1.',
+    },
+    mistakes: [
+      'Taking aᵖ⁻¹ for the inverse: aᵖ⁻¹ is 1 itself. The inverse is one power earlier, aᵖ⁻².',
+      'Thinking every element needs all p − 1 steps to return: in 𝔽₇, 2³ = 1 already. The order only has to divide p − 1.',
+      'Using it on a clock that is not prime: in ℤ₈, 2 never comes back to 1, since its powers reach 0.',
+    ],
+    seenIn: ['f2-mirror'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

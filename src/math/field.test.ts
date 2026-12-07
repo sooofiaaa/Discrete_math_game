@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDomain, mul, inverseOf } from './ring';
+import { isDomain, mul, inverseOf, multOrder, powMod } from './ring';
 
 describe('The Sleeping Crystals', () => {
   it('quotes the right numbers', async () => {
@@ -32,5 +32,35 @@ describe('The Sleeping Crystals', () => {
     expect(mul(2, 3, 5)).toBe(1);
     expect(mul(3, 3, 9)).toBe(0);
     expect(isDomain(9)).toBe(false);
+  });
+});
+
+describe('The Mirror of Powers', () => {
+  it('quotes the right numbers', async () => {
+    const { SEVEN, THIRTEEN, MIRROR_POWER, inverted, sup } = await import('../levels/fieldlands/Mirror');
+    // Fermat: every a⁶ = 1 in 𝔽₇ and every a¹² = 1 in 𝔽₁₃, so the prediction is all six.
+    for (let a = 1; a < SEVEN; a++) expect(powMod(a, SEVEN - 1, SEVEN)).toBe(1);
+    for (let a = 1; a < THIRTEEN; a++) expect(powMod(a, THIRTEEN - 1, THIRTEEN)).toBe(1);
+    // The orders quoted in the prediction and discovery.
+    expect([1, 2, 3, 4, 5, 6].map((a) => multOrder(a, SEVEN))).toEqual([1, 3, 6, 3, 6, 2]);
+    // Hint 3: the inverses of 1 to 6, and each is a⁵.
+    expect([1, 2, 3, 4, 5, 6].map((a) => inverseOf(a, SEVEN))).toEqual([1, 4, 5, 2, 3, 6]);
+    for (let a = 1; a < SEVEN; a++) expect(powMod(a, 5, SEVEN)).toBe(inverseOf(a, SEVEN));
+    // Only a¹¹ inverts every stone of the pool of thirteen.
+    expect(MIRROR_POWER).toBe(11);
+    for (let e = 1; e < THIRTEEN; e++) expect(inverted(e) === 12).toBe(e === MIRROR_POWER);
+    // Discovery: 2¹¹ = 2048 leaves 7 on thirteen marks. Codex: 3⁵ = 243 leaves 5 on seven.
+    expect(2 ** 11).toBe(2048);
+    expect(powMod(2, 11, 13)).toBe(7);
+    expect(3 ** 5 % 7).toBe(5);
+    // Riddle: 3¹⁰⁰ leaves 4 on seven marks.
+    expect(powMod(3, 100, 7)).toBe(4);
+    // Exam: a¹⁵ inverts every a in 𝔽₁₇, a¹⁶ = 1 and a¹⁷ = a.
+    for (let a = 1; a < 17; a++) {
+      expect(mul(a, powMod(a, 15, 17), 17)).toBe(1);
+      expect(powMod(a, 16, 17)).toBe(1);
+      expect(powMod(a, 17, 17)).toBe(a);
+    }
+    expect(sup(12)).toBe('¹²');
   });
 });

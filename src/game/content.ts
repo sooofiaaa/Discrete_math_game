@@ -215,11 +215,10 @@ export const LEVELS: LevelDef[] = [
     order: 2,
     title: 'The Mirror of Powers',
     questTitle: 'Find Every Inverse by Powers',
-    concept: 'fields',
+    concept: 'fermat',
     requires: 'f1-crystals',
     building: 'mirror-pool',
     reward: { gold: 260, knowledge: 130, xp: 520, prosperity: 18 },
-    ready: false,
   },
   {
     id: 'f3-prism',

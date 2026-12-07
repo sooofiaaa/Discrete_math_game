@@ -73,3 +73,10 @@ export const isIdempotent = (a: number, n: number) => mul(a, a, n) === mod(a, n)
 
 /** Every x in ℤₙ with a × x = c. */
 export const solutions = (a: number, c: number, n: number) => elements(n).filter((x) => mul(a, x, n) === mod(c, n));
+
+/** aᵏ in ℤₙ, for k ≥ 0. */
+export const powMod = (a: number, k: number, n: number) => {
+  let x = mod(1, n);
+  for (let i = 0; i < k; i++) x = mul(x, a, n);
+  return x;
+};
