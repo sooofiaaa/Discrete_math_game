@@ -3644,3 +3644,51 @@ svg [tabindex]:focus-visible {
 .code-lab .lab-facts-list dd {
   margin: 0;
 }
+.code-lab .book-words {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 6px;
+}
+.code-lab .book-words li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.code-lab .book-words li.close {
+  background: rgba(164, 73, 61, 0.1);
+  border-color: rgba(164, 73, 61, 0.4);
+}
+.code-lab .book-name {
+  font-family: var(--font-title);
+  font-weight: 700;
+  min-width: 64px;
+}
+.code-lab .book-lamps {
+  display: flex;
+  gap: 8px;
+}
+.code-lab .book-weight {
+  min-width: 44px;
+}
+.code-lab .code-lamp {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #4a463f;
+  background: #6d6a63;
+  cursor: pointer;
+  padding: 0;
+}
+.code-lab .code-lamp.on {
+  background: #f3d27a;
+  box-shadow: 0 0 10px rgba(255, 220, 130, 0.9);
+}
+.code-lab .code-lamp:focus-visible {
+  outline: 2px solid #c69b52;
+  outline-offset: 2px;
+}

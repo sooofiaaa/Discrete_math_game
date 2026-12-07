@@ -3,12 +3,13 @@ import { checkCount, checksOf, dataOf, flip, hammingEncodeBits, hammingMessage, 
 import { QUESTS, type CodeLabView } from '../game/quests';
 import { useGame } from '../game/store';
 import { pressable } from '../levels/pressable';
+import { BOOK_DEFAULT, BookBench, BookControls, bookView, sanitizeBook, type BookState } from './CodeBookBench';
 
 /* ------------------------------------------------------------------ */
 /* What can be put on the bench                                        */
 /* ------------------------------------------------------------------ */
 
-type Bench = 'hamming';
+type Bench = 'hamming' | 'book';
 
 interface LabState {
   bench: Bench;
@@ -18,20 +19,31 @@ interface LabState {
   msg: Bits;
   /** The lanterns (1 … len) the storm has flipped. */
   flips: number[];
+  /** The Code bench's signal book. */
+  book: BookState;
 }
 
 const DEFAULT_MSG: Record<7 | 15, Bits> = { 7: [1, 0, 1, 1], 15: [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0] };
 /** Berth 11 on the seven-lantern tower, with a calm sea. No lab quest is solved from the start. */
-const DEFAULT: LabState = { bench: 'hamming', len: 7, msg: DEFAULT_MSG[7], flips: [] };
+const DEFAULT: LabState = { bench: 'hamming', len: 7, msg: DEFAULT_MSG[7], flips: [], book: BOOK_DEFAULT };
 const KEY = 'discreta.codelab.v1';
 
 function load(): LabState {
   try {
     const raw = localStorage.getItem(KEY);
-    const s: LabState = raw ? { ...DEFAULT, ...JSON.parse(raw) } : DEFAULT;
+    const parsed = raw ? JSON.parse(raw) : {};
+    const s: LabState = { ...DEFAULT, ...parsed, book: sanitizeBook(parsed.book ?? {}) };
     const bit = (b: unknown) => b === 0 || b === 1;
     const okLen = s.len === 7 || s.len === 15;
-    return s.bench === 'hamming' && okLen && Array.isArray(s.msg) && s.msg.length === dataOf(s.len).length && s.msg.every(bit) && Array.isArray(s.flips) && s.flips.every((n) => Number.isInteger(n) && n >= 1 && n <= s.len) ? s : DEFAULT;
+    return (s.bench === 'hamming' || s.bench === 'book') &&
+      okLen &&
+      Array.isArray(s.msg) &&
+      s.msg.length === dataOf(s.len).length &&
+      s.msg.every(bit) &&
+      Array.isArray(s.flips) &&
+      s.flips.every((n) => Number.isInteger(n) && n >= 1 && n <= s.len)
+      ? s
+      : DEFAULT;
   } catch {
     return DEFAULT;
   }
@@ -64,7 +76,12 @@ export function CodeLab() {
 
   const h = hammingView(s.len, s.msg, s.flips);
   // Lab quests complete themselves as soon as the bench qualifies.
-  const view: CodeLabView = { bench: 'hamming', len: s.len, msg: s.msg, flips: [...s.flips].sort((a, b) => a - b), syndrome: h.syndrome, mendedRight: h.right };
+  const bv = bookView(s.book);
+  const view: CodeLabView =
+    s.bench === 'hamming'
+      ? { bench: 'hamming', len: s.len, msg: s.msg, flips: [...s.flips].sort((a, b) => a - b), syndrome: h.syndrome, mendedRight: h.right }
+      : { bench: 'book', len: s.book.len, words: s.book.words, d: bv.d, perfect: bv.perfect };
+  const setBook = (p: Partial<BookState>) => setS((cur) => ({ ...cur, book: { ...cur.book, ...p } }));
   useEffect(() => {
     for (const q of QUESTS) {
       if (!q.codeCheck || game.quests.includes(q.id)) continue;
@@ -83,29 +100,42 @@ export function CodeLab() {
   return (
     <div className="group-lab ring-lab code-lab">
       <div className="lab-toolbar" role="tablist" aria-label="Benches">
-        <button role="tab" aria-selected className="chip on">
+        <button role="tab" aria-selected={s.bench === 'hamming'} className={`chip ${s.bench === 'hamming' ? 'on' : ''}`} onClick={() => set({ bench: 'hamming' })}>
           Hamming bench
+        </button>
+        <button role="tab" aria-selected={s.bench === 'book'} className={`chip ${s.bench === 'book' ? 'on' : ''}`} onClick={() => set({ bench: 'book' })}>
+          Code bench
         </button>
       </div>
       <div className="lab-controls">
-        <span className="segmented" role="radiogroup" aria-label="Which tower">
-          {([7, 15] as const).map((len) => (
-            <button key={len} role="radio" aria-checked={s.len === len} className={`chip ${s.len === len ? 'on' : ''}`} onClick={() => setLen(len)}>
-              {len} lanterns · {checksOf(len).length} checks
+        {s.bench === 'book' ? (
+          <BookControls b={s.book} set={setBook} />
+        ) : (
+          <>
+            <span className="segmented" role="radiogroup" aria-label="Which tower">
+              {([7, 15] as const).map((len) => (
+                <button key={len} role="radio" aria-checked={s.len === len} className={`chip ${s.len === len ? 'on' : ''}`} onClick={() => setLen(len)}>
+                  {len} lanterns · {checksOf(len).length} checks
+                </button>
+              ))}
+            </span>
+            <button className="btn small ghost" onClick={() => set({ flips: [] })} disabled={!s.flips.length}>
+              Calm the storm
             </button>
-          ))}
-        </span>
-        <button className="btn small ghost" onClick={() => set({ flips: [] })} disabled={!s.flips.length}>
-          Calm the storm
-        </button>
-        <span className="muted">Press a plain lantern in the top row to change the message, and any lantern in the middle row to flip it.</span>
+            <span className="muted">Press a plain lantern in the top row to change the message, and any lantern in the middle row to flip it.</span>
+          </>
+        )}
       </div>
-      <div className="lab-bench">
-        <div className="code-split">
-          <HammingBoard len={s.len} h={h} flips={s.flips} onMsg={toggleMsg} onFlip={toggleFlip} />
-          <HammingFacts len={s.len} msg={s.msg} flips={s.flips} h={h} />
+      {s.bench === 'book' ? (
+        <BookBench b={s.book} set={setBook} />
+      ) : (
+        <div className="lab-bench">
+          <div className="code-split">
+            <HammingBoard len={s.len} h={h} flips={s.flips} onMsg={toggleMsg} onFlip={toggleFlip} />
+            <HammingFacts len={s.len} msg={s.msg} flips={s.flips} h={h} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

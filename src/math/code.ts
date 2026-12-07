@@ -88,3 +88,8 @@ export const hammingEncode = (n: number): Bits =>
 
 /** The number the message lanterns spell. */
 export const hammingValue = (word: Bits) => hammingMessage(word).reduce((v, b) => v * 2 + b, 0);
+
+/** How many ways to choose k of n. */
+export const binom = (n: number, k: number): number => (k < 0 || k > n ? 0 : k === 0 ? 1 : (binom(n - 1, k - 1) * n) / k);
+/** The rows of length n within t flips of a given row: the room a word claims when it mends up to t flips. */
+export const ballSize = (n: number, t: number) => Array.from({ length: t + 1 }, (_, i) => binom(n, i)).reduce((a, b) => a + b, 0);

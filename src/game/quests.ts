@@ -129,8 +129,21 @@ export interface FieldLabView {
   poly?: PolyView;
 }
 
-/** What is on the Code Lab's Hamming bench. */
-export interface CodeLabView {
+/** What is on the Code Lab: the Hamming bench, or the Code bench's signal book. */
+export type CodeLabView = HammingView | BookView;
+
+export interface BookView {
+  bench: 'book';
+  /** Lanterns per word. */
+  len: number;
+  words: number[][];
+  /** The least distance between two words; null for a book of one word. */
+  d: number | null;
+  /** Whether the words' mending zones fill every row exactly once. */
+  perfect: boolean;
+}
+
+export interface HammingView {
   bench: 'hamming';
   /** 7 lanterns with 3 checks, or 15 with 4. */
   len: 7 | 15;
@@ -793,7 +806,7 @@ export const QUESTS: QuestDef[] = [
     title: 'The Checks Point the Way',
     objective: 'On the Code Lab’s Hamming bench, let the storm flip one message lantern of the seven-lantern tower, and watch the odd checks add up to its number.',
     reward: { gold: 40, knowledge: 20, xp: 70 },
-    codeCheck: (v) => v.len === 7 && v.flips.length === 1 && !isPow2(v.flips[0]) && v.syndrome === v.flips[0],
+    codeCheck: (v) => v.bench === 'hamming' && v.len === 7 && v.flips.length === 1 && !isPow2(v.flips[0]) && v.syndrome === v.flips[0],
     hint: 'The plain lanterns are 3, 5, 6 and 7. Press one of them in the Arrived row.',
     concept: 'hamming-code',
   },
@@ -803,7 +816,7 @@ export const QUESTS: QuestDef[] = [
     title: 'Two Flips Fool the Tower',
     objective: 'Let the storm flip two lanterns of the same signal. Where do the checks point, and what does mending do?',
     reward: { gold: 20, knowledge: 25, xp: 60 },
-    codeCheck: (v) => v.flips.length === 2 && v.syndrome !== 0 && !v.mendedRight,
+    codeCheck: (v) => v.bench === 'hamming' && v.flips.length === 2 && v.syndrome !== 0 && !v.mendedRight,
     hint: 'Each flip turns its own checks odd; a check that both flips touch turns odd twice, and is even again.',
     concept: 'hamming-code',
   },
@@ -813,7 +826,7 @@ export const QUESTS: QuestDef[] = [
     title: 'The Silent Storm',
     objective: 'Flip lanterns so that every check stays even, yet the message changes: turn one codeword into another.',
     reward: { gold: 20, knowledge: 25, xp: 60 },
-    codeCheck: (v) => v.flips.length > 0 && v.syndrome === 0,
+    codeCheck: (v) => v.bench === 'hamming' && v.flips.length > 0 && v.syndrome === 0,
     hint: 'The checks add up the numbers of the flipped lanterns in binary, without carrying. Which three numbers cancel out? Try 1, 2 and 3.',
     concept: 'hamming-distance',
   },
@@ -823,9 +836,49 @@ export const QUESTS: QuestDef[] = [
     title: 'The Fifteen-Lantern Tower',
     objective: 'Switch the bench to fifteen lanterns, write a message of eleven, and let the storm flip a message lantern that check 8 watches. Watch four checks find it.',
     reward: { gold: 50, knowledge: 25, xp: 90 },
-    codeCheck: (v) => v.len === 15 && v.flips.length === 1 && !isPow2(v.flips[0]) && (v.flips[0] & 8) !== 0 && v.mendedRight,
+    codeCheck: (v) => v.bench === 'hamming' && v.len === 15 && v.flips.length === 1 && !isPow2(v.flips[0]) && (v.flips[0] & 8) !== 0 && v.mendedRight,
     hint: 'Check 8 watches lanterns 8 to 15. Any of them except 8 itself carries the message.',
     concept: 'hamming-code',
+  },
+  {
+    id: 'side-mend-and-catch',
+    kind: 'side',
+    title: 'A Book That Mends and Catches',
+    objective: 'On the Code Lab’s Code bench, write a book of four words of six lanterns in which every two words differ in at least four. It mends one flip and catches two.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    codeCheck: (v) => v.bench === 'book' && v.len === 6 && v.words.length >= 4 && v.d !== null && v.d >= 4,
+    hint: 'Start from the all-dark word. Every other word then needs at least four lit lanterns, and two words with four lit each may share only two of them.',
+    concept: 'hamming-distance',
+  },
+  {
+    id: 'side-five-times',
+    kind: 'side',
+    title: 'Five Times Over',
+    objective: 'Write a book of five-lantern words that mends two flips in a word.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    codeCheck: (v) => v.bench === 'book' && v.len === 5 && v.d !== null && v.d >= 5,
+    hint: 'To mend two flips the words must be at least 5 apart, and with five lanterns that means differing in every one.',
+    concept: 'hamming-distance',
+  },
+  {
+    id: 'disc-perfect-book',
+    kind: 'discovery',
+    title: 'A Perfect Little Book',
+    objective: 'Write a book that mends a flip and leaves no row unclaimed: every row is a word or within reach of exactly one.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.bench === 'book' && v.perfect,
+    hint: 'Shrink the words to three lanterns. How many rows does each word claim, and how many rows are there?',
+    concept: 'hamming-code',
+  },
+  {
+    id: 'disc-even-book',
+    kind: 'discovery',
+    title: 'The Book of Even Counts',
+    objective: 'Write all eight words of four lanterns with an even count of lit lanterns. How far apart are they, and what can such a book do?',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.bench === 'book' && v.len === 4 && v.words.length === 8 && v.d !== null && v.d >= 2 && v.words.every((w) => w.reduce((a, b) => a + b, 0) % 2 === 0),
+    hint: 'There are eight such words: the dark one, six with two lit lanterns, and the one with all four lit.',
+    concept: 'parity-check',
   },
 ];
 
