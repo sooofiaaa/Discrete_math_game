@@ -12,7 +12,8 @@ import {
 } from '../math/graph';
 import type { GroupRule } from '../math/group';
 import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
-import { isIdempotent, isNilpotent, mul, solutions } from '../math/ring';
+import { isFieldRule, qorder, qzeroPartners } from '../math/field';
+import { isIdempotent, isNilpotent, mul, multOrder, solutions } from '../math/ring';
 import type { LevelId } from './content';
 import type { RegionId } from './regions';
 
@@ -40,6 +41,8 @@ export interface QuestDef {
   permCheck?: (v: PermLabView) => boolean;
   /** …or when the Ring Lab's bench does. */
   ringCheck?: (v: RingLabView) => boolean;
+  /** …or when the Field Lab's bench does. */
+  fieldCheck?: (v: FieldLabView) => boolean;
   hint?: string;
 }
 
@@ -78,12 +81,26 @@ export interface RingLabView {
   c: number | null;
 }
 
-export type LabTab = 'graph' | 'group' | 'perm' | 'ring';
-export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab' };
+/** What is on the Field Lab's bench: an element of a prime field 𝔽ₚ, or a rule α² = sα + t over 𝔽ₚ with one element a + bα picked (numbered a + b·p). */
+export interface FieldLabView {
+  bench: 'powers' | 'rule';
+  p: number;
+  a: number;
+  /** The rule, on the rule bench only. */
+  s: number | null;
+  t: number | null;
+}
+
+export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field';
+export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab' };
+
+const ruleOf = (v: FieldLabView) => (v.bench === 'rule' && v.s !== null && v.t !== null ? { p: v.p, s: v.s, t: v.t } : null);
 
 /** The lab a side or discovery quest is built in, and the region that opens it. */
 export const labOf = (q: QuestDef): { tab: LabTab; region: RegionId } | null =>
-  q.ringCheck
+  q.fieldCheck
+    ? { tab: 'field', region: 'fieldlands' }
+    : q.ringCheck
     ? { tab: 'ring', region: 'ringheim' }
     : q.permCheck
     ? { tab: 'perm', region: 'permutopia' }
@@ -450,6 +467,51 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 25, xp: 60 },
     ringCheck: (v) => v.bench === 'solve' && v.c !== null && solutions(v.a, v.c, v.n).length === 4,
     hint: 'With d = gcd(a, n), the equation has either no answers or exactly d of them.',
+  },
+  {
+    id: 'side-short-turn',
+    kind: 'side',
+    title: 'The Turn That Stops Short',
+    objective: 'In the Field Lab, pick 2 in a prime field 𝔽ₚ with p at least 11 where 2 is not a generator.',
+    reward: { gold: 30, knowledge: 15, xp: 50 },
+    fieldCheck: (v) => v.bench === 'powers' && v.p >= 11 && v.a === 2 && multOrder(2, v.p) !== v.p - 1,
+    hint: '2 lit every face of the prisms of eleven and thirteen. Keep climbing through the primes.',
+  },
+  {
+    id: 'side-field-of-nine',
+    kind: 'side',
+    title: 'A Field of Nine',
+    objective: 'On the Field Lab’s second bench, choose a rule α² = sα + t over 𝔽₃ that makes a field of nine elements.',
+    reward: { gold: 30, knowledge: 15, xp: 50 },
+    fieldCheck: (v) => {
+      const r = ruleOf(v);
+      return r !== null && r.p === 3 && isFieldRule(r);
+    },
+    hint: 'The rule makes a field exactly when no number r in 𝔽₃ satisfies r² = s·r + t. Test r = 0, 1 and 2.',
+  },
+  {
+    id: 'disc-false-spire',
+    kind: 'discovery',
+    title: 'A Spire That Cannot Stand',
+    objective: 'Choose a rule α² = sα + t that does not make a field, and pick an element other than 0 that has no inverse.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    fieldCheck: (v) => {
+      const r = ruleOf(v);
+      return r !== null && !isFieldRule(r) && qzeroPartners(v.a, r).length > 0;
+    },
+    hint: 'Over 𝔽₂, try α² = 1: then (α + 1)² = α² + 1 = 0.',
+  },
+  {
+    id: 'disc-ninefold-turn',
+    kind: 'discovery',
+    title: 'The Ninefold Turn',
+    objective: 'In a field of nine elements, pick an element whose powers reach all eight non-zero elements.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    fieldCheck: (v) => {
+      const r = ruleOf(v);
+      return r !== null && r.p === 3 && isFieldRule(r) && qorder(v.a, r) === 8;
+    },
+    hint: 'A field of nine has φ(8) = 4 generators. Build one first, then look for an element of order 8.',
   },
 ];
 

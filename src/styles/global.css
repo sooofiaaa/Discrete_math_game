@@ -3269,3 +3269,29 @@ svg [tabindex]:focus-visible {
 .ring-lab .lab-facts h3.perm-big {
   font-size: 1.35rem;
 }
+
+/* The Field Lab */
+.field-lab .rule-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+.field-lab .rule-set .stepper {
+  padding: 0 4px;
+  border: 1px solid var(--gold-deep);
+  border-radius: 6px;
+  background: rgba(255, 250, 235, 0.85);
+}
+.field-table th,
+.field-table td {
+  white-space: nowrap;
+}
+.cayley.big.dense th,
+.cayley.big.dense td {
+  min-width: 24px;
+  height: 26px;
+  padding: 0 2px;
+  font-size: 0.74rem;
+}
