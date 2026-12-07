@@ -3,13 +3,14 @@ import { checkCount, checksOf, dataOf, flip, hammingEncodeBits, hammingMessage, 
 import { QUESTS, type CodeLabView } from '../game/quests';
 import { useGame } from '../game/store';
 import { pressable } from '../levels/pressable';
+import { RS_DEFAULT, RsBench, RsControls, rsView, sanitizeRs, type RsState } from './CodeRsBench';
 import { BOOK_DEFAULT, BookBench, BookControls, bookView, sanitizeBook, type BookState } from './CodeBookBench';
 
 /* ------------------------------------------------------------------ */
 /* What can be put on the bench                                        */
 /* ------------------------------------------------------------------ */
 
-type Bench = 'hamming' | 'book';
+type Bench = 'hamming' | 'book' | 'rs';
 
 interface LabState {
   bench: Bench;
@@ -21,21 +22,23 @@ interface LabState {
   flips: number[];
   /** The Code bench's signal book. */
   book: BookState;
+  /** The Reed–Solomon bench's message and strips. */
+  rs: RsState;
 }
 
 const DEFAULT_MSG: Record<7 | 15, Bits> = { 7: [1, 0, 1, 1], 15: [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0] };
 /** Berth 11 on the seven-lantern tower, with a calm sea. No lab quest is solved from the start. */
-const DEFAULT: LabState = { bench: 'hamming', len: 7, msg: DEFAULT_MSG[7], flips: [], book: BOOK_DEFAULT };
+const DEFAULT: LabState = { bench: 'hamming', len: 7, msg: DEFAULT_MSG[7], flips: [], book: BOOK_DEFAULT, rs: RS_DEFAULT };
 const KEY = 'discreta.codelab.v1';
 
 function load(): LabState {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    const s: LabState = { ...DEFAULT, ...parsed, book: sanitizeBook(parsed.book ?? {}) };
+    const s: LabState = { ...DEFAULT, ...parsed, book: sanitizeBook(parsed.book ?? {}), rs: sanitizeRs(parsed.rs ?? {}) };
     const bit = (b: unknown) => b === 0 || b === 1;
     const okLen = s.len === 7 || s.len === 15;
-    return (s.bench === 'hamming' || s.bench === 'book') &&
+    return (s.bench === 'hamming' || s.bench === 'book' || s.bench === 'rs') &&
       okLen &&
       Array.isArray(s.msg) &&
       s.msg.length === dataOf(s.len).length &&
@@ -60,6 +63,12 @@ export function hammingView(len: 7 | 15, msg: Bits, flips: number[]) {
   return { sent, arrived, mended, syndrome: s, odd, right };
 }
 
+/** What the quests see of the Reed–Solomon bench. */
+const rsQuestView = (rs: RsState): CodeLabView => {
+  const v = rsView(rs);
+  return { bench: 'rs', p: rs.p, k: v.k, n: rs.n, tears: v.tears, lies: v.lies, restored: v.restored };
+};
+
 const binary = (n: number, width: number) => n.toString(2).padStart(width, '0');
 const list = (xs: number[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const value = (bits: Bits) => bits.reduce((v, b) => v * 2 + b, 0);
@@ -80,8 +89,11 @@ export function CodeLab() {
   const view: CodeLabView =
     s.bench === 'hamming'
       ? { bench: 'hamming', len: s.len, msg: s.msg, flips: [...s.flips].sort((a, b) => a - b), syndrome: h.syndrome, mendedRight: h.right }
-      : { bench: 'book', len: s.book.len, words: s.book.words, d: bv.d, perfect: bv.perfect };
+      : s.bench === 'book'
+        ? { bench: 'book', len: s.book.len, words: s.book.words, d: bv.d, perfect: bv.perfect }
+        : rsQuestView(s.rs);
   const setBook = (p: Partial<BookState>) => setS((cur) => ({ ...cur, book: { ...cur.book, ...p } }));
+  const setRs = (p: Partial<RsState>) => setS((cur) => ({ ...cur, rs: { ...cur.rs, ...p } }));
   useEffect(() => {
     for (const q of QUESTS) {
       if (!q.codeCheck || game.quests.includes(q.id)) continue;
@@ -106,9 +118,14 @@ export function CodeLab() {
         <button role="tab" aria-selected={s.bench === 'book'} className={`chip ${s.bench === 'book' ? 'on' : ''}`} onClick={() => set({ bench: 'book' })}>
           Code bench
         </button>
+        <button role="tab" aria-selected={s.bench === 'rs'} className={`chip ${s.bench === 'rs' ? 'on' : ''}`} onClick={() => set({ bench: 'rs' })}>
+          Reed–Solomon bench
+        </button>
       </div>
       <div className="lab-controls">
-        {s.bench === 'book' ? (
+        {s.bench === 'rs' ? (
+          <RsControls s={s.rs} set={setRs} />
+        ) : s.bench === 'book' ? (
           <BookControls b={s.book} set={setBook} />
         ) : (
           <>
@@ -126,7 +143,9 @@ export function CodeLab() {
           </>
         )}
       </div>
-      {s.bench === 'book' ? (
+      {s.bench === 'rs' ? (
+        <RsBench s={s.rs} set={setRs} />
+      ) : s.bench === 'book' ? (
         <BookBench b={s.book} set={setBook} />
       ) : (
         <div className="lab-bench">

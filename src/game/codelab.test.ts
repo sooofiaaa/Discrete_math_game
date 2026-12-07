@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { hammingView } from '../components/CodeLab';
 import { checksOf, dataOf } from '../math/code';
 import { bookView, BOOK_DEFAULT } from '../components/CodeBookBench';
+import { RS_DEFAULT, rsView, type RsState } from '../components/CodeRsBench';
+import { rsDecode, rsEncode } from '../math/rs';
 import { labOf, questById, type CodeLabView, type HammingView } from './quests';
 
 const view = (len: 7 | 15, msg: number[], flips: number[]): HammingView => {
@@ -139,5 +141,45 @@ describe('the Code bench', () => {
     expect(check('disc-even-book', book([...even.slice(0, 7), even[0]]))).toBe(false); // a word twice
     // The Hamming bench's quests ignore the Code bench.
     expect(check('disc-silent-storm', book(six))).toBe(false);
+  });
+});
+
+const rs = (st: Partial<RsState>): CodeLabView => {
+  const full = { ...RS_DEFAULT, ...st };
+  const v = rsView(full);
+  return { bench: 'rs', p: full.p, k: v.k, n: full.n, tears: v.tears, lies: v.lies, restored: v.restored };
+};
+
+describe('the Reed–Solomon bench', () => {
+  it('encodes and decodes', () => {
+    expect(rsEncode([1, 1, 2], 7, 7)).toEqual([1, 4, 4, 1, 2, 0, 2]); // the Mended Chart's curve
+    expect(rsDecode([1, 4, null, null, null, 0, null], 3, 7)).toMatchObject({ msg: [1, 1, 2], ties: 1 });
+    expect(rsDecode([1, 4, null, null, null, null, null], 3, 7).ties).toBe(7); // k − 1 strips: a whole family fits
+    expect(rsDecode([1, 4, 4, 1, 5, 0, 2], 3, 7)).toMatchObject({ msg: [1, 1, 2], agree: 6, ties: 1 }); // one forgery outvoted
+  });
+
+  it('keeps its promise: within budget the message always comes back', () => {
+    // Every pattern of tears and forgeries with 2 × lies + tears ≤ n − k, on 𝔽₇ with k = 3 and n = 7.
+    const sent = rsEncode([1, 1, 2], 7, 7);
+    for (let mask = 0; mask < 3 ** 7; mask++) {
+      const kinds = Array.from({ length: 7 }, (_, x) => Math.floor(mask / 3 ** x) % 3); // 0 kept, 1 torn, 2 forged
+      const tears = kinds.filter((t) => t === 1).length;
+      const lies = kinds.filter((t) => t === 2).length;
+      if (2 * lies + tears > 4) continue;
+      const received = sent.map((y, x) => (kinds[x] === 1 ? null : kinds[x] === 2 ? ((y + 1 + x) % 7 === y ? (y + 2) % 7 : (y + 1 + x) % 7) : y));
+      expect(rsDecode(received, 3, 7)).toMatchObject({ msg: [1, 1, 2], ties: 1 });
+    }
+  });
+
+  it('solves no quest from the start, and checks each quest', () => {
+    for (const id of ['side-fewest-strips', 'side-two-forgers', 'disc-one-too-many', 'disc-tears-and-lies']) expect(check(id, rs({}))).toBe(false);
+    expect(check('side-fewest-strips', rs({ torn: [0, 2, 4, 6] }))).toBe(true);
+    expect(check('side-fewest-strips', rs({ torn: [0, 2, 4] }))).toBe(false);
+    expect(check('side-two-forgers', rs({ forged: { 1: 0, 5: 3 } }))).toBe(true);
+    expect(check('side-two-forgers', rs({ forged: { 1: 0, 5: 3, 6: 6 } }))).toBe(false); // three forgeries cost 6 of 4 spares
+    expect(check('disc-one-too-many', rs({ torn: [0, 1, 2, 3, 4] }))).toBe(true);
+    expect(check('disc-tears-and-lies', rs({ torn: [0, 3], forged: { 5: 6 } }))).toBe(true);
+    expect(check('disc-tears-and-lies', rs({ torn: [0], forged: { 5: 6 } }))).toBe(false); // a spare left over
+    expect(check('side-checks-point', rs({ torn: [0, 2, 4, 6] }))).toBe(false);
   });
 });

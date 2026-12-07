@@ -130,7 +130,22 @@ export interface FieldLabView {
 }
 
 /** What is on the Code Lab: the Hamming bench, or the Code bench's signal book. */
-export type CodeLabView = HammingView | BookView;
+export type CodeLabView = HammingView | BookView | RsView;
+
+/** What is on the Reed–Solomon bench. */
+export interface RsView {
+  bench: 'rs';
+  p: number;
+  /** The message length: f has degree less than k. */
+  k: number;
+  /** The strips sent. */
+  n: number;
+  /** Strips torn away, and strips forged to a wrong value. */
+  tears: number;
+  lies: number;
+  /** Whether the strips that survive give back exactly the message sent, and no other. */
+  restored: boolean;
+}
 
 export interface BookView {
   bench: 'book';
@@ -879,6 +894,46 @@ export const QUESTS: QuestDef[] = [
     codeCheck: (v) => v.bench === 'book' && v.len === 4 && v.words.length === 8 && v.d !== null && v.d >= 2 && v.words.every((w) => w.reduce((a, b) => a + b, 0) % 2 === 0),
     hint: 'There are eight such words: the dark one, six with two lit lanterns, and the one with all four lit.',
     concept: 'parity-check',
+  },
+  {
+    id: 'side-fewest-strips',
+    kind: 'side',
+    title: 'Rebuild from the Fewest',
+    objective: 'On the Code Lab’s Reed–Solomon bench, send a message of at least three numbers, tear away every spare strip, and rebuild it from exactly k survivors.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    codeCheck: (v) => v.bench === 'rs' && v.k >= 3 && v.lies === 0 && v.tears === v.n - v.k && v.restored,
+    hint: 'With k numbers on n strips, n − k strips are spare. Tear exactly that many.',
+    concept: 'reed-solomon',
+  },
+  {
+    id: 'side-two-forgers',
+    kind: 'side',
+    title: 'Unmask Two Forgers',
+    objective: 'Forge two strips, tear none, and still get the true message back.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    codeCheck: (v) => v.bench === 'rs' && v.tears === 0 && v.lies >= 2 && v.restored,
+    hint: 'Each forgery costs two spare strips. Send enough strips that n − k is at least 4.',
+    concept: 'reed-solomon',
+  },
+  {
+    id: 'disc-one-too-many',
+    kind: 'discovery',
+    title: 'One Strip Too Many',
+    objective: 'Tear one strip more than the spares allow, forging none. What can the survivors still say?',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.bench === 'rs' && v.lies === 0 && v.tears === v.n - v.k + 1 && !v.restored,
+    hint: 'With only k − 1 strips left, how many polynomials of degree less than k pass through them?',
+    concept: 'reed-solomon',
+  },
+  {
+    id: 'disc-tears-and-lies',
+    kind: 'discovery',
+    title: 'Trade Tears for Lies',
+    objective: 'Tear some strips and forge others, spending every spare strip exactly, and still rebuild the message.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.bench === 'rs' && v.tears >= 1 && v.lies >= 1 && 2 * v.lies + v.tears === v.n - v.k && v.restored,
+    hint: 'A tear costs one spare and a forgery two. With 4 spares, try one forgery and two tears.',
+    concept: 'reed-solomon',
   },
 ];
 

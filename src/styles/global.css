@@ -3692,3 +3692,45 @@ svg [tabindex]:focus-visible {
   outline: 2px solid #c69b52;
   outline-offset: 2px;
 }
+.code-lab .rs-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-bottom: 12px;
+}
+.code-lab .rs-coefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.code-lab .rs-message .poly-big {
+  margin: 0;
+}
+.code-lab .rs-table td {
+  min-width: 46px;
+}
+.code-lab .rs-arrived td {
+  vertical-align: top;
+}
+.code-lab .rs-val {
+  display: block;
+  font-weight: 700;
+}
+.code-lab .rs-tools {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.85rem;
+}
+.code-lab .rs-tools .text-btn {
+  padding: 0 3px;
+}
+.code-lab .rs-table td.torn {
+  background: repeating-linear-gradient(135deg, rgba(165, 142, 90, 0.18) 0 6px, transparent 6px 12px);
+  color: #7a6648;
+}
+.code-lab .rs-table td.lie {
+  background: rgba(164, 73, 61, 0.16);
+  color: #8a3329;
+}
