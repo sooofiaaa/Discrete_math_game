@@ -557,6 +557,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['r4-crucible'],
     figures: [],
   },
+  {
+    id: 'fields',
+    title: 'Fields & Their Axioms',
+    region: 'fieldlands',
+    intuition:
+      'A field is a number system where all four kinds of arithmetic work: you can add, subtract, multiply, and divide by anything except 0. The fractions are the everyday example, but some fields are finite, like the clocks with a prime number of marks.',
+    definition:
+      'A field is a set F with two operations + and × such that (F, +) is an abelian group with identity 0; (F ∖ {0}, ×) is an abelian group with identity 1; and × distributes over +. Equivalently: a commutative ring with 1 ≠ 0 in which every non-zero element has a multiplicative inverse.',
+    example:
+      'ℚ, ℝ and ℤ₅ are fields: in ℤ₅, 2 × 3 = 6 leaves 1, so 2⁻¹ = 3. ℤ₂ = {0, 1} with 1 + 1 = 0 is the smallest field. ℕ is not a field, since 2 has no negative; ℤ is not, since 2 has no inverse; and ℤ₈ is not, since 2 × 4 = 0 leaves 2 without an inverse.',
+    theorem: {
+      name: 'A field has no zero divisors',
+      statement: 'In a field, a × b = 0 only when a = 0 or b = 0. So every field is an integral domain, and ℤₙ can only be a field when n is prime.',
+      why: 'Suppose a × b = 0 and a ≠ 0. Multiply both sides by a⁻¹: b = a⁻¹ × a × b = a⁻¹ × 0 = 0.',
+    },
+    mistakes: [
+      'Asking 0 for an inverse: 0 × x is always 0, so no field gives 0 an inverse, and none needs to.',
+      'Thinking a bigger realm is more likely to be a field: ℤ₉ has more elements than ℤ₅ but is not a field, since 3 × 3 = 0.',
+      'Forgetting the negatives: ℕ fails as a field before division even comes up.',
+    ],
+    seenIn: ['f1-crystals'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

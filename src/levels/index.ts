@@ -10,6 +10,7 @@ import { dance } from './permutopia/Dance';
 import { market } from './permutopia/Market';
 import { cauldron } from './ringheim/Cauldron';
 import { flasks } from './ringheim/Flasks';
+import { crystals } from './fieldlands/Crystals';
 import { crucible } from './ringheim/Crucible';
 import { keys } from './ringheim/Keys';
 import { altars } from './symmetria/Altars';
@@ -35,4 +36,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'r2-flasks': flasks,
   'r3-keys': keys,
   'r4-crucible': crucible,
+  'f1-crystals': crystals,
 };

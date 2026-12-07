@@ -73,7 +73,7 @@ export const REGIONS: RegionDef[] = [
     blurb: 'Great crystals that power the world. They glow only where every non-zero element has an inverse.',
     concepts: ['Field axioms', 'Multiplicative inverses', 'Finite fields 𝔽ₚ', 'Modular arithmetic'],
     requires: 'ringheim',
-    playable: false,
+    playable: true,
     accent: '#7FB3C8',
   },
 ];

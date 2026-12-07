@@ -4,7 +4,7 @@ import type { RegionId } from './regions';
 /* Challenges (levels)                                                 */
 /* ------------------------------------------------------------------ */
 
-export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible';
+export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible' | 'f1-crystals' | 'f2-mirror' | 'f3-prism' | 'f4-spire';
 
 export interface LevelDef {
   id: LevelId;
@@ -198,6 +198,53 @@ export const LEVELS: LevelDef[] = [
     building: 'pure-crucible',
     reward: { gold: 240, knowledge: 120, xp: 480, prosperity: 18 },
   },
+  {
+    id: 'f1-crystals',
+    region: 'fieldlands',
+    order: 1,
+    title: 'The Sleeping Crystals',
+    questTitle: 'Wake the Crystals That Are Fields',
+    concept: 'fields',
+    requires: null,
+    building: 'crystal-garden',
+    reward: { gold: 250, knowledge: 125, xp: 500, prosperity: 18 },
+  },
+  {
+    id: 'f2-mirror',
+    region: 'fieldlands',
+    order: 2,
+    title: 'The Mirror of Powers',
+    questTitle: 'Find Every Inverse by Powers',
+    concept: 'fields',
+    requires: 'f1-crystals',
+    building: 'mirror-pool',
+    reward: { gold: 260, knowledge: 130, xp: 520, prosperity: 18 },
+    ready: false,
+  },
+  {
+    id: 'f3-prism',
+    region: 'fieldlands',
+    order: 3,
+    title: 'The Turning Prism',
+    questTitle: 'Find a Turn That Lights Every Face',
+    concept: 'fields',
+    requires: 'f2-mirror',
+    building: 'turning-prism',
+    reward: { gold: 270, knowledge: 135, xp: 540, prosperity: 18 },
+    ready: false,
+  },
+  {
+    id: 'f4-spire',
+    region: 'fieldlands',
+    order: 4,
+    title: 'The Four-Fold Spire',
+    questTitle: 'Build a Field of Four',
+    concept: 'fields',
+    requires: 'f3-prism',
+    building: 'fourfold-spire',
+    reward: { gold: 290, knowledge: 145, xp: 580, prosperity: 20 },
+    ready: false,
+  },
 ];
 
 export const levelById = (id: LevelId) => LEVELS.find((l) => l.id === id)!;
@@ -226,7 +273,12 @@ export type BuildingId =
   | 'flask-hall'
   | 'key-forge'
   | 'pure-crucible'
-  | 'great-athanor';
+  | 'great-athanor'
+  | 'crystal-garden'
+  | 'mirror-pool'
+  | 'turning-prism'
+  | 'fourfold-spire'
+  | 'crystal-throne';
 
 export interface BuildingDef {
   id: BuildingId;
@@ -404,6 +456,47 @@ export const BUILDINGS: BuildingDef[] = [
     description: 'The furnace at the heart of the ring, which keeps every workshop burning. It lights again when Ringheim is restored.',
     upgradeCosts: [160, 260],
     tiers: ['Cold', 'Great Athanor', 'Athanor of Gold', 'Athanor of the Philosophers'],
+  },
+  {
+    id: 'crystal-garden',
+    region: 'fieldlands',
+    name: 'Crystal Garden',
+    description: 'A ring of stones round crystals that wake only for a field.',
+    upgradeCosts: [150, 230],
+    tiers: ['Sleeping', 'Crystal Garden', 'Garden of Lights', 'Garden of Every Field'],
+  },
+  {
+    id: 'mirror-pool',
+    region: 'fieldlands',
+    name: 'Mirror Pool',
+    description: 'A still pool before a mirror that shows each element its inverse.',
+    upgradeCosts: [160, 240],
+    tiers: ['Clouded', 'Mirror Pool', 'Silver Mirror', 'Mirror of Fermat'],
+  },
+  {
+    id: 'turning-prism',
+    region: 'fieldlands',
+    name: 'Turning Prism',
+    description: 'A prism that turns, face by face, through every non-zero element.',
+    upgradeCosts: [170, 250],
+    tiers: ['Still', 'Turning Prism', 'Bright Prism', 'Prism of Every Face'],
+  },
+  {
+    id: 'fourfold-spire',
+    region: 'fieldlands',
+    name: 'Four-Fold Spire',
+    description: 'Four spires that make a field of four, though four is not prime.',
+    upgradeCosts: [180, 270],
+    tiers: ['Fallen', 'Four-Fold Spire', 'Spire of Galois', 'Spire of Every Power'],
+  },
+  {
+    id: 'crystal-throne',
+    region: 'fieldlands',
+    capital: true,
+    name: 'The Crystal Throne',
+    description: 'The great crystal that powers the world. It glows again when the Fieldlands are restored.',
+    upgradeCosts: [200, 300],
+    tiers: ['Dark', 'Crystal Throne', 'Throne of Light', 'Throne of the Kingdom'],
   },
 ];
 

@@ -225,6 +225,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-crystals',
+    kind: 'main',
+    title: 'Wake the Crystals That Are Fields',
+    objective: 'Test the realms held by the sleeping crystals, wake every one that is a field, and find an element that breaks each of the others.',
+    level: 'f1-crystals',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',
