@@ -281,11 +281,10 @@ export const LEVELS: LevelDef[] = [
     order: 4,
     title: 'The Mended Chart',
     questTitle: 'Rebuild the Torn Sea Chart',
-    concept: 'parity-check',
+    concept: 'reed-solomon',
     requires: 'c3-tower',
     building: 'chart-hall',
     reward: { gold: 340, knowledge: 170, xp: 680, prosperity: 22 },
-    ready: false,
   },
 ];
 

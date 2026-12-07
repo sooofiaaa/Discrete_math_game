@@ -856,6 +856,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['c3-tower'],
     figures: [],
   },
+  {
+    id: 'reed-solomon',
+    title: 'Reed–Solomon Codes',
+    region: 'codeholm',
+    intuition:
+      'Write a message as a polynomial and send more of its values than the polynomial needs. A line is fixed by two of its points, a curve of degree 2 by three, so the extra values repeat the message in a way that survives losing some of them, and even exposes a value that lies.',
+    definition:
+      'Over a finite field 𝔽_q, a Reed–Solomon code turns a message of k numbers into a polynomial f of degree less than k and sends its values f(x₁), …, f(xₙ) at n different points, n ≤ q. Any k of the values give f back by interpolation, so up to n − k lost values (erasures) can be rebuilt. Its minimum distance is n − k + 1.',
+    example:
+      'Over 𝔽₇, the line f(x) = 2 + 3x sent at x = 0, …, 6 is 2, 5, 1, 4, 0, 3, 6. If only the first two survive, the step 5 − 2 = 3 gives every other value. The curve 2x² + x + 1 gives 1, 4, 4, 1, 2, 0, 2: its steps are +3, +0, +4, +1, +5, +2, and they grow by +4 each time, so any three values rebuild the rest.',
+    theorem: {
+      name: 'The Singleton bound is met',
+      statement: 'Two different polynomials of degree less than k agree in at most k − 1 points, so a Reed–Solomon code of length n has minimum distance n − k + 1, the largest any code with k message symbols and length n can have. It rebuilds n − k erasures and corrects ⌊(n − k)/2⌋ errors.',
+      why: 'If f and g agree at k points, f − g has degree less than k and k roots, so it is the zero polynomial. Hence two codewords differ in at least n − (k − 1) places. No code can do better: deleting any n − k positions must still tell all qᵏ messages apart.',
+    },
+    mistakes: [
+      'Forgetting to wrap round: in 𝔽₇ the step from 5 to 1 is +3, because 5 + 3 = 8, which is 1 once a 7 is taken away.',
+      'Thinking the lost values must be at the end: any k surviving values, wherever they stand, fix the polynomial.',
+      'Expecting errors to be as easy as erasures: a lost value announces itself, a wrong one hides, so mending errors needs twice the spare values.',
+    ],
+    seenIn: ['c4-chart'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

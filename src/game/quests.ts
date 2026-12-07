@@ -333,6 +333,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-chart',
+    kind: 'main',
+    title: 'Rebuild the Torn Sea Chart',
+    objective: 'Find the line or curve that wrote each chart from the strips that survived, rebuild the torn strips, and unmask the strip the Chaos forged.',
+    level: 'c4-chart',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

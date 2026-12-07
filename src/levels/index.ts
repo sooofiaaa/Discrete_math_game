@@ -13,6 +13,7 @@ import { flasks } from './ringheim/Flasks';
 import { lanterns } from './codeholm/Lanterns';
 import { distanceLevel } from './codeholm/Distance';
 import { tower } from './codeholm/Tower';
+import { chart } from './codeholm/Chart';
 import { crystals } from './fieldlands/Crystals';
 import { mirror } from './fieldlands/Mirror';
 import { prism } from './fieldlands/Prism';
@@ -49,4 +50,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'c1-lanterns': lanterns,
   'c2-distance': distanceLevel,
   'c3-tower': tower,
+  'c4-chart': chart,
 };

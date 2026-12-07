@@ -136,3 +136,36 @@ describe('The Seven-Lantern Tower', () => {
     expect([1, 2, 4].filter((c) => checkCount(struck, c) % 2)).toEqual([2, 4]);
   });
 });
+
+describe('The Mended Chart', () => {
+  it('quotes the right numbers', async () => {
+    const { CHARTS, P, XS, PREDICTED, RIDDLE_ANSWER, truth, shown, steps } = await import('../levels/codeholm/Chart');
+    const { interpolateAt } = await import('./poly');
+    // Hint 3 and the Codex example.
+    expect(truth(CHARTS[0])).toEqual([2, 5, 1, 4, 0, 3, 6]);
+    expect(truth(CHARTS[1])).toEqual([1, 4, 4, 1, 2, 0, 2]);
+    expect(steps(truth(CHARTS[1]))).toEqual([3, 0, 4, 1, 5, 2]);
+    expect(steps(steps(truth(CHARTS[1])))).toEqual([4, 4, 4, 4, 4]);
+    // Hint 2: chart 1 steps +3; chart 2's survivors step +0 then +4.
+    expect(steps(shown(CHARTS[0]))[0]).toBe(3);
+    expect(steps(shown(CHARTS[1])).slice(1, 3)).toEqual([0, 4]);
+    // The surviving strips are exactly enough: they rebuild every torn strip.
+    CHARTS.slice(0, 2).forEach((c) => {
+      const kept = c.kept!;
+      expect(kept).toHaveLength(c.poly.length);
+      const ys = kept.map((x) => truth(c)[x]);
+      XS.forEach((x) => expect(interpolateAt(kept, ys, x, P)).toBe(truth(c)[x]));
+    });
+    // Chart 3: only the forged strip breaks the line, and leaving it out leaves six strips on one line.
+    const forged = CHARTS[2];
+    const vals = shown(forged) as number[];
+    expect(vals[forged.forged!.x]).not.toBe(truth(forged)[forged.forged!.x]);
+    for (const out of XS) {
+      const rest = XS.filter((x) => x !== out);
+      const onLine = rest.every((x) => interpolateAt([rest[0], rest[1]], [vals[rest[0]], vals[rest[1]]], x, P) === vals[x]);
+      expect(onLine).toBe(out === forged.forged!.x);
+    }
+    expect(PREDICTED).toBe(CHARTS[0].poly.length);
+    expect(RIDDLE_ANSWER).toBe(XS.length - CHARTS[1].poly.length);
+  });
+});
