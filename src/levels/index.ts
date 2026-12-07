@@ -13,6 +13,7 @@ import { flasks } from './ringheim/Flasks';
 import { crystals } from './fieldlands/Crystals';
 import { mirror } from './fieldlands/Mirror';
 import { prism } from './fieldlands/Prism';
+import { spire } from './fieldlands/Spire';
 import { crucible } from './ringheim/Crucible';
 import { keys } from './ringheim/Keys';
 import { altars } from './symmetria/Altars';
@@ -41,4 +42,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'f1-crystals': crystals,
   'f2-mirror': mirror,
   'f3-prism': prism,
+  'f4-spire': spire,
 };

@@ -626,6 +626,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['f3-prism'],
     figures: [],
   },
+  {
+    id: 'finite-fields',
+    title: 'Finite Fields of Every Prime Power',
+    region: 'fieldlands',
+    intuition:
+      'The clocks with a prime number of marks are fields, but they are not the only finite ones. By adding a new element α that obeys a single rule, such as α² = α + 1, you can build a field with four elements, eight, nine, or any power of a prime.',
+    definition:
+      'For every prime p and every n ≥ 1 there is a field with pⁿ elements, written GF(pⁿ), and it is unique up to renaming. It can be built as the polynomials over 𝔽ₚ of degree less than n, multiplied modulo an irreducible polynomial of degree n. No other sizes are possible.',
+    example:
+      '𝔽₄ = {0, 1, α, α + 1}, with x + x = 0 and α² = α + 1. Then α(α + 1) = α² + α = 1 and (α + 1)² = α² + 1 = α. ℤ₄ is a different ring of four elements, and not a field, since 2 × 2 = 0.',
+    theorem: {
+      name: 'The size of a finite field',
+      statement: 'Every finite field has pⁿ elements for some prime p and some n ≥ 1, and for every such pⁿ there is exactly one field of that size, up to renaming.',
+      why: 'Adding 1 to itself must reach 0 after some prime number p of steps (if p factored, its factors would be zero divisors). The field is then a vector space over 𝔽ₚ, so it has pⁿ elements, one for each choice of n coordinates.',
+    },
+    mistakes: [
+      'Thinking the field of four is ℤ₄: in ℤ₄, 2 × 2 = 0, so it is not a field at all.',
+      'Expecting a field of any size: there is no field with 6 or 10 elements.',
+      'Forgetting that in 𝔽₄ every x + x = 0, so subtracting is the same as adding.',
+    ],
+    seenIn: ['f4-spire'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

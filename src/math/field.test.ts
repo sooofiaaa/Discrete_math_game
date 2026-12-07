@@ -93,3 +93,33 @@ describe('The Turning Prism', () => {
     expect(multOrder(10, 11)).toBe(2);
   });
 });
+
+describe('The Four-Fold Spire', () => {
+  it('has exactly one field table, and explains every other', async () => {
+    const { flaw, SOLUTION, Z4_UNITS, table, add4 } = await import('../levels/fieldlands/Spire');
+    // The prediction: only 1 and 3 have inverses in ℤ₄.
+    expect(Z4_UNITS).toEqual([1, 3]);
+    // Of all 64 tables, only the solution makes a field.
+    const good: number[][] = [];
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) if (!flaw([a, b, c])) good.push([a, b, c]);
+    expect(good).toEqual([SOLUTION]);
+    // The solution: α² = α + 1, α(α + 1) = 1, (α + 1)² = α. And it is a field: associative, distributive, with inverses.
+    expect(SOLUTION).toEqual([3, 1, 2]);
+    const m = table(SOLUTION);
+    for (let x = 0; x < 4; x++)
+      for (let y = 0; y < 4; y++) {
+        expect(m[x][y]).toBe(m[y][x]);
+        for (let z = 0; z < 4; z++) {
+          expect(m[x][add4(y, z)]).toBe(add4(m[x][y], m[x][z]));
+          expect(m[m[x][y]][z]).toBe(m[x][m[y][z]]);
+        }
+      }
+    // α is a generator: α, α² = α + 1, α³ = 1. Riddle: x² = x + 1 for α and α + 1 only.
+    expect([2, m[2][2], m[m[2][2]][2]]).toEqual([2, 3, 1]);
+    expect([0, 1, 2, 3].filter((x) => m[x][x] === add4(x, 1))).toEqual([2, 3]);
+    // Hint 2: α² = α gives α(α + 1) = 0, and α² = 1 gives (α + 1)² = 0.
+    expect(flaw([2, 0, 3])).toMatchObject({ kind: 'zero' });
+    expect(flaw([1, 3, 0])).toMatchObject({ kind: 'zero' });
+    expect(flaw([0, 1, 2])).toMatchObject({ kind: 'zero' });
+  });
+});

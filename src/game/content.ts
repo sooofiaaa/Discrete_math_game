@@ -237,11 +237,10 @@ export const LEVELS: LevelDef[] = [
     order: 4,
     title: 'The Four-Fold Spire',
     questTitle: 'Build a Field of Four',
-    concept: 'fields',
+    concept: 'finite-fields',
     requires: 'f3-prism',
     building: 'fourfold-spire',
     reward: { gold: 290, knowledge: 145, xp: 580, prosperity: 20 },
-    ready: false,
   },
 ];
 

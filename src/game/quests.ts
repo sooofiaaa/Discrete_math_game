@@ -249,6 +249,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-spire',
+    kind: 'main',
+    title: 'Build a Field of Four',
+    objective: 'Choose how α and α + 1 multiply so that the four spires make a field, and raise the Four-Fold Spire.',
+    level: 'f4-spire',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',
