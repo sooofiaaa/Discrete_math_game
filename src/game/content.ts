@@ -193,11 +193,10 @@ export const LEVELS: LevelDef[] = [
     order: 4,
     title: 'The Pure Crucible',
     questTitle: 'Find the Pure Cauldrons',
-    concept: 'rings',
+    concept: 'domains',
     requires: 'r3-keys',
     building: 'pure-crucible',
     reward: { gold: 240, knowledge: 120, xp: 480, prosperity: 18 },
-    ready: false,
   },
 ];
 

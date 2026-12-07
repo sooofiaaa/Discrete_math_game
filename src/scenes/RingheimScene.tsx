@@ -200,7 +200,7 @@ function KeyForge({ level }: { level: number }) {
       {up && <Plume x={29} y={-108} color="#cfc6bd" />}
       <path d="M-14 0 v-24 a14 14 0 0 1 28 0 v24Z" fill={up ? '#e08a3c' : INK} opacity={up ? 0.85 : 1} />
       {up && (
-        <g transform="translate(-30 -64)" fill={level >= 2 ? GOLD : '#a99a80'} stroke={INK} strokeWidth="1">
+        <g transform="translate(-11 -60)" fill={level >= 2 ? GOLD : '#a99a80'} stroke={INK} strokeWidth="1">
           <circle r="7" fill="none" strokeWidth="3" stroke={level >= 2 ? GOLD : '#a99a80'} />
           <rect x="6" y="-2" width="22" height="4" />
           <rect x="20" y="2" width="4" height="6" />

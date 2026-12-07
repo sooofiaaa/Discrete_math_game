@@ -202,6 +202,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-crucible',
+    kind: 'main',
+    title: 'Find the Pure Cauldrons',
+    objective: 'Put every crucible from 4 to 12 measures to the trial, name the pure ones, then forge a key for every flask of the Seven-Crucible.',
+    level: 'r4-crucible',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

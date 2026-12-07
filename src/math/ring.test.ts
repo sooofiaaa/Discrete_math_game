@@ -113,3 +113,24 @@ describe("The Alchemist's Keys", () => {
     for (const a of units(12)) expect(inverseOf(a, 12)).toBe(a);
   });
 });
+
+describe('The Pure Crucible', () => {
+  it('quotes the right numbers', async () => {
+    const { CRUCIBLES, PURE, PREDICTED, partnerIn, SEVEN_FLASKS } = await import('../levels/ringheim/Crucible');
+    expect(PURE).toEqual([5, 7, 11]);
+    expect(PREDICTED).toBe(3);
+    // Every impure crucible has a zero divisor, and its partner brews it to exactly empty.
+    for (const n of CRUCIBLES.filter((m) => !PURE.includes(m))) for (const a of zeroDivisors(n)) expect(mul(a, partnerIn(a, n), n)).toBe(0);
+    for (const n of CRUCIBLES.filter((m) => !PURE.includes(m))) for (const a of zeroDivisors(n)) expect(partnerIn(a, n)).toBeLessThan(n);
+    // The Seven's keys.
+    expect(SEVEN_FLASKS.map((a) => inverseOf(a, 7))).toEqual([1, 4, 5, 2, 3, 6]);
+    // The riddle and Codex: 3 × x = 5 in ℤ₇ has x = 4; 2 × 4 = 0 in ℤ₈; 3 × 3 = 0 in ℤ₉.
+    expect([0, 1, 2, 3, 4, 5, 6].filter((x) => mul(3, x, 7) === 5)).toEqual([4]);
+    expect(mul(5, 5, 7)).toBe(4);
+    expect(mul(2, 4, 8)).toBe(0);
+    expect(mul(3, 3, 9)).toBe(0);
+    // The exam: 91 = 7 × 13 is impure.
+    expect(isDomain(91)).toBe(false);
+    expect(mul(7, 13, 91)).toBe(0);
+  });
+});

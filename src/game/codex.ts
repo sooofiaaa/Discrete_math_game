@@ -534,6 +534,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['r3-keys'],
     figures: [],
   },
+  {
+    id: 'domains',
+    title: 'Integral Domains & Fields',
+    region: 'ringheim',
+    intuition:
+      'Ordinary numbers have two comforts: a product is zero only when a factor is, and you can divide by anything but zero. Arithmetic that wraps round keeps both comforts exactly when the dial has a prime number of marks.',
+    definition:
+      'An integral domain is a commutative ring with 1 ≠ 0 and no zero divisors: a × b = 0 forces a = 0 or b = 0. A field is a commutative ring with 1 ≠ 0 in which every non-zero element is a unit. Every field is a domain, and every finite domain is a field. ℤₙ is a domain, and then a field 𝔽ₙ, exactly when n is prime.',
+    example:
+      'Of the crucibles of 4 to 12 measures only 5, 7 and 11 are pure. The others split: 8 = 2 × 4, so 2 × 4 = 0 in ℤ₈, and 9 = 3 × 3. In the Seven-Crucible every non-zero flask has a key: 1 ↔ 1, 2 ↔ 4, 3 ↔ 5, 6 ↔ 6, so ℤ₇ is the field 𝔽₇, and 3 × x = 5 has the single answer x = 5 × 5 = 25, which leaves 4.',
+    theorem: {
+      name: 'Every finite domain is a field',
+      statement: 'If a ring R is finite, commutative, and has no zero divisors, then every non-zero element of R has an inverse. In particular ℤₚ is a field for every prime p.',
+      why: 'Fix a non-zero a and multiply every element of R by it. Two different elements x ≠ y cannot land in the same place: then a × (x − y) = 0 with x − y ≠ 0, a zero divisor. So multiplying by a shuffles the finitely many elements of R, and some x lands on 1: that x is a’s inverse.',
+    },
+    mistakes: [
+      'Judging primality by eye: 91 = 7 × 13, so the crucible of 91 is impure.',
+      'Thinking an odd size must be pure: 9 = 3 × 3, so 3 × 3 = 0 in ℤ₉.',
+      'Forgetting that 0 still has no inverse in a field: you can divide by anything except 0.',
+    ],
+    seenIn: ['r4-crucible'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;
