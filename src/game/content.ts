@@ -4,7 +4,7 @@ import type { RegionId } from './regions';
 /* Challenges (levels)                                                 */
 /* ------------------------------------------------------------------ */
 
-export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible' | 'f1-crystals' | 'f2-mirror' | 'f3-prism' | 'f4-spire';
+export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible' | 'f1-crystals' | 'f2-mirror' | 'f3-prism' | 'f4-spire' | 'c1-lanterns' | 'c2-distance' | 'c3-tower' | 'c4-chart';
 
 export interface LevelDef {
   id: LevelId;
@@ -242,6 +242,53 @@ export const LEVELS: LevelDef[] = [
     building: 'fourfold-spire',
     reward: { gold: 290, knowledge: 145, xp: 580, prosperity: 20 },
   },
+  {
+    id: 'c1-lanterns',
+    region: 'codeholm',
+    order: 1,
+    title: 'The Parity Lanterns',
+    questTitle: 'Catch the Storm-Struck Signals',
+    concept: 'parity-check',
+    requires: null,
+    building: 'parity-beacon',
+    reward: { gold: 300, knowledge: 150, xp: 600, prosperity: 20 },
+  },
+  {
+    id: 'c2-distance',
+    region: 'codeholm',
+    order: 2,
+    title: 'The Distance Between Words',
+    questTitle: 'Choose Signals the Storm Cannot Confuse',
+    concept: 'parity-check',
+    requires: 'c1-lanterns',
+    building: 'word-harbour',
+    reward: { gold: 310, knowledge: 155, xp: 620, prosperity: 20 },
+    ready: false,
+  },
+  {
+    id: 'c3-tower',
+    region: 'codeholm',
+    order: 3,
+    title: 'The Seven-Lantern Tower',
+    questTitle: 'Find and Mend the Flipped Lantern',
+    concept: 'parity-check',
+    requires: 'c2-distance',
+    building: 'hamming-tower',
+    reward: { gold: 320, knowledge: 160, xp: 640, prosperity: 20 },
+    ready: false,
+  },
+  {
+    id: 'c4-chart',
+    region: 'codeholm',
+    order: 4,
+    title: 'The Mended Chart',
+    questTitle: 'Rebuild the Torn Sea Chart',
+    concept: 'parity-check',
+    requires: 'c3-tower',
+    building: 'chart-hall',
+    reward: { gold: 340, knowledge: 170, xp: 680, prosperity: 22 },
+    ready: false,
+  },
 ];
 
 export const levelById = (id: LevelId) => LEVELS.find((l) => l.id === id)!;
@@ -275,7 +322,12 @@ export type BuildingId =
   | 'mirror-pool'
   | 'turning-prism'
   | 'fourfold-spire'
-  | 'crystal-throne';
+  | 'crystal-throne'
+  | 'parity-beacon'
+  | 'word-harbour'
+  | 'hamming-tower'
+  | 'chart-hall'
+  | 'great-lighthouse';
 
 export interface BuildingDef {
   id: BuildingId;
@@ -494,6 +546,47 @@ export const BUILDINGS: BuildingDef[] = [
     description: 'The great crystal that powers the world. It glows again when the Fieldlands are restored.',
     upgradeCosts: [200, 300],
     tiers: ['Dark', 'Crystal Throne', 'Throne of Light', 'Throne of the Kingdom'],
+  },
+  {
+    id: 'parity-beacon',
+    region: 'codeholm',
+    name: 'Parity Beacon',
+    description: 'A row of lanterns, one of which is lit only to make the count of lit lanterns even.',
+    upgradeCosts: [190, 280],
+    tiers: ['Storm-Dark', 'Parity Beacon', 'Bright Beacon', 'Beacon of Every Check'],
+  },
+  {
+    id: 'word-harbour',
+    region: 'codeholm',
+    name: 'Harbour of Words',
+    description: 'Where every signal the isle may send is chosen far apart from every other.',
+    upgradeCosts: [200, 290],
+    tiers: ['Silted', 'Harbour of Words', 'Harbour of Far Words', 'Harbour of Hamming'],
+  },
+  {
+    id: 'hamming-tower',
+    region: 'codeholm',
+    name: 'Seven-Lantern Tower',
+    description: 'Seven lanterns watched by three circles of keepers, who can name the one the storm has flipped.',
+    upgradeCosts: [210, 300],
+    tiers: ['Toppled', 'Seven-Lantern Tower', 'Tower of Three Circles', 'Tower of Perfect Signals'],
+  },
+  {
+    id: 'chart-hall',
+    region: 'codeholm',
+    name: 'Chart Hall',
+    description: 'A hall of sea charts, each kept with more points than it needs, so a torn one can be mended.',
+    upgradeCosts: [220, 320],
+    tiers: ['Flooded', 'Chart Hall', 'Hall of Mended Charts', 'Hall of Reed and Solomon'],
+  },
+  {
+    id: 'great-lighthouse',
+    region: 'codeholm',
+    capital: true,
+    name: 'The Great Lighthouse',
+    description: 'The light that guides every ship to the kingdom. It shines again when Codeholm is restored.',
+    upgradeCosts: [240, 340],
+    tiers: ['Dark', 'Great Lighthouse', 'Lighthouse of Gold', 'Light of the Kingdom'],
   },
 ];
 

@@ -309,6 +309,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-lanterns',
+    kind: 'main',
+    title: 'Catch the Storm-Struck Signals',
+    objective: 'Set the parity lantern of each signal the isle sends, then judge every signal that comes in: accept the clean ones and ask again for any the storm has struck.',
+    level: 'c1-lanterns',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

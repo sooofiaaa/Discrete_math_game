@@ -3,7 +3,7 @@
  * here plus its challenges in src/levels — the map, HUD, quests and progress
  * screens all read from this list.
  */
-export type RegionId = 'graphoria' | 'symmetria' | 'permutopia' | 'ringheim' | 'fieldlands';
+export type RegionId = 'graphoria' | 'symmetria' | 'permutopia' | 'ringheim' | 'fieldlands' | 'codeholm';
 
 export interface RegionDef {
   id: RegionId;
@@ -75,6 +75,17 @@ export const REGIONS: RegionDef[] = [
     requires: 'ringheim',
     playable: true,
     accent: '#7FB3C8',
+  },
+  {
+    id: 'codeholm',
+    name: 'Codeholm',
+    epithet: 'The Lighthouse Isle',
+    subject: 'Coding Theory',
+    blurb: 'A fortress isle whose lanterns carry the kingdom’s messages across a stormy sea. The Chaos flips their lights: only a code that catches its own mistakes gets through.',
+    concepts: ['Parity checks', 'Hamming distance', 'Error correction', 'Hamming codes', 'Reed–Solomon codes'],
+    requires: 'fieldlands',
+    playable: true,
+    accent: '#5F8FA8',
   },
 ];
 

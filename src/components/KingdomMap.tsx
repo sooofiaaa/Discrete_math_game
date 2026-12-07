@@ -100,6 +100,19 @@ const REGION_SHAPES: Record<RegionId, { path: [number, number][]; label: [number
     label: [1190, 600],
     focus: [880, 470, 620, 430],
   },
+  codeholm: {
+    path: [
+      [58, 892],
+      [112, 858],
+      [182, 864],
+      [218, 908],
+      [196, 960],
+      [126, 984],
+      [70, 958],
+    ],
+    label: [138, 812],
+    focus: [4, 780, 260, 230],
+  },
 };
 
 const COAST: [number, number][] = [
@@ -362,7 +375,7 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
           );
         })}
         <Ship x={1530} y={880} s={1.1} />
-        <Ship x={90} y={880} s={0.9} />
+        <Ship x={300} y={975} s={0.9} />
 
         {/* Continent */}
         <g filter="url(#wobble)">
@@ -387,6 +400,20 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
           <ellipse cx="1190" cy="700" rx="170" ry="110" fill="#d3c486" />
           <ellipse cx="380" cy="300" rx="140" ry="80" fill="#dcc08a" />
         </g>
+
+        {/* ---------- Codeholm (a fortress isle off the south-west coast) ---------- */}
+        <g filter="url(#wobble)">
+          <path d={smoothPath(REGION_SHAPES.codeholm.path, true)} fill="#cdbf95" transform="translate(0 8)" opacity="0.6" />
+          <path d={smoothPath(REGION_SHAPES.codeholm.path, true)} fill="#e2d3a8" stroke="#8f6a2c" strokeWidth="3" />
+          <path d={smoothPath(REGION_SHAPES.codeholm.path, true)} fill="#9fae8a" style={{ transform: 'scale(0.9)', transformOrigin: '137px 922px' }} />
+        </g>
+        <RegionGroup id="codeholm" onClick={clickRegion}>
+          <Lighthouse x={166} y={944} lit={isRegionUnlocked(state, 'codeholm') && !!state.levels['c1-lanterns']} />
+          <path d="M86 946 h44 v-22 h-8 v8 h-8 v-8 h-8 v8 h-8 v-8 h-12Z" fill="#b9ad94" stroke="#6e5f48" strokeWidth="1.5" />
+          {[92, 104, 116].map((x, i) => (
+            <circle key={x} cx={x} cy={914 - (i % 2) * 4} r="3" fill={isRegionUnlocked(state, 'codeholm') ? '#f3d27a' : '#8a8478'} />
+          ))}
+        </RegionGroup>
 
         {/* ---------- Fieldlands (mountain plateau with great crystals) ---------- */}
         <RegionGroup id="fieldlands" onClick={clickRegion}>
@@ -615,6 +642,20 @@ function ChaosFog({ id }: { id: RegionId }) {
           <path d="M0 -30 A30 30 0 0 1 30 0 M0 30 A30 30 0 0 1 -30 0 M-15 -10 A18 18 0 0 1 15 -10" stroke="#3f3150" strokeWidth="2.5" fill="none" />
         </g>
       </g>
+    </g>
+  );
+}
+
+/** A lighthouse for the map: a striped tower whose lamp shines once Codeholm is restored. */
+function Lighthouse({ x, y, lit }: { x: number; y: number; lit: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx="3" cy="3" rx="20" ry="5" fill="#2f2a22" opacity="0.25" />
+      {lit && <circle cy="-78" r="34" fill="url(#gold-glow)" className="anim-pulse" />}
+      <path d="M-12 0 L-7 -64 H7 L12 0Z" fill="#efe6d2" stroke="#6e5f48" strokeWidth="1.5" />
+      <path d="M-10.4 -20 L-9.4 -34 H9.4 L10.4 -20Z M-8.6 -46 L-8 -56 H8 L8.6 -46Z" fill="#a4493d" />
+      <rect x="-9" y="-72" width="18" height="9" rx="2" fill={lit ? '#f3d27a' : '#8a8478'} stroke="#6e5f48" strokeWidth="1.2" />
+      <path d="M-10 -72 L0 -82 L10 -72Z" fill="#4a4252" />
     </g>
   );
 }

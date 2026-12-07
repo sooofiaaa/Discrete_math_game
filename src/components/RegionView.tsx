@@ -8,6 +8,7 @@ import { useGame } from '../game/store';
 import { regionById, type RegionId } from '../game/regions';
 import { GRAPHORIA_SCENE } from '../scenes/GraphoriaScene';
 import { PERMUTOPIA_SCENE } from '../scenes/PermutopiaScene';
+import { CODEHOLM_SCENE } from '../scenes/CodeholmScene';
 import { FIELDLANDS_SCENE } from '../scenes/FieldlandsScene';
 import { RINGHEIM_SCENE } from '../scenes/RingheimScene';
 import { SYMMETRIA_SCENE } from '../scenes/SymmetriaScene';
@@ -22,6 +23,7 @@ const SCENES: Partial<Record<RegionId, RegionScene>> = {
   permutopia: PERMUTOPIA_SCENE,
   ringheim: RINGHEIM_SCENE,
   fieldlands: FIELDLANDS_SCENE,
+  codeholm: CODEHOLM_SCENE,
 };
 
 /** Regions that have a map to show. */

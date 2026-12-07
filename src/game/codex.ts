@@ -787,6 +787,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: [],
     figures: [],
   },
+  {
+    id: 'parity-check',
+    title: 'Parity Checks & Error Detection',
+    region: 'codeholm',
+    intuition:
+      'Add one extra lantern to a message so that the number of lit lanterns is always even. If a single lantern flips on the way, the count turns odd, and the receiver knows something went wrong, even without knowing the message.',
+    definition:
+      'A parity bit is added to a message of bits so that the number of 1s is even: in 𝔽₂, the bits of every codeword add up to 0. The receiver adds them up again, and a sum of 1 shows an error. This is the simplest error-detecting code: of the 2⁸ = 256 words of eight bits, exactly the 128 of even weight are codewords.',
+    example:
+      'In the harbour’s signal book, I is 1001001: three 1s, so its parity bit is 1, and it is sent as 1001001 1, with four 1s. If the storm flips its third bit, 1011001 1 arrives with five 1s, an odd count, and the keeper asks for it again. S is 1010011, with four 1s already, so its parity bit is 0.',
+    theorem: {
+      name: 'What parity can and cannot see',
+      statement: 'A parity check detects every error that flips an odd number of bits, and misses every error that flips an even number. It never says which bit flipped.',
+      why: 'Each flip changes the number of 1s by one, up or down, and so changes whether it is even. An odd number of flips leaves it changed; an even number changes it back. Any single flip turns the sum to 1 in the same way, wherever it is.',
+    },
+    mistakes: [
+      'Thinking an even count proves a signal clean: two flips cancel, and the wrong letter slips through.',
+      'Thinking the parity bit itself is safe: if it flips, the count turns odd too, and the signal is sent again even though its letter was right.',
+      'Expecting parity to mend an error: it only says that something flipped, not where. Mending needs more checks, as in the Seven-Lantern Tower.',
+    ],
+    seenIn: ['c1-lanterns'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;
