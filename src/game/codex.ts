@@ -627,6 +627,29 @@ export const CODEX: CodexEntry[] = [
     figures: [],
   },
   {
+    id: 'diffie-hellman',
+    title: 'The Secret Handshake: Diffie–Hellman',
+    region: 'ringheim',
+    intuition:
+      'Two people who have never met can agree on a secret while everyone listens. Each mixes a private ingredient into a public one and shouts the result. Mixing is easy; unmixing is hopeless, and yet both end up holding the same mixture.',
+    definition:
+      'Publicly choose a prime p and a generator g of 𝔽ₚ. The first party picks a secret a and announces A = gᵃ; the second picks a secret b and announces B = gᵇ. The first computes Bᵃ, the second Aᵇ, and both equal gᵃᵇ: the shared key. A listener knows p, g, A and B, but neither a nor b.',
+    example:
+      'On a clock of 23 with g = 5, take secrets a = 6 and b = 15. The envoys shout A = 5⁶ = 8 and B = 5¹⁵ = 19. Then 19⁶ = 2 and 8¹⁵ = 2: both hold the key 2, which is 5⁹⁰. The listener’s best guess from what was shouted, 8 × 19 = 152, leaves 14: the wrong key.',
+    theorem: {
+      name: 'The discrete logarithm',
+      statement: 'If g is a generator of 𝔽ₚ, every non-zero y equals gˣ for exactly one x among 1, …, p − 1: the discrete logarithm of y. Computing gˣ from x is fast; no fast way is known to find x from gˣ when p is large.',
+      why: 'g has order p − 1, so its powers g, g², …, gᵖ⁻¹ are p − 1 different non-zero values: all of them, each once. Fast powers climb from x to gˣ in about twice as many steps as x has binary digits, but going back seems to need a search through a large share of the exponents.',
+    },
+    mistakes: [
+      'Choosing a g that is not a generator: if its order is 4, the key can take only four values, and the listener simply tries them all.',
+      'Thinking the shouted numbers combine into the key: gᵃ × gᵇ = gᵃ⁺ᵇ, not gᵃᵇ. Without one of the secrets the key stays out of reach.',
+      'Using a small prime: the overheard handshake on a clock of 101 falls to one page of powers, where 59 = 2²⁹. Real handshakes use primes hundreds of digits long, or elliptic curves.',
+    ],
+    seenIn: [],
+    figures: [],
+  },
+  {
     id: 'fields',
     title: 'Fields & Their Axioms',
     region: 'fieldlands',

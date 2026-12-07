@@ -1,12 +1,31 @@
 import type { CipherView } from '../game/quests';
-import { CAPTURED, CAPTURED_CIPHER, CAPTURED_TEXT, crtSolutions, fewestSteps, isFermatLiar, isPrime, ladderExponents, roundTrips, SEAL_PRIMES, totient, unsealCaptured } from '../math/cipher';
-import { gcd, mod, powMod } from '../math/ring';
+import {
+  CAPTURED,
+  CAPTURED_CIPHER,
+  CAPTURED_TEXT,
+  crtSolutions,
+  HANDSHAKE_PRIMES,
+  OVERHEARD,
+  OVERHEARD_CIPHER,
+  OVERHEARD_TEXT,
+  overheardKey,
+  shiftText,
+  fewestSteps,
+  isFermatLiar,
+  isPrime,
+  ladderExponents,
+  roundTrips,
+  SEAL_PRIMES,
+  totient,
+  unsealCaptured,
+} from '../math/cipher';
+import { gcd, mod, multOrder, powMod } from '../math/ring';
 
 /* ------------------------------------------------------------------ */
 /* What the cipher bench holds                                          */
 /* ------------------------------------------------------------------ */
 
-export type Tool = 'ladder' | 'crt' | 'seal' | 'crack';
+export type Tool = 'ladder' | 'crt' | 'seal' | 'crack' | 'dh' | 'spy';
 
 export interface CipherState {
   tool: Tool;
@@ -29,23 +48,31 @@ export interface CipherState {
   /** The captured letter: a guessed factor of 323, and a guessed unsealing number. */
   kp: number;
   kd: number;
+  /** The secret handshake: the public prime and base, and the two envoys' secrets. */
+  hp: number;
+  hg: number;
+  ha: number;
+  hb: number;
+  /** The overheard handshake: a guessed secret. */
+  ox: number;
 }
 
 /** No cipher quest is solved from the start. */
-export const CIPHER_DEFAULT: CipherState = { tool: 'ladder', lb: 3, ln: 101, lk: 100, lops: '', cm1: 3, cm2: 4, cr1: 0, cr2: 0, sp: 5, sq: 11, se: 3, sd: 1, sm: 42, kp: 2, kd: 1 };
+export const CIPHER_DEFAULT: CipherState = { tool: 'ladder', lb: 3, ln: 101, lk: 100, lops: '', cm1: 3, cm2: 4, cr1: 0, cr2: 0, sp: 5, sq: 11, se: 3, sd: 1, sm: 42, kp: 2, kd: 1, hp: 23, hg: 2, ha: 6, hb: 15, ox: 1 };
 
 const int = (x: unknown, lo: number, hi: number, dflt: number) => (typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi ? x : dflt);
 
 /** Repair a cipher state read from storage, field by field. */
 export function sanitizeCipher(raw: Partial<CipherState>): CipherState {
   const d = CIPHER_DEFAULT;
-  const tool: Tool = raw.tool === 'crt' || raw.tool === 'seal' || raw.tool === 'crack' ? raw.tool : 'ladder';
+  const tool: Tool = raw.tool === 'crt' || raw.tool === 'seal' || raw.tool === 'crack' || raw.tool === 'dh' || raw.tool === 'spy' ? raw.tool : 'ladder';
   const lk = int(raw.lk, 1, 2000, d.lk);
   const lops = typeof raw.lops === 'string' && /^[SM]*$/.test(raw.lops) && Math.max(...ladderExponents(raw.lops)) <= lk ? raw.lops : '';
   const cm1 = int(raw.cm1, 2, 12, d.cm1);
   const cm2 = int(raw.cm2, 2, 12, d.cm2);
   const sp = SEAL_PRIMES.includes(raw.sp as number) ? (raw.sp as number) : d.sp;
   const sq = SEAL_PRIMES.includes(raw.sq as number) ? (raw.sq as number) : d.sq;
+  const hp = HANDSHAKE_PRIMES.includes(raw.hp as number) ? (raw.hp as number) : d.hp;
   return {
     tool,
     lb: int(raw.lb, 2, 999, d.lb),
@@ -63,6 +90,11 @@ export function sanitizeCipher(raw: Partial<CipherState>): CipherState {
     sm: int(raw.sm, 0, sp * sq - 1, Math.min(d.sm, sp * sq - 1)),
     kp: int(raw.kp, 1, CAPTURED.n, d.kp),
     kd: int(raw.kd, 0, 99999, d.kd),
+    hp,
+    hg: int(raw.hg, 2, hp - 1, Math.min(d.hg, hp - 1)),
+    ha: int(raw.ha, 1, hp - 2, Math.min(d.ha, hp - 2)),
+    hb: int(raw.hb, 1, hp - 2, Math.min(d.hb, hp - 2)),
+    ox: int(raw.ox, 1, OVERHEARD.p - 1, d.ox),
   };
 }
 
@@ -86,6 +118,10 @@ export function cipherView(c: CipherState): CipherView {
     }
     case 'crack':
       return { tool: 'crack', factored: isFactor(c.kp), cracked: isFactor(c.kp) && unsealCaptured(c.kd) === CAPTURED_TEXT };
+    case 'dh':
+      return { tool: 'dh', p: c.hp, g: c.hg, a: c.ha, b: c.hb, order: multOrder(c.hg, c.hp) ?? 0, key: powMod(c.hg, c.ha * c.hb, c.hp) };
+    case 'spy':
+      return { tool: 'spy', found: overheardKey(c.ox) !== null };
   }
 }
 
@@ -117,6 +153,8 @@ const TOOLS: { id: Tool; name: string }[] = [
   { id: 'crt', name: 'Two clocks' },
   { id: 'seal', name: 'Royal seal' },
   { id: 'crack', name: 'Captured letter' },
+  { id: 'dh', name: 'Secret handshake' },
+  { id: 'spy', name: 'Overheard handshake' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -136,7 +174,23 @@ export function CipherControls({ c, set }: { c: CipherState; set: (p: Partial<Ci
 }
 
 export function CipherBench({ c, set }: { c: CipherState; set: (p: Partial<CipherState>) => void }) {
-  return <div className="lab-bench cipher-bench">{c.tool === 'ladder' ? <Ladder c={c} set={set} /> : c.tool === 'crt' ? <Clocks c={c} set={set} /> : c.tool === 'seal' ? <Seal c={c} set={set} /> : <Crack c={c} set={set} />}</div>;
+  return (
+    <div className="lab-bench cipher-bench">
+      {c.tool === 'ladder' ? (
+        <Ladder c={c} set={set} />
+      ) : c.tool === 'crt' ? (
+        <Clocks c={c} set={set} />
+      ) : c.tool === 'seal' ? (
+        <Seal c={c} set={set} />
+      ) : c.tool === 'crack' ? (
+        <Crack c={c} set={set} />
+      ) : c.tool === 'dh' ? (
+        <Handshake c={c} set={set} />
+      ) : (
+        <Overheard c={c} set={set} />
+      )}
+    </div>
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -465,6 +519,145 @@ function Crack({ c, set }: { c: CipherState; set: (p: Partial<CipherState>) => v
           hard.
         </p>
         {cracked && <p className="verdict yes">The Chaos was wrong to trust a small key.</p>}
+      </aside>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The secret handshake                                                 */
+/* ------------------------------------------------------------------ */
+
+function Handshake({ c, set }: { c: CipherState; set: (p: Partial<CipherState>) => void }) {
+  const { hp: p, hg: g, ha: a, hb: b } = c;
+  const A = powMod(g, a, p);
+  const B = powMod(g, b, p);
+  const keyA = powMod(B, a, p);
+  const keyB = powMod(A, b, p);
+  const ord = multOrder(g, p) ?? 0;
+  const gen = ord === p - 1;
+  const setP = (hp: number) => set({ hp, hg: Math.min(g, hp - 1), ha: Math.min(a, hp - 2), hb: Math.min(b, hp - 2) });
+
+  return (
+    <div className="lab-split">
+      <div>
+        <p className="story">Two envoys of the Crown must agree on a secret key, but every word they say carries across the square, where the Chaos is listening.</p>
+        <div className="cipher-row">
+          <label className="num-in">
+            clock p
+            <select value={p} onChange={(e) => setP(Number(e.target.value))}>
+              {HANDSHAKE_PRIMES.map((q) => (
+                <option key={q} value={q}>
+                  {q}
+                </option>
+              ))}
+            </select>
+          </label>
+          <NumIn label="base g" value={g} min={2} max={p - 1} onChange={(hg) => set({ hg })} />
+          <span className="muted">Both are shouted aloud.</span>
+        </div>
+        <div className="envoy-cards">
+          <section className="envoy-card">
+            <h4>The first envoy</h4>
+            <NumIn label="secret a" value={a} min={1} max={p - 2} onChange={(ha) => set({ ha })} />
+            <p>
+              shouts g<sup>a</sup> = {g}
+              {sup(a)} = <b>{A}</b>
+            </p>
+            <p>
+              hears {B}, and raises it to a: {B}
+              {sup(a)} = <b className="key">{keyA}</b>
+            </p>
+          </section>
+          <section className="envoy-card">
+            <h4>The second envoy</h4>
+            <NumIn label="secret b" value={b} min={1} max={p - 2} onChange={(hb) => set({ hb })} />
+            <p>
+              shouts g<sup>b</sup> = {g}
+              {sup(b)} = <b>{B}</b>
+            </p>
+            <p>
+              hears {A}, and raises it to b: {A}
+              {sup(b)} = <b className="key">{keyB}</b>
+            </p>
+          </section>
+        </div>
+        <p className="verdict yes">
+          Both envoys hold the key {keyA}, and it never crossed the square. The Chaos heard only p = {p}, g = {g}, {A} and {B}.
+        </p>
+      </div>
+
+      <aside className="lab-facts">
+        <h3 className="perm-big">The key: {keyA}</h3>
+        <h4>Why both agree</h4>
+        <p>
+          The first envoy computes (g<sup>b</sup>)<sup>a</sup>, the second (g<sup>a</sup>)<sup>b</sup>. Both are g<sup>ab</sup> = {g}
+          {sup(a * b)} = {keyA}.
+        </p>
+        <h4>How many keys?</h4>
+        <p className={`verdict ${gen ? 'yes' : 'no'}`}>
+          {gen
+            ? `g = ${g} is a generator: its powers reach all ${p - 1} non-zero values, so the key could be any of them.`
+            : `g = ${g} has order ${ord}: its powers reach only ${ord} of the ${p - 1} non-zero values, so the Chaos has only ${ord} keys to try.`}
+        </p>
+        <h4>Why the Chaos is stuck</h4>
+        <p className="muted">
+          To learn the key, the Chaos must find a from g<sup>a</sup>: the discrete logarithm. On a clock of {p} it can simply try every power. On a clock hundreds of digits long, no one knows a way that ends in a lifetime. This is the
+          Diffie–Hellman key exchange, which opens most secure connections on the internet.
+        </p>
+      </aside>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The overheard handshake                                              */
+/* ------------------------------------------------------------------ */
+
+function Overheard({ c, set }: { c: CipherState; set: (p: Partial<CipherState>) => void }) {
+  const { p, g, A, B } = OVERHEARD;
+  const x = c.ox;
+  const gx = powMod(g, x, p);
+  const key = overheardKey(x);
+  const which = gx === A ? 'first' : gx === B ? 'second' : null;
+
+  return (
+    <div className="lab-split">
+      <div>
+        <p className="story">
+          Your scouts overheard two envoys of the Chaos make a handshake in the open: p = {p}, g = {g}. The first shouted <b>{A}</b>, the second <b>{B}</b>. Then they sent a message with every letter moved along the alphabet by their key.
+        </p>
+        <p className="perm-big unsealed">{key !== null ? shiftText(OVERHEARD_CIPHER, -key) : OVERHEARD_CIPHER}</p>
+        <div className="cipher-row">
+          <NumIn label="guess a secret x" value={x} min={1} max={p - 1} onChange={(ox) => set({ ox })} />
+          <span className="cipher-eq">
+            {g}
+            {sup(x)} = <b>{gx}</b>
+          </span>
+        </div>
+        <p className="muted">
+          Every power of {g} on a clock of {p}. Press one to try it as the secret.
+        </p>
+        <div className="power-grid" role="group" aria-label={`The powers of ${g} on a clock of ${p}`}>
+          {Array.from({ length: p - 1 }, (_, i) => i + 1).map((k) => (
+            <button key={k} className={k === x ? 'on' : undefined} aria-pressed={k === x} onClick={() => set({ ox: k })} aria-label={`${g} to the ${k}: ${powMod(g, k, p)}`}>
+              <small>{k}</small>
+              {powMod(g, k, p)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <aside className="lab-facts">
+        <h3 className="perm-big">{key !== null ? 'The handshake is broken' : 'Listening'}</h3>
+        <ul className="seal-checks">
+          <li className={which ? 'ok' : 'bad'}>{which ? `${g}${sup(x)} = ${gx}: x = ${x} is the ${which} envoy’s secret.` : `${g}${sup(x)} = ${gx}, not ${A} or ${B}.`}</li>
+          <li className={key !== null ? 'ok' : 'bad'}>{key !== null ? `The key is ${which === 'first' ? B : A}${sup(x)} = ${key}.` : 'With a secret, the key follows: raise the other envoy’s number to it.'}</li>
+          <li className={key !== null ? 'ok' : 'bad'}>{key !== null ? `${key} = ${Math.floor(key / 26)} × 26 + ${key % 26}: each letter was moved ${key % 26} places.` : 'Then move every letter back by the key.'}</li>
+        </ul>
+        <h4>The lesson</h4>
+        <p className="muted">Here every power fits on one page, so the discrete logarithm is found by looking. Real handshakes use clocks so large that listing their powers would outlast the stars. Small keys, again, are no keys at all.</p>
+        {key !== null && shiftText(OVERHEARD_CIPHER, -key) === OVERHEARD_TEXT && <p className="verdict yes">The Chaos’s message is read. Send riders to the gate.</p>}
       </aside>
     </div>
   );

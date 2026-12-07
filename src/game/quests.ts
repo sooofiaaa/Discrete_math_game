@@ -79,7 +79,9 @@ export type CipherView =
   | { tool: 'ladder'; base: number; mod: number; target: number; e: number; steps: number; value: number }
   | { tool: 'crt'; m1: number; m2: number; r1: number; r2: number; x: number | null }
   | { tool: 'seal'; p: number; q: number; e: number; d: number; n: number; roundTrips: number }
-  | { tool: 'crack'; factored: boolean; cracked: boolean };
+  | { tool: 'crack'; factored: boolean; cracked: boolean }
+  | { tool: 'dh'; p: number; g: number; a: number; b: number; order: number; key: number }
+  | { tool: 'spy'; found: boolean };
 
 /** What is on the Ring Lab's bench: the tables of ℤₙ with one element picked, an equation a × x = c, or a tool of the cipher bench. */
 export interface RingLabView {
@@ -562,6 +564,36 @@ export const QUESTS: QuestDef[] = [
     ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === v.cipher.target && v.cipher.target === v.cipher.mod - 1 && isFermatLiar(v.cipher.base, v.cipher.mod),
     hint: 'Try n = 341 = 11 × 31 with base 2, climbing to the exponent 340. Or a small one: n = 15 with base 4.',
     concept: 'fast-powers',
+  },
+  {
+    id: 'side-secret-handshake',
+    kind: 'side',
+    title: 'The Secret Handshake',
+    objective: 'On the Ring Lab’s cipher bench, let two envoys agree on a key over a clock of at least 23, with a base g that is a generator and secrets of at least 2.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    ringCheck: (v) => v.cipher?.tool === 'dh' && v.cipher.p >= 23 && v.cipher.order === v.cipher.p - 1 && v.cipher.a >= 2 && v.cipher.b >= 2,
+    hint: 'A generator’s powers reach every non-zero value. On a clock of 23, 2 stops after 11 steps, but 5 goes all the way round.',
+    concept: 'diffie-hellman',
+  },
+  {
+    id: 'side-overheard-handshake',
+    kind: 'side',
+    title: 'The Overheard Handshake',
+    objective: 'Find a secret of the Chaos’s envoys from the numbers they shouted, rebuild their key, and read their message.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    ringCheck: (v) => v.cipher?.tool === 'spy' && v.cipher.found,
+    hint: 'Look for 59 or 79 among the powers of 2 on the clock of 101. Its exponent is a secret.',
+    concept: 'diffie-hellman',
+  },
+  {
+    id: 'disc-weak-handshake',
+    kind: 'discovery',
+    title: 'A Weak Handshake',
+    objective: 'Choose a clock of at least 11 and a base g whose powers reach at most four values, so the Chaos has only a handful of keys to try.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    ringCheck: (v) => v.cipher?.tool === 'dh' && v.cipher.p >= 11 && v.cipher.order >= 1 && v.cipher.order <= 4,
+    hint: 'p − 1 = −1 always has order 2. Or, on a clock of 13, try 5: 5² = 25 leaves 12.',
+    concept: 'diffie-hellman',
   },
   {
     id: 'side-short-turn',

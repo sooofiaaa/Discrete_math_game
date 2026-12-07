@@ -1,12 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { cipherView, CIPHER_DEFAULT, sanitizeCipher, type CipherState } from '../components/CipherBench';
-import { CAPTURED, CAPTURED_CIPHER, CAPTURED_TEXT, crtSolutions, fewestSteps, isFermatLiar, isPrime, ladderExponents, roundTrips, totient, unsealCaptured } from '../math/cipher';
+import {
+  CAPTURED,
+  CAPTURED_CIPHER,
+  CAPTURED_TEXT,
+  crtSolutions,
+  OVERHEARD,
+  OVERHEARD_CIPHER,
+  OVERHEARD_KEY,
+  OVERHEARD_TEXT,
+  overheardKey,
+  shiftText,
+  fewestSteps,
+  isFermatLiar,
+  isPrime,
+  ladderExponents,
+  roundTrips,
+  totient,
+  unsealCaptured,
+} from '../math/cipher';
 import { powMod } from '../math/ring';
 import { questById, type RingLabView } from './quests';
 
 const on = (p: Partial<CipherState>): RingLabView => ({ bench: 'cipher', n: 6, a: 2, c: null, cipher: cipherView({ ...CIPHER_DEFAULT, ...p }) });
 const check = (id: string, v: RingLabView) => questById(id).ringCheck!(v);
-const IDS = ['side-quick-ladder', 'side-two-clocks', 'side-royal-seal', 'side-cracked-seal', 'disc-colliding-clocks', 'disc-lying-witness'];
+const IDS = ['side-quick-ladder', 'side-two-clocks', 'side-royal-seal', 'side-cracked-seal', 'disc-colliding-clocks', 'disc-lying-witness', 'side-secret-handshake', 'side-overheard-handshake', 'disc-weak-handshake'];
 
 describe('cipher helpers', () => {
   it('computes powers fast and correctly', () => {
@@ -48,7 +66,7 @@ describe('cipher helpers', () => {
 
 describe('cipher quests', () => {
   it('starts with none solved, on every tool', () => {
-    for (const tool of ['ladder', 'crt', 'seal', 'crack'] as const) for (const id of IDS) expect(check(id, on({ tool }))).toBe(false);
+    for (const tool of ['ladder', 'crt', 'seal', 'crack', 'dh', 'spy'] as const) for (const id of IDS) expect(check(id, on({ tool }))).toBe(false);
   });
   it('the quick ladder', () => {
     expect(check('side-quick-ladder', on({ lops: 'SMSSSMSS' }))).toBe(true);
@@ -82,8 +100,31 @@ describe('cipher quests', () => {
     expect(check('disc-lying-witness', on({ lb: 2, ln: 15, lk: 14, lops: 'SMSMS' }))).toBe(false);
     expect(check('disc-lying-witness', on({ lb: 4, ln: 15, lk: 14, lops: 'SMSM' }))).toBe(false); // not at the top yet
   });
+  it('the secret handshake', () => {
+    expect(check('side-secret-handshake', on({ tool: 'dh', hp: 23, hg: 5, ha: 6, hb: 15 }))).toBe(true);
+    expect(cipherView({ ...CIPHER_DEFAULT, tool: 'dh', hp: 23, hg: 5, ha: 6, hb: 15 })).toMatchObject({ key: 2, order: 22 });
+    expect(check('side-secret-handshake', on({ tool: 'dh', hp: 23, hg: 2, ha: 6, hb: 15 }))).toBe(false); // 2 has order 11
+    expect(check('side-secret-handshake', on({ tool: 'dh', hp: 19, hg: 2, ha: 6, hb: 15 }))).toBe(false); // the clock is too small
+    expect(check('side-secret-handshake', on({ tool: 'dh', hp: 23, hg: 5, ha: 1, hb: 15 }))).toBe(false);
+    expect(check('disc-weak-handshake', on({ tool: 'dh', hp: 13, hg: 5 }))).toBe(true); // order 4
+    expect(check('disc-weak-handshake', on({ tool: 'dh', hp: 23, hg: 22 }))).toBe(true); // −1 has order 2
+    expect(check('disc-weak-handshake', on({ tool: 'dh', hp: 13, hg: 3 }))).toBe(true); // order 3
+    expect(check('disc-weak-handshake', on({ tool: 'dh', hp: 13, hg: 2 }))).toBe(false); // a generator
+  });
+  it('the overheard handshake', () => {
+    expect(OVERHEARD).toEqual({ p: 101, g: 2, A: 59, B: 79 });
+    expect(OVERHEARD_KEY).toBe(37);
+    expect(overheardKey(29)).toBe(37);
+    expect(overheardKey(64)).toBe(37);
+    expect(overheardKey(30)).toBeNull();
+    expect(shiftText(OVERHEARD_CIPHER, -37)).toBe(OVERHEARD_TEXT);
+    expect(check('side-overheard-handshake', on({ tool: 'spy', ox: 29 }))).toBe(true);
+    expect(check('side-overheard-handshake', on({ tool: 'spy', ox: 64 }))).toBe(true);
+  });
   it('repairs a broken saved bench', () => {
     expect(sanitizeCipher({})).toEqual(CIPHER_DEFAULT);
     expect(sanitizeCipher({ tool: 'nope' as never, lops: 'SSSSSSSSSSSS', sp: 4, cm1: 40 })).toMatchObject({ tool: 'ladder', lops: '', sp: 5, cm1: 3 });
+    expect(sanitizeCipher({ tool: 'dh', hp: 11, hg: 30, ha: 10, hb: 9 })).toMatchObject({ tool: 'dh', hp: 11, hg: 2, ha: 6, hb: 9 });
+    expect(sanitizeCipher({ hp: 12 }).hp).toBe(23);
   });
 });

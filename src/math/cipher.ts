@@ -62,3 +62,22 @@ export const codeLetter = (m: number) => (m === 27 ? ' ' : m >= 1 && m <= 26 ? S
 export const CAPTURED_CIPHER = [...CAPTURED_TEXT].map((ch) => powMod(letterCode(ch), CAPTURED.e, CAPTURED.n));
 /** Unseal the captured letter with a guessed d. */
 export const unsealCaptured = (d: number) => CAPTURED_CIPHER.map((c) => codeLetter(powMod(c, d, CAPTURED.n))).join('');
+
+/* ------------------------------------------------------------------ */
+/* The secret handshake: Diffie–Hellman                                */
+/* ------------------------------------------------------------------ */
+
+/** The primes the handshake offers as its public clock. */
+export const HANDSHAKE_PRIMES = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101];
+
+/** Shift each letter k places along the alphabet, leaving spaces. */
+export const shiftText = (text: string, k: number) => [...text].map((ch) => (ch === ' ' ? ' ' : String.fromCharCode(65 + mod(ch.charCodeAt(0) - 65 + k, 26)))).join('');
+
+/** A handshake the Chaos's envoys made in the open. Their secrets, 29 and 64, are not shown to the player. */
+export const OVERHEARD = { p: 101, g: 2, A: powMod(2, 29, 101), B: powMod(2, 64, 101) };
+export const OVERHEARD_KEY = powMod(OVERHEARD.B, 29, 101);
+export const OVERHEARD_TEXT = 'THE GATE OPENS AT DAWN';
+/** The message, each letter shifted by the shared key (counted round 26). */
+export const OVERHEARD_CIPHER = shiftText(OVERHEARD_TEXT, OVERHEARD_KEY);
+/** A guessed secret x unlocks the key when gˣ is one of the two values sent. */
+export const overheardKey = (x: number) => (powMod(OVERHEARD.g, x, OVERHEARD.p) === OVERHEARD.A ? powMod(OVERHEARD.B, x, OVERHEARD.p) : powMod(OVERHEARD.g, x, OVERHEARD.p) === OVERHEARD.B ? powMod(OVERHEARD.A, x, OVERHEARD.p) : null);

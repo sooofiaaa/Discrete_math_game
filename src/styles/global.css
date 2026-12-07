@@ -3561,3 +3561,57 @@ svg [tabindex]:focus-visible {
   border-bottom: 0;
   padding-bottom: 4px;
 }
+
+/* The cipher bench's handshakes */
+.envoy-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.envoy-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(143, 106, 44, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 250, 235, 0.55);
+}
+.envoy-card h4 {
+  margin: 0 0 8px;
+}
+.envoy-card p {
+  margin: 8px 0 0;
+}
+.envoy-card .key {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #f3d27a;
+}
+.power-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 3px;
+  margin: 6px 0 0;
+}
+.power-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: inherit;
+  border: 1px solid rgba(143, 106, 44, 0.35);
+  border-radius: 4px;
+  background: rgba(255, 250, 235, 0.7);
+  cursor: pointer;
+}
+.power-grid button small {
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.power-grid button.on {
+  background: #f3d27a;
+  border-color: var(--gold-deep);
+}
