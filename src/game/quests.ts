@@ -13,6 +13,7 @@ import {
 import type { GroupRule } from '../math/group';
 import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
 import { isFermatLiar } from '../math/cipher';
+import { isPow2 } from '../math/code';
 import { isFieldRule, qorder, qzeroPartners } from '../math/field';
 import { isIdempotent, isNilpotent, mul, multOrder, solutions } from '../math/ring';
 import type { LevelId } from './content';
@@ -44,6 +45,8 @@ export interface QuestDef {
   ringCheck?: (v: RingLabView) => boolean;
   /** …or when the Field Lab's bench does. */
   fieldCheck?: (v: FieldLabView) => boolean;
+  /** …or when the Code Lab's bench does. */
+  codeCheck?: (v: CodeLabView) => boolean;
   hint?: string;
   /** The Royal Codex entry that explains the idea behind the quest. */
   concept?: string;
@@ -126,14 +129,30 @@ export interface FieldLabView {
   poly?: PolyView;
 }
 
-export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field';
-export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab' };
+/** What is on the Code Lab's Hamming bench. */
+export interface CodeLabView {
+  bench: 'hamming';
+  /** 7 lanterns with 3 checks, or 15 with 4. */
+  len: 7 | 15;
+  msg: number[];
+  /** The lanterns the storm flipped, in order. */
+  flips: number[];
+  /** The odd checks added up: the lantern the tower would mend, or 0. */
+  syndrome: number;
+  /** Whether mending gives back the word that was sent. */
+  mendedRight: boolean;
+}
+
+export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field' | 'code';
+export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab', code: 'Code Lab' };
 
 const ruleOf = (v: FieldLabView) => (v.bench === 'rule' && v.s !== null && v.t !== null ? (v.u != null ? { p: v.p, s: v.s, t: v.t, u: v.u } : { p: v.p, s: v.s, t: v.t }) : null);
 
 /** The lab a side or discovery quest is built in, and the region that opens it. */
 export const labOf = (q: QuestDef): { tab: LabTab; region: RegionId } | null =>
-  q.fieldCheck
+  q.codeCheck
+    ? { tab: 'code', region: 'codeholm' }
+    : q.fieldCheck
     ? { tab: 'field', region: 'fieldlands' }
     : q.ringCheck
     ? { tab: 'ring', region: 'ringheim' }
@@ -767,6 +786,46 @@ export const QUESTS: QuestDef[] = [
     fieldCheck: (v) => v.poly?.tool === 'realms' && v.poly.realms.some((r) => r.dream),
     hint: 'Try x³ + 1 over 𝔽₃, or x⁵ + 2 over 𝔽₅.',
     concept: 'irreducibles',
+  },
+  {
+    id: 'side-checks-point',
+    kind: 'side',
+    title: 'The Checks Point the Way',
+    objective: 'On the Code Lab’s Hamming bench, let the storm flip one message lantern of the seven-lantern tower, and watch the odd checks add up to its number.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    codeCheck: (v) => v.len === 7 && v.flips.length === 1 && !isPow2(v.flips[0]) && v.syndrome === v.flips[0],
+    hint: 'The plain lanterns are 3, 5, 6 and 7. Press one of them in the Arrived row.',
+    concept: 'hamming-code',
+  },
+  {
+    id: 'disc-two-flips-fool',
+    kind: 'discovery',
+    title: 'Two Flips Fool the Tower',
+    objective: 'Let the storm flip two lanterns of the same signal. Where do the checks point, and what does mending do?',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.flips.length === 2 && v.syndrome !== 0 && !v.mendedRight,
+    hint: 'Each flip turns its own checks odd; a check that both flips touch turns odd twice, and is even again.',
+    concept: 'hamming-code',
+  },
+  {
+    id: 'disc-silent-storm',
+    kind: 'discovery',
+    title: 'The Silent Storm',
+    objective: 'Flip lanterns so that every check stays even, yet the message changes: turn one codeword into another.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    codeCheck: (v) => v.flips.length > 0 && v.syndrome === 0,
+    hint: 'The checks add up the numbers of the flipped lanterns in binary, without carrying. Which three numbers cancel out? Try 1, 2 and 3.',
+    concept: 'hamming-distance',
+  },
+  {
+    id: 'side-fifteen-lanterns',
+    kind: 'side',
+    title: 'The Fifteen-Lantern Tower',
+    objective: 'Switch the bench to fifteen lanterns, write a message of eleven, and let the storm flip a message lantern that check 8 watches. Watch four checks find it.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    codeCheck: (v) => v.len === 15 && v.flips.length === 1 && !isPow2(v.flips[0]) && (v.flips[0] & 8) !== 0 && v.mendedRight,
+    hint: 'Check 8 watches lanterns 8 to 15. Any of them except 8 itself carries the message.',
+    concept: 'hamming-code',
   },
 ];
 

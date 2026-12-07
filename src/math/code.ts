@@ -50,25 +50,41 @@ export const corrects = (d: number) => Math.floor((d - 1) / 2);
 /* The Hamming code: seven lanterns, four for the message, three checks */
 /* ------------------------------------------------------------------ */
 
+export const isPow2 = (n: number) => n > 0 && (n & (n - 1)) === 0;
+/** The checks of a Hamming code of length 7 or 15: the powers of 2 up to its length. */
+export const checksOf = (len: number) => [1, 2, 4, 8].filter((c) => c <= len);
+/** The lanterns that carry the message: every number up to the length that is not a power of 2. */
+export const dataOf = (len: number) => Array.from({ length: len }, (_, i) => i + 1).filter((n) => !isPow2(n));
+
 /** The checks are numbered 1, 2 and 4. Check c watches the lanterns whose number (1 … 7) has c in its binary writing. */
-export const HAMMING_CHECKS = [1, 2, 4];
+export const HAMMING_CHECKS = checksOf(7);
 /** The lanterns that carry the message, highest place first. */
-export const HAMMING_DATA = [3, 5, 6, 7];
-export const watchedBy = (check: number) => [1, 2, 3, 4, 5, 6, 7].filter((n) => n & check);
+export const HAMMING_DATA = dataOf(7);
+export const watchedBy = (check: number, len = 7) => Array.from({ length: len }, (_, i) => i + 1).filter((n) => n & check);
 
 /** The number of lit lanterns check c sees in a word (lantern n is word[n − 1]). */
-export const checkCount = (word: Bits, check: number) => watchedBy(check).reduce((a, n) => a + word[n - 1], 0);
+export const checkCount = (word: Bits, check: number) => watchedBy(check, word.length).reduce((a, n) => a + word[n - 1], 0);
 
 /** The checks that fail, added up: the number of the flipped lantern, or 0 if every check passes. */
-export const syndrome = (word: Bits) => HAMMING_CHECKS.reduce((s, c) => s + (checkCount(word, c) % 2 ? c : 0), 0);
+export const syndrome = (word: Bits) => checksOf(word.length).reduce((s, c) => s + (checkCount(word, c) % 2 ? c : 0), 0);
 
-/** A number from 0 to 15 written on the four message lanterns, with the three check lanterns set so every check is even. */
-export const hammingEncode = (n: number): Bits => {
-  const word = Array(7).fill(0);
-  HAMMING_DATA.forEach((pos, i) => (word[pos - 1] = (n >> (3 - i)) & 1));
-  HAMMING_CHECKS.forEach((c) => (word[c - 1] = checkCount(word, c) % 2));
+/** Message bits written on the message lanterns of a word of length 7 or 15, with every check lantern set so its check is even. */
+export const hammingEncodeBits = (msg: Bits, len: number): Bits => {
+  const word = Array(len).fill(0);
+  dataOf(len).forEach((pos, i) => (word[pos - 1] = msg[i] ?? 0));
+  checksOf(len).forEach((c) => (word[c - 1] = checkCount(word, c) % 2));
   return word;
 };
 
+/** The message bits a word carries. */
+export const hammingMessage = (word: Bits) => dataOf(word.length).map((pos) => word[pos - 1]);
+
+/** A number from 0 to 15 written on the four message lanterns, with the three check lanterns set so every check is even. */
+export const hammingEncode = (n: number): Bits =>
+  hammingEncodeBits(
+    [3, 2, 1, 0].map((k) => (n >> k) & 1),
+    7,
+  );
+
 /** The number the message lanterns spell. */
-export const hammingValue = (word: Bits) => HAMMING_DATA.reduce((v, pos) => v * 2 + word[pos - 1], 0);
+export const hammingValue = (word: Bits) => hammingMessage(word).reduce((v, b) => v * 2 + b, 0);

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { hammingView } from '../components/CodeLab';
+import { checksOf, dataOf } from '../math/code';
+import { labOf, questById, type CodeLabView } from './quests';
+
+const view = (len: 7 | 15, msg: number[], flips: number[]): CodeLabView => {
+  const h = hammingView(len, msg, flips);
+  return { bench: 'hamming', len, msg, flips: [...flips].sort((a, b) => a - b), syndrome: h.syndrome, mendedRight: h.right };
+};
+const check = (id: string, v: CodeLabView) => questById(id).codeCheck!(v);
+const M7 = [1, 0, 1, 1];
+const M15 = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0];
+
+describe('the Code Lab', () => {
+  it('opens with Codeholm', () => {
+    expect(labOf(questById('side-checks-point'))).toEqual({ tab: 'code', region: 'codeholm' });
+    expect(dataOf(15)).toHaveLength(11);
+    expect(checksOf(15)).toEqual([1, 2, 4, 8]);
+  });
+
+  it('solves no quest from the start', () => {
+    for (const id of ['side-checks-point', 'disc-two-flips-fool', 'disc-silent-storm', 'side-fifteen-lanterns']) expect(check(id, view(7, M7, []))).toBe(false);
+  });
+
+  it('mends any single flip, on either tower', () => {
+    for (const len of [7, 15] as const)
+      for (let n = 1; n <= len; n++) {
+        const h = hammingView(len, len === 7 ? M7 : M15, [n]);
+        expect(h.syndrome).toBe(n);
+        expect(h.right).toBe(true);
+      }
+  });
+
+  it('checks each quest', () => {
+    expect(check('side-checks-point', view(7, M7, [6]))).toBe(true);
+    expect(check('side-checks-point', view(7, M7, [4]))).toBe(false); // a check lantern
+    expect(check('side-checks-point', view(15, M15, [6]))).toBe(false);
+    expect(check('disc-two-flips-fool', view(7, M7, [3, 5]))).toBe(true);
+    expect(view(7, M7, [3, 5]).syndrome).toBe(6);
+    expect(check('disc-two-flips-fool', view(7, M7, [3]))).toBe(false);
+    expect(check('disc-silent-storm', view(7, M7, [1, 2, 3]))).toBe(true);
+    expect(check('disc-silent-storm', view(7, M7, [1, 2]))).toBe(false);
+    expect(check('side-fifteen-lanterns', view(15, M15, [13]))).toBe(true);
+    expect(check('side-fifteen-lanterns', view(15, M15, [8]))).toBe(false); // check 8's own lantern
+    expect(check('side-fifteen-lanterns', view(15, M15, [6]))).toBe(false); // check 8 does not watch it
+  });
+});

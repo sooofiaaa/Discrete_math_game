@@ -3615,3 +3615,32 @@ svg [tabindex]:focus-visible {
   background: #f3d27a;
   border-color: var(--gold-deep);
 }
+
+/* The Code Lab */
+.code-lab .code-split {
+  display: grid;
+  gap: 16px;
+}
+.code-lab .code-board {
+  width: 100%;
+  max-width: 980px;
+  height: auto;
+  display: block;
+  background: rgba(255, 250, 238, 0.55);
+  border: 1px solid #d6c39c;
+  border-radius: 10px;
+}
+.code-lab .lab-facts-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin: 10px 0;
+}
+.code-lab .lab-facts-list dt {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.code-lab .lab-facts-list dd {
+  margin: 0;
+}
