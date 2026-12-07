@@ -43,3 +43,33 @@ export const isDomain = (n: number) => n > 1 && zeroDivisors(n).length === 0;
 
 /** Does a × (b + c) equal a × b + a × c for every a, b, c in ℤₙ? (It always does; the challenge checks it.) */
 export const distributes = (n: number) => elements(n).every((a) => elements(n).every((b) => elements(n).every((c) => mul(a, add(b, c, n), n) === add(mul(a, b, n), mul(a, c, n), n))));
+
+/** Euler's φ(n): how many units ℤₙ has. */
+export const phi = (n: number) => units(n).length;
+
+/** a, a², a³, … in ℤₙ, up to the first power that repeats an earlier one. */
+export const powersOf = (a: number, n: number) => {
+  const out: number[] = [];
+  let x = mod(a, n);
+  while (!out.includes(x)) {
+    out.push(x);
+    x = mul(x, a, n);
+  }
+  return out;
+};
+
+/** The least k ≥ 1 with aᵏ = 1, for a unit a; null otherwise. */
+export const multOrder = (a: number, n: number) => {
+  if (!isUnit(a, n)) return null;
+  const i = powersOf(a, n).indexOf(mod(1, n));
+  return i === -1 ? null : i + 1;
+};
+
+/** a ≠ 0, yet some power of a is 0. */
+export const isNilpotent = (a: number, n: number) => mod(a, n) !== 0 && powersOf(a, n).includes(0);
+
+/** a × a = a. */
+export const isIdempotent = (a: number, n: number) => mul(a, a, n) === mod(a, n);
+
+/** Every x in ℤₙ with a × x = c. */
+export const solutions = (a: number, c: number, n: number) => elements(n).filter((x) => mul(a, x, n) === mod(c, n));
