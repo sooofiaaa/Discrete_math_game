@@ -833,6 +833,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['c2-distance'],
     figures: [],
   },
+  {
+    id: 'hamming-code',
+    title: 'The Hamming Code',
+    region: 'codeholm',
+    intuition:
+      'Number seven lanterns 1 to 7 and give the tower three checks, numbered 1, 2 and 4. Each check watches the lanterns whose number uses it when written as a sum of 1, 2 and 4. If one lantern flips, the checks that turn odd add up to its number, so the keeper knows exactly which lantern to mend.',
+    definition:
+      'The Hamming code of length 7 sends 4 message bits in positions 3, 5, 6 and 7 and 3 check bits in positions 1, 2 and 4. Check c is set so that the bits in the positions whose binary writing contains c add up to 0 in 𝔽₂. The syndrome of a received word is the sum of the failing checks; it is 0 for a codeword and equals the position of the error when one bit has flipped.',
+    example:
+      'Berth 11 is 1011 in binary, written on lanterns 3, 5, 6 and 7 as 1, 0, 1, 1. Check 1 sees lanterns 3, 5, 7: 1 + 0 + 1, even, so lantern 1 stays dark. Check 2 sees 3, 6, 7: three lit, so lantern 2 is lit. Check 4 sees 5, 6, 7: two lit, so lantern 4 stays dark. The signal is 0110011. If lantern 6 flips, checks 2 and 4 turn odd, and 2 + 4 = 6.',
+    theorem: {
+      name: 'The Hamming code is perfect',
+      statement: 'The Hamming code has 16 codewords of length 7 and minimum distance 3. Every one of the 2⁷ = 128 words of length 7 is a codeword or lies at distance 1 from exactly one codeword.',
+      why: 'A flip at position n changes exactly the checks in the binary writing of n, so different single flips give different syndromes, and none gives 0: two codewords cannot be one or two flips apart. Each codeword and its 7 neighbours make 8 words, and 16 × 8 = 128, so these groups fill every word without overlapping.',
+    },
+    mistakes: [
+      'Thinking a check lantern cannot flip: if it does, only its own check turns odd, and the keeper mends the check lantern while the message was right.',
+      'Mending after two flips: the odd checks then point at a third lantern, and the mend adds a third error.',
+      'Forgetting that the check lanterns count in their own circle: each check wants the whole circle even, its gold-rimmed lantern included.',
+    ],
+    seenIn: ['c3-tower'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

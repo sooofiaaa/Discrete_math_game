@@ -270,11 +270,10 @@ export const LEVELS: LevelDef[] = [
     order: 3,
     title: 'The Seven-Lantern Tower',
     questTitle: 'Find and Mend the Flipped Lantern',
-    concept: 'parity-check',
+    concept: 'hamming-code',
     requires: 'c2-distance',
     building: 'hamming-tower',
     reward: { gold: 320, knowledge: 160, xp: 640, prosperity: 20 },
-    ready: false,
   },
   {
     id: 'c4-chart',

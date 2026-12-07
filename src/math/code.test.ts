@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bitsLetter, closestPair, corrects, detects, distance, nearest, flip, letterBits, parityBit, parityOk, weight, withParity } from './code';
+import { bitsLetter, checkCount, closestPair, hammingEncode, hammingValue, syndrome, corrects, detects, distance, nearest, flip, letterBits, parityBit, parityOk, weight, withParity } from './code';
 
 describe('codes over 𝔽₂', () => {
   it('reads and writes the signal book', () => {
@@ -99,5 +99,40 @@ describe('The Distance Between Words', () => {
           expect(all.some((w) => closestPair([...book, w]).d >= NEEDED)).toBe(false);
         }
     expect(books).toBeGreaterThan(0);
+  });
+});
+
+describe('the Hamming code', () => {
+  it('encodes, finds any single flip, and is perfect', () => {
+    expect(hammingEncode(11)).toEqual([0, 1, 1, 0, 0, 1, 1]);
+    const words = Array.from({ length: 16 }, (_, n) => hammingEncode(n));
+    words.forEach((w, n) => {
+      expect(syndrome(w)).toBe(0);
+      expect(hammingValue(w)).toBe(n);
+      for (let k = 1; k <= 7; k++) expect(syndrome(flip(w, k - 1))).toBe(k);
+    });
+    expect(closestPair(words).d).toBe(3);
+    // Every one of the 128 rows is a codeword or one flip from exactly one.
+    for (let r = 0; r < 128; r++) {
+      const row = Array.from({ length: 7 }, (_, k) => (r >> (6 - k)) & 1);
+      expect(words.filter((w) => distance(w, row) <= 1)).toHaveLength(1);
+    }
+  });
+});
+
+describe('The Seven-Lantern Tower', () => {
+  it('quotes the right numbers', async () => {
+    const { OUTGOING, SHIPS, PREDICTED, RIDDLE_FLIPS, arrived } = await import('../levels/codeholm/Tower');
+    // Hint 3: berth 11 lights only check lantern 2; berth 6 lights 1 and 2.
+    const lit = (n: number) => [1, 2, 4].filter((c) => hammingEncode(n)[c - 1]);
+    expect(OUTGOING.map(lit)).toEqual([[2], [1, 2]]);
+    expect(SHIPS.map((_, i) => syndrome(arrived(i)))).toEqual([6, 1, 0, 7]);
+    expect(SHIPS.map((s, i) => hammingValue(flip(arrived(i), ...(s.flipped ? [s.flipped - 1] : []))))).toEqual(SHIPS.map((s) => s.berth));
+    expect(2 ** PREDICTED).toBe(8);
+    // The riddle: flipping 3 and 5 points at lantern 6.
+    expect(syndrome(flip(hammingEncode(0), ...RIDDLE_FLIPS.map((n) => n - 1)))).toBe(6);
+    // The Codex example: berth 11 with lantern 6 flipped fails checks 2 and 4.
+    const struck = flip(hammingEncode(11), 5);
+    expect([1, 2, 4].filter((c) => checkCount(struck, c) % 2)).toEqual([2, 4]);
   });
 });

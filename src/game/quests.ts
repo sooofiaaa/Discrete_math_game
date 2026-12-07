@@ -325,6 +325,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-tower',
+    kind: 'main',
+    title: 'Find and Mend the Flipped Lantern',
+    objective: 'Set the three check lanterns of each berth the tower sends, then mend every struck signal by finding the one lantern inside exactly the odd circles.',
+    level: 'c3-tower',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

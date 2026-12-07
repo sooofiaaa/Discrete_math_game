@@ -45,3 +45,30 @@ export const nearest = (word: Bits, code: Bits[]) => code.reduce((best, c, i) =>
 /** A code of minimum distance d catches every error of up to d − 1 flips, and mends every error of up to ⌊(d − 1)/2⌋. */
 export const detects = (d: number) => d - 1;
 export const corrects = (d: number) => Math.floor((d - 1) / 2);
+
+/* ------------------------------------------------------------------ */
+/* The Hamming code: seven lanterns, four for the message, three checks */
+/* ------------------------------------------------------------------ */
+
+/** The checks are numbered 1, 2 and 4. Check c watches the lanterns whose number (1 … 7) has c in its binary writing. */
+export const HAMMING_CHECKS = [1, 2, 4];
+/** The lanterns that carry the message, highest place first. */
+export const HAMMING_DATA = [3, 5, 6, 7];
+export const watchedBy = (check: number) => [1, 2, 3, 4, 5, 6, 7].filter((n) => n & check);
+
+/** The number of lit lanterns check c sees in a word (lantern n is word[n − 1]). */
+export const checkCount = (word: Bits, check: number) => watchedBy(check).reduce((a, n) => a + word[n - 1], 0);
+
+/** The checks that fail, added up: the number of the flipped lantern, or 0 if every check passes. */
+export const syndrome = (word: Bits) => HAMMING_CHECKS.reduce((s, c) => s + (checkCount(word, c) % 2 ? c : 0), 0);
+
+/** A number from 0 to 15 written on the four message lanterns, with the three check lanterns set so every check is even. */
+export const hammingEncode = (n: number): Bits => {
+  const word = Array(7).fill(0);
+  HAMMING_DATA.forEach((pos, i) => (word[pos - 1] = (n >> (3 - i)) & 1));
+  HAMMING_CHECKS.forEach((c) => (word[c - 1] = checkCount(word, c) % 2));
+  return word;
+};
+
+/** The number the message lanterns spell. */
+export const hammingValue = (word: Bits) => HAMMING_DATA.reduce((v, pos) => v * 2 + word[pos - 1], 0);

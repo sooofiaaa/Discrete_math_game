@@ -12,6 +12,7 @@ import { cauldron } from './ringheim/Cauldron';
 import { flasks } from './ringheim/Flasks';
 import { lanterns } from './codeholm/Lanterns';
 import { distanceLevel } from './codeholm/Distance';
+import { tower } from './codeholm/Tower';
 import { crystals } from './fieldlands/Crystals';
 import { mirror } from './fieldlands/Mirror';
 import { prism } from './fieldlands/Prism';
@@ -47,4 +48,5 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'f4-spire': spire,
   'c1-lanterns': lanterns,
   'c2-distance': distanceLevel,
+  'c3-tower': tower,
 };
