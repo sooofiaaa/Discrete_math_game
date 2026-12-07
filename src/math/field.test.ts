@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDomain, mul, inverseOf, multOrder, powMod } from './ring';
+import { gcd, isDomain, mul, inverseOf, multOrder, phi, powMod } from './ring';
 
 describe('The Sleeping Crystals', () => {
   it('quotes the right numbers', async () => {
@@ -62,5 +62,34 @@ describe('The Mirror of Powers', () => {
       expect(powMod(a, 17, 17)).toBe(a);
     }
     expect(sup(12)).toBe('¹²');
+  });
+});
+
+describe('The Turning Prism', () => {
+  it('quotes the right numbers', async () => {
+    const { ELEVEN, THIRTEEN, BRIGHT13, brightTurns, cycle } = await import('../levels/fieldlands/Prism');
+    // The prediction and hint 3: four bright turns of eleven.
+    expect(brightTurns(ELEVEN)).toEqual([2, 6, 7, 8]);
+    expect(phi(10)).toBe(4);
+    // The other orders are 1, 2 and 5, all dividing 10.
+    expect([...new Set([1, 3, 4, 5, 9, 10].map((g) => multOrder(g, ELEVEN)))].sort()).toEqual([1, 2, 5]);
+    expect(cycle(2, ELEVEN)).toEqual([2, 4, 8, 5, 10, 9, 7, 3, 6, 1]);
+    expect(cycle(3, ELEVEN)).toEqual([3, 9, 5, 4, 1]);
+    // Discovery: the bright turns of eleven are 2¹, 2³, 2⁷, 2⁹.
+    expect([1, 3, 7, 9].map((k) => powMod(2, k, ELEVEN))).toEqual([2, 8, 7, 6]);
+    // The prism of thirteen: reasoning gives exactly the generators.
+    expect(BRIGHT13).toEqual([2, 6, 11, 7]);
+    expect([...BRIGHT13].sort((a, b) => a - b)).toEqual(brightTurns(THIRTEEN));
+    expect(phi(12)).toBe(4);
+    // A wrong mark lights 12 / gcd(k, 12) faces.
+    for (let k = 1; k < 12; k++) expect(multOrder(powMod(2, k, 13), 13)).toBe(12 / gcd(k, 12));
+    // Exam: in 𝔽₇, 3 is a generator and 3⁵ = 5 is the other one.
+    expect(brightTurns(7)).toEqual([3, 5]);
+    expect(powMod(3, 5, 7)).toBe(5);
+    expect(cycle(5, 7)).toEqual([5, 4, 6, 2, 3, 1]);
+    // Riddle: 𝔽₁₇ has φ(16) = 8 generators. Codex: 2 is not a generator of 𝔽₇.
+    expect(brightTurns(17).length).toBe(8);
+    expect(multOrder(2, 7)).toBe(3);
+    expect(multOrder(10, 11)).toBe(2);
   });
 });

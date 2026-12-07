@@ -241,6 +241,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-prism',
+    kind: 'main',
+    title: 'Find a Turn That Lights Every Face',
+    objective: 'Turn the prism of eleven until you have found every turn that lights all ten faces, then name the bright turns of the prism of thirteen by reasoning alone.',
+    level: 'f3-prism',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

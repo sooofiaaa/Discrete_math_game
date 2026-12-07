@@ -603,6 +603,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['f2-mirror'],
     figures: [],
   },
+  {
+    id: 'generators',
+    title: 'Generators & Primitive Roots',
+    region: 'fieldlands',
+    intuition:
+      'In a finite field, some elements are so restless that multiplying by them again and again visits every non-zero element before coming home to 1. One such element is enough to build all the others as its powers.',
+    definition:
+      'A generator (or primitive root) of 𝔽ₚ is an element g whose order is p − 1: its powers g, g², …, gᵖ⁻¹ = 1 are all the non-zero elements. The non-zero elements of every finite field form a cyclic group under ×, so a generator always exists.',
+    example:
+      'In 𝔽₁₁, the powers of 2 are 2, 4, 8, 5, 10, 9, 7, 3, 6, 1: every non-zero element, so 2 is a generator. 3 is not: 3, 9, 5, 4, 1 stops after five. The generators of 𝔽₁₁ are 2, 6, 7 and 8.',
+    theorem: {
+      name: 'Counting generators',
+      statement: 'If g is a generator of 𝔽ₚ, then gᵏ is a generator exactly when gcd(k, p − 1) = 1. So 𝔽ₚ has exactly φ(p − 1) generators.',
+      why: 'The order of gᵏ is (p − 1) / gcd(k, p − 1): its powers land only on the multiples of gcd(k, p − 1) among the exponents. That is all p − 1 of them exactly when the gcd is 1.',
+    },
+    mistakes: [
+      'Expecting every element other than 1 to be a generator: in 𝔽₁₁, 10 = −1 has order 2.',
+      'Counting generators with φ(p) instead of φ(p − 1): 𝔽₁₁ has φ(10) = 4 generators, not 10.',
+      'Thinking 2 is always a generator: it is in 𝔽₁₁ and 𝔽₁₃, but in 𝔽₇, 2³ = 1.',
+    ],
+    seenIn: ['f3-prism'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;

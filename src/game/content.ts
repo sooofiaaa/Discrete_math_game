@@ -226,11 +226,10 @@ export const LEVELS: LevelDef[] = [
     order: 3,
     title: 'The Turning Prism',
     questTitle: 'Find a Turn That Lights Every Face',
-    concept: 'fields',
+    concept: 'generators',
     requires: 'f2-mirror',
     building: 'turning-prism',
     reward: { gold: 270, knowledge: 135, xp: 540, prosperity: 18 },
-    ready: false,
   },
   {
     id: 'f4-spire',
