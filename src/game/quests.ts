@@ -120,6 +120,8 @@ export interface FieldLabView {
   /** The rule, on the rule bench only. */
   s: number | null;
   t: number | null;
+  /** The α² coefficient of a rule α³ = uα² + sα + t; null for a rule α² = sα + t. */
+  u?: number | null;
   /** The polynomial bench's tool, on that bench only. */
   poly?: PolyView;
 }
@@ -127,7 +129,7 @@ export interface FieldLabView {
 export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field';
 export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab' };
 
-const ruleOf = (v: FieldLabView) => (v.bench === 'rule' && v.s !== null && v.t !== null ? { p: v.p, s: v.s, t: v.t } : null);
+const ruleOf = (v: FieldLabView) => (v.bench === 'rule' && v.s !== null && v.t !== null ? (v.u != null ? { p: v.p, s: v.s, t: v.t, u: v.u } : { p: v.p, s: v.s, t: v.t }) : null);
 
 /** The lab a side or discovery quest is built in, and the region that opens it. */
 export const labOf = (q: QuestDef): { tab: LabTab; region: RegionId } | null =>
@@ -642,6 +644,32 @@ export const QUESTS: QuestDef[] = [
       return r !== null && r.p === 3 && isFieldRule(r) && qorder(v.a, r) === 8;
     },
     hint: 'A field of nine has φ(8) = 4 generators. Build one first, then look for an element of order 8.',
+    concept: 'generators',
+  },
+  {
+    id: 'side-eightfold-spire',
+    kind: 'side',
+    title: 'The Eight-Fold Spire',
+    objective: 'On the Field Lab’s rule bench, build a field of eight elements with a rule α³ = uα² + sα + t over 𝔽₂, then pick α and show that its powers reach all seven non-zero elements.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    fieldCheck: (v) => {
+      const r = ruleOf(v);
+      return r !== null && r.u !== undefined && r.p === 2 && isFieldRule(r) && v.a === 2 && qorder(2, r) === 7;
+    },
+    hint: 'The rule makes a field when neither 0 nor 1 satisfies it in place of α. Try α³ = α + 1: for 1 it would say 1 = 1 + 1 = 0.',
+    concept: 'finite-fields',
+  },
+  {
+    id: 'disc-every-light',
+    kind: 'discovery',
+    title: 'Every Light Shines',
+    objective: 'In a field of eight elements, pick a generator other than α. Then count the generators: why are there so many?',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    fieldCheck: (v) => {
+      const r = ruleOf(v);
+      return r !== null && r.u !== undefined && r.p === 2 && isFieldRule(r) && v.a > 2 && qorder(v.a, r) === 7;
+    },
+    hint: 'The order of an element divides 7, the number of non-zero elements. Which orders can it have?',
     concept: 'generators',
   },
   {

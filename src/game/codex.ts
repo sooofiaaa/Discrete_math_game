@@ -727,7 +727,7 @@ export const CODEX: CodexEntry[] = [
     definition:
       'For every prime p and every n ≥ 1 there is a field with pⁿ elements, written GF(pⁿ), and it is unique up to renaming. It can be built as the polynomials over 𝔽ₚ of degree less than n, multiplied modulo an irreducible polynomial of degree n. No other sizes are possible.',
     example:
-      '𝔽₄ = {0, 1, α, α + 1}, with x + x = 0 and α² = α + 1. Then α(α + 1) = α² + α = 1 and (α + 1)² = α² + 1 = α. ℤ₄ is a different ring of four elements, and not a field, since 2 × 2 = 0.',
+      '𝔽₄ = {0, 1, α, α + 1}, with x + x = 0 and α² = α + 1. Then α(α + 1) = α² + α = 1 and (α + 1)² = α² + 1 = α. ℤ₄ is a different ring of four elements, and not a field, since 2 × 2 = 0. With α³ = α + 1 over 𝔽₂ you get 𝔽₈, where α⁷ = 1 and every element other than 0 and 1 is a generator, since 7 is prime.',
     theorem: {
       name: 'The size of a finite field',
       statement: 'Every finite field has pⁿ elements for some prime p and some n ≥ 1, and for every such pⁿ there is exactly one field of that size, up to renaming.',

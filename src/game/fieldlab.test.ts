@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generators, isFieldRule, qinverse, qmul, qname, qorder, qzeroPartners, ruleElements, ruleRoots, ruleText, type Rule } from '../math/field';
+import { generators, isFieldRule, qinverse, qmul, qname, qorder, qzeroPartners, ruleElements, ruleRoots, ruleSize, ruleText, type Rule } from '../math/field';
 import { questById, type FieldLabView } from './quests';
 
 const powers = (p: number, a: number): FieldLabView => ({ bench: 'powers', p, a, s: null, t: null });
@@ -80,5 +80,33 @@ describe('Field Lab quests', () => {
     expect(check('disc-ninefold-turn', rule(3, 1, 1, 3))).toBe(true); // α² = α + 1: α has order 8
     expect(check('disc-ninefold-turn', rule(3, 0, 2, 3))).toBe(false); // α² = 2: α has order 4
     expect(check('disc-ninefold-turn', rule(3, 0, 2, 4))).toBe(true); // α + 1 has order 8 there
+  });
+});
+
+describe('the field of eight', () => {
+  it('multiplies with a rule of degree 3', () => {
+    const r = { p: 2, s: 1, t: 1, u: 0 }; // α³ = α + 1
+    expect(ruleText(r)).toBe('α³ = α + 1');
+    expect(ruleSize(r)).toBe(8);
+    expect(isFieldRule(r)).toBe(true);
+    expect(qname(qmul(4, 2, r), 2)).toBe('α+1'); // α² × α = α³ = α + 1
+    expect(qname(qmul(4, 4, r), 2)).toBe('α²+α'); // α⁴ = α² + α
+    expect(qorder(2, r)).toBe(7);
+    for (let x = 2; x < 8; x++) expect(qorder(x, r)).toBe(7);
+    for (let x = 1; x < 8; x++) expect(qmul(x, qinverse(x, r)!, r)).toBe(1);
+    expect(isFieldRule({ p: 2, s: 0, t: 1, u: 1 })).toBe(true); // α³ = α² + 1
+    const bad = { p: 2, s: 0, t: 1, u: 0 }; // α³ = 1: 1 satisfies it, and α + 1 divides zero
+    expect(isFieldRule(bad)).toBe(false);
+    expect(qzeroPartners(3, bad)).toEqual([7]); // (α + 1)(α² + α + 1) = α³ + 1 = 0
+  });
+  it('completes the spire quests', () => {
+    const v = (a: number, u: number, s: number, t: number) => ({ bench: 'rule' as const, p: 2, a, s, t, u });
+    expect(questById('side-eightfold-spire').fieldCheck!(v(2, 0, 1, 1))).toBe(true);
+    expect(questById('side-eightfold-spire').fieldCheck!(v(2, 0, 0, 1))).toBe(false); // not a field
+    expect(questById('side-eightfold-spire').fieldCheck!(v(4, 0, 1, 1))).toBe(false); // α², not α
+    expect(questById('side-eightfold-spire').fieldCheck!({ ...v(2, 0, 1, 1), u: null })).toBe(false); // the field of four
+    expect(questById('disc-every-light').fieldCheck!(v(5, 1, 0, 1))).toBe(true);
+    expect(questById('disc-every-light').fieldCheck!(v(2, 1, 0, 1))).toBe(false);
+    expect(questById('disc-every-light').fieldCheck!(v(1, 1, 0, 1))).toBe(false);
   });
 });

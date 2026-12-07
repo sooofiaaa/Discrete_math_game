@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { generators, isFieldRule, PRIMES, qinverse, qmul, qname, qorder, qpowers, qzeroPartners, ruleElements, ruleRoots, ruleSize, ruleText, type Rule } from '../math/field';
+import { generators, isFieldRule, PRIMES, qinverse, qmul, qname, qorder, qpowers, qzeroPartners, ruleElements, ruleRoots, ruleDegree, ruleSize, ruleText, type Rule } from '../math/field';
 import { mod, multOrder, phi, powMod } from '../math/ring';
 import { QUESTS, type FieldLabView } from '../game/quests';
 import { useGame } from '../game/store';
@@ -18,6 +18,9 @@ interface LabState {
   a: number;
   /** The rule bench: α² = sα + t over 𝔽ᵣₚ, and the element picked, numbered a + b·p. */
   rp: number;
+  /** The degree of the rule: 2 for α² = sα + t, 3 for α³ = uα² + sα + t. */
+  rd: number;
+  u: number;
   s: number;
   t: number;
   pick: number;
@@ -26,9 +29,14 @@ interface LabState {
 }
 
 /** The pool of seven with 2 picked, and the Four-Fold Spire's rule. No lab quest is solved from the start. */
-const DEFAULT: LabState = { bench: 'powers', p: 7, a: 2, rp: 2, s: 1, t: 1, pick: 2, poly: POLY_DEFAULT };
+const DEFAULT: LabState = { bench: 'powers', p: 7, a: 2, rp: 2, rd: 2, u: 0, s: 1, t: 1, pick: 2, poly: POLY_DEFAULT };
 const KEY = 'discreta.fieldlab.v1';
-const RULE_PRIMES = [2, 3];
+/** The fields the rule bench can build: of 4, 9 and 8 elements. */
+const RULE_SIZES = [
+  { p: 2, d: 2 },
+  { p: 3, d: 2 },
+  { p: 2, d: 3 },
+];
 
 function load(): LabState {
   try {
@@ -36,7 +44,15 @@ function load(): LabState {
     const parsed = raw ? JSON.parse(raw) : {};
     const s: LabState = { ...DEFAULT, ...parsed, poly: sanitizePoly(parsed.poly ?? {}) };
     const int = (x: number, lo: number, hi: number) => Number.isInteger(x) && x >= lo && x < hi;
-    const ok = (s.bench === 'powers' || s.bench === 'rule' || s.bench === 'poly') && PRIMES.includes(s.p) && int(s.a, 1, s.p) && RULE_PRIMES.includes(s.rp) && int(s.s, 0, s.rp) && int(s.t, 0, s.rp) && int(s.pick, 0, s.rp * s.rp);
+    const ok =
+      (s.bench === 'powers' || s.bench === 'rule' || s.bench === 'poly') &&
+      PRIMES.includes(s.p) &&
+      int(s.a, 1, s.p) &&
+      RULE_SIZES.some((z) => z.p === s.rp && z.d === s.rd) &&
+      int(s.s, 0, s.rp) &&
+      int(s.t, 0, s.rp) &&
+      int(s.u, 0, s.rp) &&
+      int(s.pick, 0, s.rp ** s.rd);
     return ok ? s : DEFAULT;
   } catch {
     return DEFAULT;
@@ -60,7 +76,11 @@ export function FieldLab() {
 
   // Lab quests complete themselves as soon as the bench qualifies.
   const view: FieldLabView =
-    s.bench === 'powers' ? { bench: 'powers', p: s.p, a: s.a, s: null, t: null } : s.bench === 'rule' ? { bench: 'rule', p: s.rp, a: s.pick, s: s.s, t: s.t } : { bench: 'poly', p: 0, a: 0, s: null, t: null, poly: polyView(s.poly) };
+    s.bench === 'powers'
+      ? { bench: 'powers', p: s.p, a: s.a, s: null, t: null }
+      : s.bench === 'rule'
+        ? { bench: 'rule', p: s.rp, a: s.pick, s: s.s, t: s.t, u: s.rd === 3 ? s.u : null }
+        : { bench: 'poly', p: 0, a: 0, s: null, t: null, poly: polyView(s.poly) };
   const setPoly = (p: Partial<PolyState>) => setS((cur) => ({ ...cur, poly: { ...cur.poly, ...p } }));
   useEffect(() => {
     for (const q of QUESTS) {
@@ -71,7 +91,10 @@ export function FieldLab() {
 
   const pIndex = PRIMES.indexOf(s.p);
   const setP = (p: number) => set({ p, a: Math.min(s.a, p - 1) });
-  const setRp = (rp: number) => set({ rp, s: Math.min(s.s, rp - 1), t: Math.min(s.t, rp - 1), pick: Math.min(s.pick, rp * rp - 1) });
+  // A rule of degree 3 starts as α³ = 1, which is no field: the Eight-Fold Spire is built, not handed over.
+  const setSize = (rp: number, rd: number) =>
+    rd === 3 && s.rd !== 3 ? set({ rp, rd, s: 0, t: 1, u: 0, pick: Math.min(s.pick, rp ** rd - 1) }) : set({ rp, rd, s: Math.min(s.s, rp - 1), t: Math.min(s.t, rp - 1), u: Math.min(s.u, rp - 1), pick: Math.min(s.pick, rp ** rd - 1) });
+  const rule: Rule = s.rd === 3 ? { p: s.rp, s: s.s, t: s.t, u: s.u } : { p: s.rp, s: s.s, t: s.t };
 
   return (
     <div className="group-lab ring-lab field-lab">
@@ -80,7 +103,7 @@ export function FieldLab() {
           Powers in 𝔽ₚ
         </button>
         <button role="tab" aria-selected={s.bench === 'rule'} className={`chip ${s.bench === 'rule' ? 'on' : ''}`} onClick={() => set({ bench: 'rule' })}>
-          Build a field of p²
+          Build a field of pⁿ
         </button>
         <button role="tab" aria-selected={s.bench === 'poly'} className={`chip ${s.bench === 'poly' ? 'on' : ''}`} onClick={() => set({ bench: 'poly' })}>
           Polynomials
@@ -96,15 +119,26 @@ export function FieldLab() {
           </>
         ) : (
           <>
-            <span className="segmented" role="radiogroup" aria-label="Which prime">
-              {RULE_PRIMES.map((p) => (
-                <button key={p} role="radio" aria-checked={s.rp === p} className={`chip ${s.rp === p ? 'on' : ''}`} onClick={() => setRp(p)}>
-                  over 𝔽{sub(p)}: {p * p} elements
-                </button>
-              ))}
+            <span className="segmented" role="radiogroup" aria-label="Which field to build">
+              {RULE_SIZES.map(({ p, d }) => {
+                const on = s.rp === p && s.rd === d;
+                return (
+                  <button key={`${p}-${d}`} role="radio" aria-checked={on} className={`chip ${on ? 'on' : ''}`} onClick={() => setSize(p, d)}>
+                    over 𝔽{sub(p)}: {p ** d} elements
+                  </button>
+                );
+              })}
             </span>
             <span className="rule-set">
-              α² =
+              {s.rd === 3 ? (
+                <>
+                  α³ =
+                  <Stepper label="" value={s.u} canLess={s.u > 0} canMore={s.u < s.rp - 1} onLess={() => set({ u: s.u - 1 })} onMore={() => set({ u: s.u + 1 })} aria="u, the number of α²" />
+                  α² +
+                </>
+              ) : (
+                'α² ='
+              )}
               <Stepper label="" value={s.s} canLess={s.s > 0} canMore={s.s < s.rp - 1} onLess={() => set({ s: s.s - 1 })} onMore={() => set({ s: s.s + 1 })} aria="s, the number of α" />
               α +
               <Stepper label="" value={s.t} canLess={s.t > 0} canMore={s.t < s.rp - 1} onLess={() => set({ t: s.t - 1 })} onMore={() => set({ t: s.t + 1 })} aria="t, the constant" />
@@ -112,7 +146,7 @@ export function FieldLab() {
           </>
         )}
       </div>
-      {s.bench === 'poly' ? <PolyBench c={s.poly} set={setPoly} /> : s.bench === 'powers' ? <Powers p={s.p} a={s.a} onPick={(a) => set({ a })} /> : <RuleBench rule={{ p: s.rp, s: s.s, t: s.t }} pick={s.pick} onPick={(pick) => set({ pick })} />}
+      {s.bench === 'poly' ? <PolyBench c={s.poly} set={setPoly} /> : s.bench === 'powers' ? <Powers p={s.p} a={s.a} onPick={(a) => set({ a })} /> : <RuleBench rule={rule} pick={s.pick} onPick={(pick) => set({ pick })} />}
     </div>
   );
 }
@@ -227,7 +261,7 @@ function Powers({ p, a, onPick }: { p: number; a: number; onPick: (a: number) =>
 }
 
 /* ------------------------------------------------------------------ */
-/* Build a field of p²                                                  */
+/* Build a field of pⁿ                                                  */
 /* ------------------------------------------------------------------ */
 
 function RuleBench({ rule, pick, onPick }: { rule: Rule; pick: number; onPick: (x: number) => void }) {
@@ -237,7 +271,7 @@ function RuleBench({ rule, pick, onPick }: { rule: Rule; pick: number; onPick: (
   const roots = ruleRoots(rule);
   const n = (x: number) => qname(x, rule.p);
   /** A name in brackets when it is a sum, for reading after × or before a power. */
-  const pn = (x: number) => (/[+]|\dα/.test(n(x)) ? `(${n(x)})` : n(x));
+  const pn = (x: number) => (/[+²]|\dα/.test(n(x)) ? `(${n(x)})` : n(x));
   const inv = qinverse(pick, rule);
   const partners = qzeroPartners(pick, rule);
   const pw = qpowers(pick, rule);
@@ -296,7 +330,7 @@ function RuleBench({ rule, pick, onPick }: { rule: Rule; pick: number; onPick: (
           <h3 className="perm-big">{ruleText(rule)}</h3>
           <p className={`verdict ${field ? 'yes' : 'no'}`}>
             {field
-              ? `A field of ${q} elements: no number r in 𝔽${sub(rule.p)} has r² = ${ruleText(rule).slice(5).replace(/α/g, 'r')}, so nothing breaks.`
+              ? `A field of ${q} elements: no number r in 𝔽${sub(rule.p)} has r${ruleDegree(rule) === 2 ? '²' : '³'} = ${ruleText(rule).slice(5).replace(/α/g, 'r')}, so nothing breaks.`
               : `Not a field: r = ${roots.join(' and ')} satisfies the rule in 𝔽${sub(rule.p)}, so ${n(((rule.p - r0) % rule.p) + rule.p)}${r0 ? `, which is α − ${r0},` : ''} is a zero divisor.`}
           </p>
           <h4>
