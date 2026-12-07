@@ -91,14 +91,33 @@ export interface RingLabView {
   cipher?: CipherView;
 }
 
-/** What is on the Field Lab's bench: an element of a prime field 𝔽ₚ, or a rule α² = sα + t over 𝔽ₚ with one element a + bα picked (numbered a + b·p). */
+/** One realm of the two-realms tool: the polynomial read over 𝔽ₚ. */
+export interface PolyRealm {
+  p: number;
+  degree: number;
+  irreducible: boolean;
+  splits: boolean;
+  /** It is (x + a)ᵖ = xᵖ + aᵖ with a ≠ 0. */
+  dream: boolean;
+}
+
+/** What is on the Field Lab's polynomial bench, tool by tool. */
+export type PolyView =
+  | { tool: 'realms'; realms: PolyRealm[] }
+  | { tool: 'hunt'; p: number; d: number; exact: boolean }
+  | { tool: 'scroll'; matches: number; survivors: number }
+  | { tool: 'keys'; degree: number; holders: number; opened: boolean };
+
+/** What is on the Field Lab's bench: an element of a prime field 𝔽ₚ, a rule α² = sα + t over 𝔽ₚ with one element a + bα picked (numbered a + b·p), or a tool of the polynomial bench. */
 export interface FieldLabView {
-  bench: 'powers' | 'rule';
+  bench: 'powers' | 'rule' | 'poly';
   p: number;
   a: number;
   /** The rule, on the rule bench only. */
   s: number | null;
   t: number | null;
+  /** The polynomial bench's tool, on that bench only. */
+  poly?: PolyView;
 }
 
 export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field';
@@ -580,6 +599,64 @@ export const QUESTS: QuestDef[] = [
       return r !== null && r.p === 3 && isFieldRule(r) && qorder(v.a, r) === 8;
     },
     hint: 'A field of nine has φ(8) = 4 generators. Build one first, then look for an element of order 8.',
+  },
+  {
+    id: 'side-two-realms',
+    kind: 'side',
+    title: 'Same Spell, Different Realm',
+    objective: 'On the Field Lab’s polynomial bench, find a polynomial of degree 2 or more that is irreducible in one prime field but splits into lines in another.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    fieldCheck: (v) => {
+      if (v.poly?.tool !== 'realms') return false;
+      const [a, b] = v.poly.realms;
+      return a.p !== b.p && a.degree === b.degree && a.degree >= 2 && ((a.irreducible && b.splits) || (b.irreducible && a.splits));
+    },
+    hint: 'x² + 1 has no root in 𝔽₃ or 𝔽₇. Try it over 𝔽₅ or 𝔽₁₃, where some number squares to −1.',
+  },
+  {
+    id: 'side-hidden-square',
+    kind: 'side',
+    title: 'The Hidden Square',
+    objective: 'Mark every irreducible polynomial of degree 4 over 𝔽₂, and nothing else.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    fieldCheck: (v) => v.poly?.tool === 'hunt' && v.poly.p === 2 && v.poly.d === 4 && v.poly.exact,
+    hint: 'No root is not enough at degree 4: one polynomial without roots is the square of x² + x + 1.',
+  },
+  {
+    id: 'side-torn-scroll',
+    kind: 'side',
+    title: 'The Torn Scroll',
+    objective: 'Rebuild the spell on the torn scroll: find the quadratic over 𝔽₇ that matches every surviving value.',
+    reward: { gold: 40, knowledge: 20, xp: 70 },
+    fieldCheck: (v) => v.poly?.tool === 'scroll' && v.poly.matches === v.poly.survivors,
+    hint: 'f(0) = c can be read straight off the scroll. Then f(1) and f(2) give two equations for a and b.',
+  },
+  {
+    id: 'side-three-keys',
+    kind: 'side',
+    title: 'Three Keys of Five',
+    objective: 'Hide a secret in a quadratic over 𝔽₁₃, then open the vault with exactly three of the five keyholders.',
+    reward: { gold: 50, knowledge: 25, xp: 90 },
+    fieldCheck: (v) => v.poly?.tool === 'keys' && v.poly.degree === 2 && v.poly.holders === 3 && v.poly.opened,
+    hint: 'Keep a₂ above 0, so the curve is a true quadratic, and call any three keyholders.',
+  },
+  {
+    id: 'disc-irreducible-hunt',
+    kind: 'discovery',
+    title: 'Hunt the Irreducibles',
+    objective: 'Mark every irreducible polynomial of degree 3 over 𝔽₂, and nothing else.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    fieldCheck: (v) => v.poly?.tool === 'hunt' && v.poly.p === 2 && v.poly.d === 3 && v.poly.exact,
+    hint: 'At degree 3, a polynomial is irreducible exactly when it has no root. Over 𝔽₂, test x = 0 and x = 1.',
+  },
+  {
+    id: 'disc-freshmans-dream',
+    kind: 'discovery',
+    title: 'The Freshman’s Dream',
+    objective: 'Find a realm where a polynomial of two terms is a single line raised to the power p: (x + a)ᵖ = xᵖ + aᵖ.',
+    reward: { gold: 20, knowledge: 25, xp: 60 },
+    fieldCheck: (v) => v.poly?.tool === 'realms' && v.poly.realms.some((r) => r.dream),
+    hint: 'Try x³ + 1 over 𝔽₃, or x⁵ + 2 over 𝔽₅.',
   },
 ];
 

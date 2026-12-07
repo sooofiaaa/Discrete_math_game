@@ -3410,6 +3410,122 @@ svg [tabindex]:focus-visible {
   color: var(--forest-deep);
 }
 
+/* The Field Lab's polynomial bench */
+.poly-coefs .num-in input {
+  width: 52px;
+}
+.realm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.realm-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(143, 106, 44, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 250, 235, 0.55);
+}
+.poly-big {
+  margin: 8px 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.lab-facts h3.poly-big {
+  font-family: inherit;
+}
+.poly-eq {
+  font-size: 1.05rem;
+}
+.verdict.plain {
+  background: rgba(143, 106, 44, 0.14);
+  color: #5a4626;
+}
+.realm-card p {
+  margin: 6px 0;
+}
+.poly-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.85rem;
+}
+.poly-values span {
+  padding: 1px 6px;
+  border: 1px solid rgba(143, 106, 44, 0.4);
+  border-radius: 5px;
+  background: rgba(255, 250, 235, 0.7);
+}
+.poly-values span.hit {
+  background: #f3d27a;
+  border-color: var(--gold-deep);
+}
+.poly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.poly-grid.dense {
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+}
+.poly-cell {
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid rgba(143, 106, 44, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 250, 235, 0.7);
+  cursor: pointer;
+}
+.poly-cell.sel {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 1px;
+}
+.poly-cell.marked {
+  background: #f3d27a;
+  border-color: var(--gold-deep);
+  font-weight: 700;
+}
+.poly-cell.bad {
+  background: #e8c3b8;
+  border-color: #a33b2c;
+  text-decoration: line-through;
+}
+.scroll-table td.torn {
+  color: #8a7f92;
+  background: rgba(74, 66, 82, 0.15);
+}
+.scroll-table td.match {
+  background: rgba(70, 120, 70, 0.18);
+  font-weight: 700;
+}
+.key-holders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.key-holder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 6px 10px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid rgba(143, 106, 44, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 250, 235, 0.7);
+  cursor: pointer;
+}
+.key-holder .muted {
+  font-size: 0.75rem;
+}
+.key-holder.on {
+  background: #f3d27a;
+  border-color: var(--gold-deep);
+}
+
 /* The Field Lab */
 .field-lab .rule-set {
   display: inline-flex;

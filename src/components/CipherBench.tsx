@@ -92,7 +92,7 @@ export function cipherView(c: CipherState): CipherView {
 const SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 const sup = (k: number) => String(k).replace(/\d/g, (d) => SUP[Number(d)]);
 
-function NumIn({ label, value, min, max, onChange, width }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void; width?: number }) {
+export function NumIn({ label, value, min, max, onChange, width }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void; width?: number }) {
   return (
     <label className="num-in">
       {label}

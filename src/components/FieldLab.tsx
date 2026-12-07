@@ -3,12 +3,13 @@ import { generators, isFieldRule, PRIMES, qinverse, qmul, qname, qorder, qpowers
 import { mod, multOrder, phi, powMod } from '../math/ring';
 import { QUESTS, type FieldLabView } from '../game/quests';
 import { useGame } from '../game/store';
+import { POLY_DEFAULT, PolyBench, PolyControls, polyView, sanitizePoly, type PolyState } from './PolyBench';
 
 /* ------------------------------------------------------------------ */
 /* What can be put on the bench                                        */
 /* ------------------------------------------------------------------ */
 
-type Bench = 'powers' | 'rule';
+type Bench = 'powers' | 'rule' | 'poly';
 
 interface LabState {
   bench: Bench;
@@ -20,19 +21,22 @@ interface LabState {
   s: number;
   t: number;
   pick: number;
+  /** The polynomial bench and its four tools. */
+  poly: PolyState;
 }
 
 /** The pool of seven with 2 picked, and the Four-Fold Spire's rule. No lab quest is solved from the start. */
-const DEFAULT: LabState = { bench: 'powers', p: 7, a: 2, rp: 2, s: 1, t: 1, pick: 2 };
+const DEFAULT: LabState = { bench: 'powers', p: 7, a: 2, rp: 2, s: 1, t: 1, pick: 2, poly: POLY_DEFAULT };
 const KEY = 'discreta.fieldlab.v1';
 const RULE_PRIMES = [2, 3];
 
 function load(): LabState {
   try {
     const raw = localStorage.getItem(KEY);
-    const s: LabState = raw ? { ...DEFAULT, ...JSON.parse(raw) } : DEFAULT;
+    const parsed = raw ? JSON.parse(raw) : {};
+    const s: LabState = { ...DEFAULT, ...parsed, poly: sanitizePoly(parsed.poly ?? {}) };
     const int = (x: number, lo: number, hi: number) => Number.isInteger(x) && x >= lo && x < hi;
-    const ok = (s.bench === 'powers' || s.bench === 'rule') && PRIMES.includes(s.p) && int(s.a, 1, s.p) && RULE_PRIMES.includes(s.rp) && int(s.s, 0, s.rp) && int(s.t, 0, s.rp) && int(s.pick, 0, s.rp * s.rp);
+    const ok = (s.bench === 'powers' || s.bench === 'rule' || s.bench === 'poly') && PRIMES.includes(s.p) && int(s.a, 1, s.p) && RULE_PRIMES.includes(s.rp) && int(s.s, 0, s.rp) && int(s.t, 0, s.rp) && int(s.pick, 0, s.rp * s.rp);
     return ok ? s : DEFAULT;
   } catch {
     return DEFAULT;
@@ -55,7 +59,9 @@ export function FieldLab() {
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(s)), [s]);
 
   // Lab quests complete themselves as soon as the bench qualifies.
-  const view: FieldLabView = s.bench === 'powers' ? { bench: 'powers', p: s.p, a: s.a, s: null, t: null } : { bench: 'rule', p: s.rp, a: s.pick, s: s.s, t: s.t };
+  const view: FieldLabView =
+    s.bench === 'powers' ? { bench: 'powers', p: s.p, a: s.a, s: null, t: null } : s.bench === 'rule' ? { bench: 'rule', p: s.rp, a: s.pick, s: s.s, t: s.t } : { bench: 'poly', p: 0, a: 0, s: null, t: null, poly: polyView(s.poly) };
+  const setPoly = (p: Partial<PolyState>) => setS((cur) => ({ ...cur, poly: { ...cur.poly, ...p } }));
   useEffect(() => {
     for (const q of QUESTS) {
       if (!q.fieldCheck || game.quests.includes(q.id)) continue;
@@ -76,9 +82,14 @@ export function FieldLab() {
         <button role="tab" aria-selected={s.bench === 'rule'} className={`chip ${s.bench === 'rule' ? 'on' : ''}`} onClick={() => set({ bench: 'rule' })}>
           Build a field of p²
         </button>
+        <button role="tab" aria-selected={s.bench === 'poly'} className={`chip ${s.bench === 'poly' ? 'on' : ''}`} onClick={() => set({ bench: 'poly' })}>
+          Polynomials
+        </button>
       </div>
       <div className="lab-controls">
-        {s.bench === 'powers' ? (
+        {s.bench === 'poly' ? (
+          <PolyControls c={s.poly} set={setPoly} />
+        ) : s.bench === 'powers' ? (
           <>
             <Stepper label="Prime p =" value={s.p} canLess={pIndex > 0} canMore={pIndex < PRIMES.length - 1} onLess={() => setP(PRIMES[pIndex - 1])} onMore={() => setP(PRIMES[pIndex + 1])} />
             <span className="muted">Press a row to study that element.</span>
@@ -101,7 +112,7 @@ export function FieldLab() {
           </>
         )}
       </div>
-      {s.bench === 'powers' ? <Powers p={s.p} a={s.a} onPick={(a) => set({ a })} /> : <RuleBench rule={{ p: s.rp, s: s.s, t: s.t }} pick={s.pick} onPick={(pick) => set({ pick })} />}
+      {s.bench === 'poly' ? <PolyBench c={s.poly} set={setPoly} /> : s.bench === 'powers' ? <Powers p={s.p} a={s.a} onPick={(a) => set({ a })} /> : <RuleBench rule={{ p: s.rp, s: s.s, t: s.t }} pick={s.pick} onPick={(pick) => set({ pick })} />}
     </div>
   );
 }
