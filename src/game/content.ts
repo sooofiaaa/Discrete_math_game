@@ -259,11 +259,10 @@ export const LEVELS: LevelDef[] = [
     order: 2,
     title: 'The Distance Between Words',
     questTitle: 'Choose Signals the Storm Cannot Confuse',
-    concept: 'parity-check',
+    concept: 'hamming-distance',
     requires: 'c1-lanterns',
     building: 'word-harbour',
     reward: { gold: 310, knowledge: 155, xp: 620, prosperity: 20 },
-    ready: false,
   },
   {
     id: 'c3-tower',

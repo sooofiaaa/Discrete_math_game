@@ -317,6 +317,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-distance',
+    kind: 'main',
+    title: 'Choose Signals the Storm Cannot Confuse',
+    objective: 'Write a signal book of four words in which every two differ in at least three lanterns, then mend each struck signal by reading it as the nearest word.',
+    level: 'c2-distance',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',

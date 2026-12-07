@@ -53,7 +53,7 @@ const PHONE_VIEW = '214 20 772 600';
 type Stage = 'send' | 'receive';
 type RowState = 'waiting' | 'sent' | 'accepted' | 'resent';
 
-function Sea() {
+export function Sea() {
   return (
     <g>
       <defs>
@@ -73,7 +73,7 @@ function Sea() {
 }
 
 /** The keepers' tower at the left, its lamp lit once every signal is through. */
-function Tower({ lit, focus }: { lit: boolean; focus: boolean }) {
+export function Tower({ lit, focus }: { lit: boolean; focus: boolean }) {
   return (
     <g transform="translate(110 470)">
       {focus && <rect x="-70" y="-380" width="140" height="400" rx="14" className="focus-place" />}

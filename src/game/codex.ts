@@ -810,6 +810,29 @@ export const CODEX: CodexEntry[] = [
     seenIn: ['c1-lanterns'],
     figures: [],
   },
+  {
+    id: 'hamming-distance',
+    title: 'Hamming Distance & Minimum Distance',
+    region: 'codeholm',
+    intuition:
+      'Count the lanterns in which two signals differ: that is how far apart they are. A storm that flips one lantern moves a signal one step. If every two words of a signal book stand at least three steps apart, a signal moved by one step is still nearest to the word that was sent, and the keeper can mend it.',
+    definition:
+      'The Hamming distance d(x, y) between two words of the same length is the number of positions where they differ; it equals the weight of x + y over 𝔽₂. The minimum distance d of a code is the smallest distance between two different codewords. Decoding to the nearest codeword reads every received word as the codeword closest to it.',
+    example:
+      'The book Calm 00000, Anchor 11100, Sail 00111, Help 11011 has distances 3, 3, 4, 4, 3 and 3, so its minimum distance is 3. If 01111 arrives, it is 1 from Sail and at least 2 from every other word: it is read as Sail, and its second lantern is mended.',
+    theorem: {
+      name: 'What a distance buys',
+      statement: 'A code of minimum distance d detects every error of at most d − 1 flips, and nearest-codeword decoding corrects every error of at most ⌊(d − 1)/2⌋ flips.',
+      why: 'Fewer than d flips cannot turn one codeword into another, so the received word is not a codeword and the error shows. If t flips with 2t < d happen, the received word is t from the codeword sent and, by the triangle inequality, at least d − t > t from any other, so the nearest codeword is the right one.',
+    },
+    mistakes: [
+      'Counting lit lanterns instead of differing ones: two signals with three lit lanterns each can be 0, 2, 4 or 6 apart, depending on which lanterns they share.',
+      'Thinking distance 2 is enough to mend one flip: a single flip can land exactly halfway, one step from each word.',
+      'Mixing up catching and mending: distance 3 catches two flips but mends only one.',
+    ],
+    seenIn: ['c2-distance'],
+    figures: [],
+  },
 ];
 
 export const codexById = (id: string) => CODEX.find((c) => c.id === id)!;
