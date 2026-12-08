@@ -77,24 +77,19 @@ export function computeRewards(s: GameState, r: LevelResult): RewardLine[] {
     lines.push({ label: 'Practice run', xp: 20 });
   }
   if (r.predictionCorrect && !prev) lines.push({ label: 'Accurate prediction', knowledge: 10, xp: 15 });
-  if (r.hintsUsed === 0 && !r.revealed && !prev?.noHints)
-    lines.push({ label: 'Solved without the Scholar’s hints', knowledge: 15, xp: 30 });
+  if (r.hintsUsed === 0 && !r.revealed && !prev?.noHints) lines.push({ label: 'Solved without the Scholar’s hints', knowledge: 15, xp: 30 });
   if (r.examCorrect && !prev) lines.push({ label: 'Correct explanation at the Royal Examination', knowledge: 15, xp: 20 });
   for (const b of r.bonuses) {
     if (prev?.bonuses.includes(b.id)) continue;
     lines.push({ label: b.label, knowledge: b.knowledge, gold: Math.round(b.knowledge / 2), xp: b.knowledge * 2 });
   }
   const known = s.solutions[r.level] ?? [];
-  if (r.signature && prev && !known.includes(r.signature))
-    lines.push({ label: 'Alternative solution discovered', knowledge: 15, xp: 30 });
+  if (r.signature && prev && !known.includes(r.signature)) lines.push({ label: 'Alternative solution discovered', knowledge: 15, xp: 30 });
   return lines;
 }
 
 export function sumRewards(lines: RewardLine[]) {
-  return lines.reduce(
-    (a, l) => ({ gold: a.gold + (l.gold ?? 0), knowledge: a.knowledge + (l.knowledge ?? 0), xp: a.xp + (l.xp ?? 0) }),
-    { gold: 0, knowledge: 0, xp: 0 },
-  );
+  return lines.reduce((a, l) => ({ gold: a.gold + (l.gold ?? 0), knowledge: a.knowledge + (l.knowledge ?? 0), xp: a.xp + (l.xp ?? 0) }), { gold: 0, knowledge: 0, xp: 0 });
 }
 
 /* ------------------------------------------------------------------ */
@@ -145,6 +140,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'ringheim', title: 'Sovereign of Ringheim', description: 'Restore all of Ringheim.', test: (s) => regionDone(s, 'ringheim') },
   { id: 'fieldlands', title: 'Sovereign of the Fieldlands', description: 'Restore all of the Fieldlands.', test: (s) => regionDone(s, 'fieldlands') },
   { id: 'codeholm', title: 'Keeper of Codeholm', description: 'Restore all of Codeholm.', test: (s) => regionDone(s, 'codeholm') },
+  { id: 'arcanum', title: 'Keeper of Secrets', description: 'Restore all of Arcanum.', test: (s) => regionDone(s, 'arcanum') },
 ];
 
 /* ------------------------------------------------------------------ */

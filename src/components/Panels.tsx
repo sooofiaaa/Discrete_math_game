@@ -7,6 +7,10 @@ import { REGIONS, regionById, type RegionId } from '../game/regions';
 import { ACHIEVEMENTS, isLevelUnlocked, isRegionUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
 
+/** A topic name inside a sentence: lower-case its first letter, unless it starts with a name such as Hamming or Euler. */
+const NAMES = /^(Euler|Hamilton|Hamming|Fermat|Chinese|Diffie|Reed|RSA|ℤ|𝔽)/;
+const inSentence = (t: string) => (NAMES.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+
 export function Drawer({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: ReactNode }) {
   return (
     <>
@@ -282,7 +286,7 @@ export function ProgressOverview({ onClose }: { onClose: () => void }) {
         </p>
 
         <section>
-          <h2>The six regions</h2>
+          <h2>The seven regions</h2>
           <div className="banners">
             {REGIONS.map((r) => (
               <RegionBanner key={r.id} id={r.id} />
@@ -359,7 +363,7 @@ export function LockedRegionPanel({ id, onClose, onEnter }: { id: RegionId; onCl
             Sealed by the Chaos
           </h3>
           <p>
-            To lift the fog, first restore <b>{req.name}</b> ({req.subject}) completely. The knowledge you gain there is the key: {req.concepts.slice(0, 3).join(', ').toLowerCase()} and more.
+            To lift the fog, first restore <b>{req.name}</b> ({req.subject}) completely. The knowledge you gain there is the key: {req.concepts.slice(0, 3).map(inSentence).join(', ')} and more.
           </p>
           <div className="xpbar" style={{ width: '100%', maxWidth: 360, height: 6 }}>
             <i style={{ width: `${regionProgress(state, req.id) * 100}%` }} />

@@ -1,15 +1,4 @@
-import {
-  components,
-  degree,
-  eulerInfo,
-  findHamiltonianPath,
-  hasCycle,
-  isBipartite,
-  isConnected,
-  isStronglyConnected,
-  isTree,
-  type Graph,
-} from '../math/graph';
+import { components, degree, eulerInfo, findHamiltonianPath, hasCycle, isBipartite, isConnected, isStronglyConnected, isTree, type Graph } from '../math/graph';
 import type { GroupRule } from '../math/group';
 import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
 import { isFermatLiar } from '../math/cipher';
@@ -47,6 +36,8 @@ export interface QuestDef {
   fieldCheck?: (v: FieldLabView) => boolean;
   /** …or when the Code Lab's bench does. */
   codeCheck?: (v: CodeLabView) => boolean;
+  /** …or when the Cipher Lab's bench does. */
+  cipherCheck?: (v: CipherView) => boolean;
   hint?: string;
   /** The Royal Codex entry that explains the idea behind the quest. */
   concept?: string;
@@ -77,7 +68,7 @@ export interface PermLabView {
   q: Perm | null;
 }
 
-/** What is on the Ring Lab's cipher bench, tool by tool. */
+/** What is on the Cipher Lab's bench, tool by tool. */
 export type CipherView =
   | { tool: 'ladder'; base: number; mod: number; target: number; e: number; steps: number; value: number }
   | { tool: 'crt'; m1: number; m2: number; r1: number; r2: number; x: number | null }
@@ -86,16 +77,14 @@ export type CipherView =
   | { tool: 'dh'; p: number; g: number; a: number; b: number; order: number; key: number }
   | { tool: 'spy'; found: boolean };
 
-/** What is on the Ring Lab's bench: the tables of ℤₙ with one element picked, an equation a × x = c, or a tool of the cipher bench. */
+/** What is on the Ring Lab's bench: the tables of ℤₙ with one element picked, or an equation a × x = c. */
 export interface RingLabView {
-  bench: 'tables' | 'solve' | 'cipher';
+  bench: 'tables' | 'solve';
   n: number;
   /** The element picked on the tables bench, or the a of a × x = c. */
   a: number;
   /** The c of a × x = c, on the solve bench only. */
   c: number | null;
-  /** The cipher bench's tool, on the cipher bench only. */
-  cipher?: CipherView;
 }
 
 /** One realm of the two-realms tool: the polynomial read over 𝔽ₚ. */
@@ -110,10 +99,7 @@ export interface PolyRealm {
 
 /** What is on the Field Lab's polynomial bench, tool by tool. */
 export type PolyView =
-  | { tool: 'realms'; realms: PolyRealm[] }
-  | { tool: 'hunt'; p: number; d: number; exact: boolean }
-  | { tool: 'scroll'; matches: number; survivors: number }
-  | { tool: 'keys'; degree: number; holders: number; opened: boolean };
+  { tool: 'realms'; realms: PolyRealm[] } | { tool: 'hunt'; p: number; d: number; exact: boolean } | { tool: 'scroll'; matches: number; survivors: number } | { tool: 'keys'; degree: number; holders: number; opened: boolean };
 
 /** What is on the Field Lab's bench: an element of a prime field 𝔽ₚ, a rule α² = sα + t over 𝔽ₚ with one element a + bα picked (numbered a + b·p), or a tool of the polynomial bench. */
 export interface FieldLabView {
@@ -171,26 +157,28 @@ export interface HammingView {
   mendedRight: boolean;
 }
 
-export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field' | 'code';
-export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab', code: 'Code Lab' };
+export type LabTab = 'graph' | 'group' | 'perm' | 'ring' | 'field' | 'code' | 'cipher';
+export const LAB_NAME: Record<LabTab, string> = { graph: 'Graph Lab', group: 'Group Lab', perm: 'Permutation Lab', ring: 'Ring Lab', field: 'Field Lab', code: 'Code Lab', cipher: 'Cipher Lab' };
 
 const ruleOf = (v: FieldLabView) => (v.bench === 'rule' && v.s !== null && v.t !== null ? (v.u != null ? { p: v.p, s: v.s, t: v.t, u: v.u } : { p: v.p, s: v.s, t: v.t }) : null);
 
 /** The lab a side or discovery quest is built in, and the region that opens it. */
 export const labOf = (q: QuestDef): { tab: LabTab; region: RegionId } | null =>
-  q.codeCheck
-    ? { tab: 'code', region: 'codeholm' }
-    : q.fieldCheck
-    ? { tab: 'field', region: 'fieldlands' }
-    : q.ringCheck
-    ? { tab: 'ring', region: 'ringheim' }
-    : q.permCheck
-    ? { tab: 'perm', region: 'permutopia' }
-    : q.groupCheck
-      ? { tab: 'group', region: 'symmetria' }
-      : q.check
-        ? { tab: 'graph', region: 'graphoria' }
-        : null;
+  q.cipherCheck
+    ? { tab: 'cipher', region: 'arcanum' }
+    : q.codeCheck
+      ? { tab: 'code', region: 'codeholm' }
+      : q.fieldCheck
+        ? { tab: 'field', region: 'fieldlands' }
+        : q.ringCheck
+          ? { tab: 'ring', region: 'ringheim' }
+          : q.permCheck
+            ? { tab: 'perm', region: 'permutopia' }
+            : q.groupCheck
+              ? { tab: 'group', region: 'symmetria' }
+              : q.check
+                ? { tab: 'graph', region: 'graphoria' }
+                : null;
 
 const undirected = (g: Graph) => !g.directed;
 
@@ -255,7 +243,7 @@ export const QUESTS: QuestDef[] = [
     id: 'main-sanctum',
     kind: 'main',
     title: 'Find Every Closed Circle',
-    objective: 'Find every closed circle of the square\'s moves in the Inner Sanctum.',
+    objective: "Find every closed circle of the square's moves in the Inner Sanctum.",
     level: 's4-sanctum',
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
@@ -388,6 +376,38 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-stair',
+    kind: 'main',
+    title: 'Climb to the Gatekeepers’ Powers',
+    objective: 'Climb the Doubling Stair to each gatekeeper’s power by squaring and multiplying, and judge from what you reach whether the gate’s number can be prime.',
+    level: 'a1-stair',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
+    id: 'main-clocks',
+    kind: 'main',
+    title: 'Find the Hour Both Clocks Agree On',
+    objective: 'For each message, find the one hour of the long day that shows both clock readings, or show that no hour can.',
+    level: 'a2-clocks',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
+    id: 'main-handshake',
+    kind: 'main',
+    title: 'Agree on a Key the Spy Cannot Hear',
+    objective: 'Shout your public number, build the shared key from the envoy’s answer, then see how the spy could break a handshake on so small a clock.',
+    level: 'a3-handshake',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
+    id: 'main-royal-seal',
+    kind: 'main',
+    title: 'Forge a Seal Only the Crown Can Open',
+    objective: 'Choose the open number of the crown’s seal, find its hidden key, and unseal the letters sent to the crown.',
+    level: 'a4-seal',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'side-tree5',
     kind: 'side',
     title: 'The Lean Kingdom',
@@ -420,12 +440,7 @@ export const QUESTS: QuestDef[] = [
     title: 'The Bow-Tie Riddle',
     objective: 'Build a connected graph that has an Euler circuit but no Hamiltonian cycle.',
     reward: { gold: 50, knowledge: 30, xp: 80 },
-    check: (g) =>
-      undirected(g) &&
-      g.vertices.length >= 3 &&
-      isConnected(g) &&
-      eulerInfo(g).hasCircuit &&
-      findHamiltonianPath(g, { cycle: true }) === null,
+    check: (g) => undirected(g) && g.vertices.length >= 3 && isConnected(g) && eulerInfo(g).hasCircuit && findHamiltonianPath(g, { cycle: true }) === null,
     hint: 'Two triangles that share a single vertex.',
   },
   {
@@ -470,8 +485,7 @@ export const QUESTS: QuestDef[] = [
     title: 'Every Tree Has Leaves',
     objective: 'Build a tree on at least six vertices with exactly two vertices of degree 1.',
     reward: { gold: 20, knowledge: 20, xp: 50 },
-    check: (g) =>
-      undirected(g) && g.vertices.length >= 6 && isTree(g) && g.vertices.filter((v) => degree(g, v) === 1).length === 2,
+    check: (g) => undirected(g) && g.vertices.length >= 6 && isTree(g) && g.vertices.filter((v) => degree(g, v) === 1).length === 2,
     hint: 'Every tree with at least two vertices has at least two leaves. Which trees have exactly two?',
   },
   {
@@ -586,9 +600,9 @@ export const QUESTS: QuestDef[] = [
     id: 'side-quick-ladder',
     kind: 'side',
     title: 'The Quick Ladder',
-    objective: 'On the Ring Lab’s power ladder, climb from b¹ to b¹⁰⁰ in 8 steps or fewer.',
+    objective: 'On the Cipher Lab’s power ladder, climb from b¹ to b¹⁰⁰ in 8 steps or fewer.',
     reward: { gold: 40, knowledge: 20, xp: 70 },
-    ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === 100 && v.cipher.steps <= 8,
+    cipherCheck: (v) => v.tool === 'ladder' && v.e === 100 && v.steps <= 8,
     hint: 'Write 100 in binary: 1100100. After the first 1, square for every digit, and multiply as well for every 1.',
     concept: 'fast-powers',
   },
@@ -596,11 +610,10 @@ export const QUESTS: QuestDef[] = [
     id: 'side-two-clocks',
     kind: 'side',
     title: 'Two Clocks at Once',
-    objective: 'On the Ring Lab’s two clocks, find the number that reads 2 on a clock of 3 and 4 on a clock of 5.',
+    objective: 'On the Cipher Lab’s two clocks, find the number that reads 2 on a clock of 3 and 4 on a clock of 5.',
     reward: { gold: 40, knowledge: 20, xp: 70 },
-    ringCheck: (v) => {
-      const c = v.cipher;
-      if (c?.tool !== 'crt' || c.x !== 14) return false;
+    cipherCheck: (c) => {
+      if (c.tool !== 'crt' || c.x !== 14) return false;
       return (c.m1 === 3 && c.r1 === 2 && c.m2 === 5 && c.r2 === 4) || (c.m1 === 5 && c.r1 === 4 && c.m2 === 3 && c.r2 === 2);
     },
     hint: 'Set the clocks to 3 and 5 marks, then find the cell where the readings 2 and 4 meet.',
@@ -612,7 +625,7 @@ export const QUESTS: QuestDef[] = [
     title: 'Forge a Royal Seal',
     objective: 'Forge an RSA seal from two different primes with n above 100, where every message comes back when you unseal it.',
     reward: { gold: 50, knowledge: 25, xp: 90 },
-    ringCheck: (v) => v.cipher?.tool === 'seal' && v.cipher.p !== v.cipher.q && v.cipher.n > 100 && v.cipher.e > 1 && v.cipher.roundTrips === v.cipher.n,
+    cipherCheck: (v) => v.tool === 'seal' && v.p !== v.q && v.n > 100 && v.e > 1 && v.roundTrips === v.n,
     hint: 'Choose e sharing no factor with φ(n) = (p − 1)(q − 1). Then d is the inverse of e on a clock of φ(n): e × d must leave 1.',
     concept: 'rsa',
   },
@@ -622,7 +635,7 @@ export const QUESTS: QuestDef[] = [
     title: 'The Cracked Seal',
     objective: 'Factor the captured public key n = 323, find its unsealing number d, and read the Chaos’s letter.',
     reward: { gold: 50, knowledge: 25, xp: 90 },
-    ringCheck: (v) => v.cipher?.tool === 'crack' && v.cipher.cracked,
+    cipherCheck: (v) => v.tool === 'crack' && v.cracked,
     hint: 'Try dividing 323 by the primes up to 18. Once you have p and q, φ(n) = (p − 1)(q − 1), and d is the inverse of 5 on that clock.',
     concept: 'rsa',
   },
@@ -632,7 +645,7 @@ export const QUESTS: QuestDef[] = [
     title: 'When Clocks Collide',
     objective: 'Set two clocks whose sizes share a factor, and pick a pair of readings that no number shows at once.',
     reward: { gold: 20, knowledge: 25, xp: 60 },
-    ringCheck: (v) => v.cipher?.tool === 'crt' && v.cipher.x === null && v.cipher.m1 > 1 && v.cipher.m2 > 1,
+    cipherCheck: (v) => v.tool === 'crt' && v.x === null && v.m1 > 1 && v.m2 > 1,
     hint: 'On clocks of 4 and 6, an even number reads even on both. Can a number read 1 on the first and 2 on the second?',
     concept: 'crt',
   },
@@ -640,9 +653,9 @@ export const QUESTS: QuestDef[] = [
     id: 'disc-lying-witness',
     kind: 'discovery',
     title: 'The Lying Witness',
-    objective: 'On the power ladder, find a composite n and a base b, not 1 or n − 1, with bⁿ⁻¹ = 1: a number that fools Fermat’s test.',
+    objective: 'On the Cipher Lab’s power ladder, find a composite n and a base b, not 1 or n − 1, with bⁿ⁻¹ = 1: a number that fools Fermat’s test.',
     reward: { gold: 20, knowledge: 25, xp: 60 },
-    ringCheck: (v) => v.cipher?.tool === 'ladder' && v.cipher.e === v.cipher.target && v.cipher.target === v.cipher.mod - 1 && isFermatLiar(v.cipher.base, v.cipher.mod),
+    cipherCheck: (v) => v.tool === 'ladder' && v.e === v.target && v.target === v.mod - 1 && isFermatLiar(v.base, v.mod),
     hint: 'Try n = 341 = 11 × 31 with base 2, climbing to the exponent 340. Or a small one: n = 15 with base 4.',
     concept: 'fast-powers',
   },
@@ -650,9 +663,9 @@ export const QUESTS: QuestDef[] = [
     id: 'side-secret-handshake',
     kind: 'side',
     title: 'The Secret Handshake',
-    objective: 'On the Ring Lab’s cipher bench, let two envoys agree on a key over a clock of at least 23, with a base g that is a generator and secrets of at least 2.',
+    objective: 'In the Cipher Lab, let two envoys agree on a key over a clock of at least 23, with a base g that is a generator and secrets of at least 2.',
     reward: { gold: 40, knowledge: 20, xp: 70 },
-    ringCheck: (v) => v.cipher?.tool === 'dh' && v.cipher.p >= 23 && v.cipher.order === v.cipher.p - 1 && v.cipher.a >= 2 && v.cipher.b >= 2,
+    cipherCheck: (v) => v.tool === 'dh' && v.p >= 23 && v.order === v.p - 1 && v.a >= 2 && v.b >= 2,
     hint: 'A generator’s powers reach every non-zero value. On a clock of 23, 2 stops after 11 steps, but 5 goes all the way round.',
     concept: 'diffie-hellman',
   },
@@ -662,7 +675,7 @@ export const QUESTS: QuestDef[] = [
     title: 'The Overheard Handshake',
     objective: 'Find a secret of the Chaos’s envoys from the numbers they shouted, rebuild their key, and read their message.',
     reward: { gold: 50, knowledge: 25, xp: 90 },
-    ringCheck: (v) => v.cipher?.tool === 'spy' && v.cipher.found,
+    cipherCheck: (v) => v.tool === 'spy' && v.found,
     hint: 'Look for 59 or 79 among the powers of 2 on the clock of 101. Its exponent is a secret.',
     concept: 'diffie-hellman',
   },
@@ -672,7 +685,7 @@ export const QUESTS: QuestDef[] = [
     title: 'A Weak Handshake',
     objective: 'Choose a clock of at least 11 and a base g whose powers reach at most four values, so the Chaos has only a handful of keys to try.',
     reward: { gold: 20, knowledge: 25, xp: 60 },
-    ringCheck: (v) => v.cipher?.tool === 'dh' && v.cipher.p >= 11 && v.cipher.order >= 1 && v.cipher.order <= 4,
+    cipherCheck: (v) => v.tool === 'dh' && v.p >= 11 && v.order >= 1 && v.order <= 4,
     hint: 'p − 1 = −1 always has order 2. Or, on a clock of 13, try 5: 5² = 25 leaves 12.',
     concept: 'diffie-hellman',
   },

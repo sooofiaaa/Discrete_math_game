@@ -12,6 +12,7 @@ import { CODEHOLM_SCENE } from '../scenes/CodeholmScene';
 import { FIELDLANDS_SCENE } from '../scenes/FieldlandsScene';
 import { RINGHEIM_SCENE } from '../scenes/RingheimScene';
 import { SYMMETRIA_SCENE } from '../scenes/SymmetriaScene';
+import { ARCANUM_SCENE } from '../scenes/ArcanumScene';
 import type { RegionScene } from '../scenes/types';
 import type { Celebration } from './celebration';
 import { useNarrow } from './useNarrow';
@@ -24,6 +25,7 @@ const SCENES: Partial<Record<RegionId, RegionScene>> = {
   ringheim: RINGHEIM_SCENE,
   fieldlands: FIELDLANDS_SCENE,
   codeholm: CODEHOLM_SCENE,
+  arcanum: ARCANUM_SCENE,
 };
 
 /** Regions that have a map to show. */

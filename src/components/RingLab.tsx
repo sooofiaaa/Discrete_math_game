@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { add, elements, gcd, inverseOf, isDomain, isIdempotent, isNilpotent, isUnit, isZeroDivisor, mod, mul, multOrder, phi, powersOf, solutions, units, zeroDivisors } from '../math/ring';
 import { QUESTS, type RingLabView } from '../game/quests';
 import { useGame } from '../game/store';
-import { CIPHER_DEFAULT, CipherBench, CipherControls, cipherView, sanitizeCipher, type CipherState } from './CipherBench';
 
 /* ------------------------------------------------------------------ */
 /* What can be put on the bench                                        */
 /* ------------------------------------------------------------------ */
 
-type Bench = 'tables' | 'solve' | 'cipher';
+type Bench = 'tables' | 'solve';
 type Op = '+' | '×';
 
 interface LabState {
@@ -18,12 +17,10 @@ interface LabState {
   /** The element picked on the tables bench, and the a of a × x = c. */
   a: number;
   c: number;
-  /** The cipher bench and its four tools. */
-  cipher: CipherState;
 }
 
 /** The Great Cauldron's six measures, with 2 picked. No lab quest is solved from the start. */
-const DEFAULT: LabState = { bench: 'tables', n: 6, op: '×', a: 2, c: 4, cipher: CIPHER_DEFAULT };
+const DEFAULT: LabState = { bench: 'tables', n: 6, op: '×', a: 2, c: 4 };
 const KEY = 'discreta.ringlab.v1';
 const MIN_N = 2;
 const MAX_N = 16;
@@ -32,9 +29,12 @@ function load(): LabState {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    const s: LabState = { ...DEFAULT, ...parsed, cipher: sanitizeCipher(parsed.cipher ?? {}) };
+    const { cipher: _old, ...rest } = parsed; // the cipher bench moved to the Cipher Lab
+    const s: LabState = { ...DEFAULT, ...rest };
     const ok = (x: number) => Number.isInteger(x) && x >= 0 && x < s.n;
-    return Number.isInteger(s.n) && s.n >= MIN_N && s.n <= MAX_N && ok(s.a) && ok(s.c) && (s.op === '+' || s.op === '×') && (s.bench === 'tables' || s.bench === 'solve' || s.bench === 'cipher') ? s : DEFAULT;
+    return Number.isInteger(s.n) && s.n >= MIN_N && s.n <= MAX_N && ok(s.a) && ok(s.c) && (s.op === '+' || s.op === '×') && (s.bench === 'tables' || s.bench === 'solve')
+      ? s
+      : { ...DEFAULT, n: s.n >= MIN_N && s.n <= MAX_N ? s.n : DEFAULT.n };
   } catch {
     return DEFAULT;
   }
@@ -57,8 +57,7 @@ export function RingLab() {
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(s)), [s]);
 
   // Lab quests complete themselves as soon as the bench qualifies.
-  const view: RingLabView = { bench: s.bench, n: s.n, a: s.a, c: s.bench === 'solve' ? s.c : null, cipher: s.bench === 'cipher' ? cipherView(s.cipher) : undefined };
-  const setCipher = (p: Partial<CipherState>) => setS((cur) => ({ ...cur, cipher: { ...cur.cipher, ...p } }));
+  const view: RingLabView = { bench: s.bench, n: s.n, a: s.a, c: s.bench === 'solve' ? s.c : null };
   useEffect(() => {
     for (const q of QUESTS) {
       if (!q.ringCheck || game.quests.includes(q.id)) continue;
@@ -77,15 +76,10 @@ export function RingLab() {
         <button role="tab" aria-selected={s.bench === 'solve'} className={`chip ${s.bench === 'solve' ? 'on' : ''}`} onClick={() => set({ bench: 'solve' })}>
           Solve a × x = c
         </button>
-        <button role="tab" aria-selected={s.bench === 'cipher'} className={`chip ${s.bench === 'cipher' ? 'on' : ''}`} onClick={() => set({ bench: 'cipher' })}>
-          Cipher bench
-        </button>
       </div>
       <div className="lab-controls">
-        {s.bench !== 'cipher' && <Stepper label="Measures n =" value={s.n} min={MIN_N} max={MAX_N} onChange={setN} />}
-        {s.bench === 'cipher' ? (
-          <CipherControls c={s.cipher} set={setCipher} />
-        ) : s.bench === 'tables' ? (
+        <Stepper label="Measures n =" value={s.n} min={MIN_N} max={MAX_N} onChange={setN} />
+        {s.bench === 'tables' ? (
           <>
             <span className="segmented" role="radiogroup" aria-label="Which table">
               {(['+', '×'] as Op[]).map((op) => (
@@ -103,7 +97,7 @@ export function RingLab() {
           </>
         )}
       </div>
-      {s.bench === 'cipher' ? <CipherBench c={s.cipher} set={setCipher} /> : s.bench === 'tables' ? <Tables n={s.n} op={s.op} a={s.a} onPick={(a) => set({ a })} /> : <Solve n={s.n} a={s.a} c={s.c} />}
+      {s.bench === 'tables' ? <Tables n={s.n} op={s.op} a={s.a} onPick={(a) => set({ a })} /> : <Solve n={s.n} a={s.a} c={s.c} />}
     </div>
   );
 }

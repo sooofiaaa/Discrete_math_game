@@ -60,7 +60,7 @@ describe('content integrity', () => {
           CODEX.some((c) => c.id === q.concept),
           `${q.id} concept ${q.concept}`,
         ).toBe(true);
-      expect(q.level || q.check || q.groupCheck || q.permCheck || q.ringCheck || q.fieldCheck || q.codeCheck, q.id).toBeTruthy();
+      expect(q.level || q.check || q.groupCheck || q.permCheck || q.ringCheck || q.fieldCheck || q.codeCheck || q.cipherCheck, q.id).toBeTruthy();
     }
     for (const c of CODEX)
       for (const s of c.seenIn)

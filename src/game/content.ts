@@ -4,7 +4,35 @@ import type { RegionId } from './regions';
 /* Challenges (levels)                                                 */
 /* ------------------------------------------------------------------ */
 
-export type LevelId = 'g1-connect' | 'g2-euler' | 'g3-hamilton' | 'g4-mst' | 's1-seal' | 's2-altars' | 's3-bells' | 's4-sanctum' | 'p1-banners' | 'p2-bridge' | 'p3-dance' | 'p4-market' | 'r1-cauldron' | 'r2-flasks' | 'r3-keys' | 'r4-crucible' | 'f1-crystals' | 'f2-mirror' | 'f3-prism' | 'f4-spire' | 'c1-lanterns' | 'c2-distance' | 'c3-tower' | 'c4-chart';
+export type LevelId =
+  | 'g1-connect'
+  | 'g2-euler'
+  | 'g3-hamilton'
+  | 'g4-mst'
+  | 's1-seal'
+  | 's2-altars'
+  | 's3-bells'
+  | 's4-sanctum'
+  | 'p1-banners'
+  | 'p2-bridge'
+  | 'p3-dance'
+  | 'p4-market'
+  | 'r1-cauldron'
+  | 'r2-flasks'
+  | 'r3-keys'
+  | 'r4-crucible'
+  | 'f1-crystals'
+  | 'f2-mirror'
+  | 'f3-prism'
+  | 'f4-spire'
+  | 'c1-lanterns'
+  | 'c2-distance'
+  | 'c3-tower'
+  | 'c4-chart'
+  | 'a1-stair'
+  | 'a2-clocks'
+  | 'a3-handshake'
+  | 'a4-seal';
 
 export interface LevelDef {
   id: LevelId;
@@ -286,6 +314,50 @@ export const LEVELS: LevelDef[] = [
     building: 'chart-hall',
     reward: { gold: 340, knowledge: 170, xp: 680, prosperity: 22 },
   },
+  {
+    id: 'a1-stair',
+    region: 'arcanum',
+    order: 1,
+    title: 'The Doubling Stair',
+    questTitle: 'Climb to the Gatekeepers’ Powers',
+    concept: 'fast-powers',
+    requires: null,
+    building: 'doubling-stair',
+    reward: { gold: 350, knowledge: 175, xp: 700, prosperity: 22 },
+  },
+  {
+    id: 'a2-clocks',
+    region: 'arcanum',
+    order: 2,
+    title: 'The Two Clock Towers',
+    questTitle: 'Find the Hour Both Clocks Agree On',
+    concept: 'crt',
+    requires: 'a1-stair',
+    building: 'clock-court',
+    reward: { gold: 360, knowledge: 180, xp: 720, prosperity: 24 },
+  },
+  {
+    id: 'a3-handshake',
+    region: 'arcanum',
+    order: 3,
+    title: 'The Envoys’ Handshake',
+    questTitle: 'Agree on a Key the Spy Cannot Hear',
+    concept: 'diffie-hellman',
+    requires: 'a2-clocks',
+    building: 'envoy-gate',
+    reward: { gold: 370, knowledge: 185, xp: 740, prosperity: 24 },
+  },
+  {
+    id: 'a4-seal',
+    region: 'arcanum',
+    order: 4,
+    title: 'The Royal Seal',
+    questTitle: 'Forge a Seal Only the Crown Can Open',
+    concept: 'rsa',
+    requires: 'a3-handshake',
+    building: 'seal-house',
+    reward: { gold: 390, knowledge: 195, xp: 780, prosperity: 26 },
+  },
 ];
 
 export const levelById = (id: LevelId) => LEVELS.find((l) => l.id === id)!;
@@ -324,7 +396,12 @@ export type BuildingId =
   | 'word-harbour'
   | 'hamming-tower'
   | 'chart-hall'
-  | 'great-lighthouse';
+  | 'great-lighthouse'
+  | 'doubling-stair'
+  | 'clock-court'
+  | 'envoy-gate'
+  | 'seal-house'
+  | 'cipher-keep';
 
 export interface BuildingDef {
   id: BuildingId;
@@ -585,6 +662,47 @@ export const BUILDINGS: BuildingDef[] = [
     upgradeCosts: [240, 340],
     tiers: ['Dark', 'Great Lighthouse', 'Lighthouse of Gold', 'Light of the Kingdom'],
   },
+  {
+    id: 'doubling-stair',
+    region: 'arcanum',
+    name: 'Doubling Stair',
+    description: 'A stair where every landing squares the power below it, so the highest powers are reached in a handful of steps.',
+    upgradeCosts: [250, 350],
+    tiers: ['Crumbled', 'Doubling Stair', 'Stair of Swift Powers', 'Stair of Fermat'],
+  },
+  {
+    id: 'clock-court',
+    region: 'arcanum',
+    name: 'Clock Court',
+    description: 'Two clock towers of different sizes, whose readings together name every hour of the long day.',
+    upgradeCosts: [260, 360],
+    tiers: ['Stopped', 'Clock Court', 'Court of Agreeing Clocks', 'Court of the Remainder'],
+  },
+  {
+    id: 'envoy-gate',
+    region: 'arcanum',
+    name: 'Envoys’ Gate',
+    description: 'Where envoys shout their numbers across the square in plain hearing, and still leave with a key nobody else knows.',
+    upgradeCosts: [270, 370],
+    tiers: ['Barred', 'Envoys’ Gate', 'Gate of Open Secrets', 'Gate of the Handshake'],
+  },
+  {
+    id: 'seal-house',
+    region: 'arcanum',
+    name: 'Seal House',
+    description: 'Where the crown’s open seal is hung for all to use, and its hidden key is kept for the crown alone.',
+    upgradeCosts: [280, 380],
+    tiers: ['Broken', 'Seal House', 'House of Two Primes', 'House of the Royal Seal'],
+  },
+  {
+    id: 'cipher-keep',
+    region: 'arcanum',
+    capital: true,
+    name: 'The Cipher Keep',
+    description: 'The keep that guards every secret of the kingdom. Its doors close again when Arcanum is restored.',
+    upgradeCosts: [300, 400],
+    tiers: ['Breached', 'Cipher Keep', 'Keep of Hidden Keys', 'Keep of the Kingdom'],
+  },
 ];
 
 /** A region's capital building, restored when the whole region is. */
@@ -596,15 +714,7 @@ export const buildingById = (id: BuildingId) => BUILDINGS.find((b) => b.id === i
 /* Ruler levels & titles                                               */
 /* ------------------------------------------------------------------ */
 
-const TITLES = [
-  'Exiled Heir',
-  'Village Steward',
-  'Warden of Roads',
-  'Lord of Bridges',
-  'Keeper of Networks',
-  'Sovereign of Graphoria',
-  'High Ruler of Discreta',
-];
+const TITLES = ['Exiled Heir', 'Village Steward', 'Warden of Roads', 'Lord of Bridges', 'Keeper of Networks', 'Sovereign of Graphoria', 'High Ruler of Discreta'];
 
 /** XP needed to reach level L (L>=1): 0, 100, 250, 450, 700, ... */
 export function xpForLevel(level: number): number {

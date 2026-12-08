@@ -3283,7 +3283,7 @@ svg [tabindex]:focus-visible {
   font-size: 1.35rem;
 }
 
-/* The Ring Lab's cipher bench */
+/* The Cipher Lab's bench */
 .cipher-row {
   display: flex;
   flex-wrap: wrap;

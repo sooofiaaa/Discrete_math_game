@@ -3,7 +3,7 @@
  * here plus its challenges in src/levels — the map, HUD, quests and progress
  * screens all read from this list.
  */
-export type RegionId = 'graphoria' | 'symmetria' | 'permutopia' | 'ringheim' | 'fieldlands' | 'codeholm';
+export type RegionId = 'graphoria' | 'symmetria' | 'permutopia' | 'ringheim' | 'fieldlands' | 'codeholm' | 'arcanum';
 
 export interface RegionDef {
   id: RegionId;
@@ -25,8 +25,7 @@ export const REGIONS: RegionDef[] = [
     name: 'Graphoria',
     epithet: 'The Land of Roads',
     subject: 'Graph Theory',
-    blurb:
-      'Villages, rivers and castles bound together by roads. The Chaos has torn the network apart — restore it and the kingdom breathes again.',
+    blurb: 'Villages, rivers and castles bound together by roads. The Chaos has torn the network apart — restore it and the kingdom breathes again.',
     concepts: ['Vertices & edges', 'Degree', 'Connectedness', 'Trees', 'Euler trails', 'Hamiltonian paths', 'Minimum spanning trees'],
     requires: null,
     playable: true,
@@ -86,6 +85,17 @@ export const REGIONS: RegionDef[] = [
     requires: 'fieldlands',
     playable: true,
     accent: '#5F8FA8',
+  },
+  {
+    id: 'arcanum',
+    name: 'Arcanum',
+    epithet: 'The Keep of Secrets',
+    subject: 'Number Theory & Ciphers',
+    blurb: 'A walled isle where the kingdom’s secrets are kept. Its powers, clocks and seals once guarded every royal letter; now the Chaos reads them all.',
+    concepts: ['Fast powers', 'Fermat’s test', 'The Chinese Remainder Theorem', 'Diffie–Hellman', 'RSA'],
+    requires: 'codeholm',
+    playable: true,
+    accent: '#8A6A8E',
   },
 ];
 

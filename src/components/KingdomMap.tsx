@@ -1,24 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE, type ReactNode, type WheelEvent as RWE } from 'react';
-import {
-  Alchemy,
-  ArtDefs,
-  Bird,
-  Castle,
-  Cloud,
-  Crystal,
-  Field,
-  Hill,
-  Mountain,
-  Obelisk,
-  Pine,
-  Ship,
-  Temple,
-  Tree,
-  TwistTower,
-  Village,
-  rng,
-  smoothPath,
-} from '../art/sprites';
+import { Alchemy, ArtDefs, Bird, Castle, Cloud, Crystal, Field, Hill, Mountain, Obelisk, Pine, Ship, Temple, Tree, TwistTower, Village, rng, smoothPath } from '../art/sprites';
 import { REGIONS, type RegionId } from '../game/regions';
 import { isRegionUnlocked, regionProgress } from '../game/state';
 import { useGame } from '../game/store';
@@ -112,6 +93,19 @@ const REGION_SHAPES: Record<RegionId, { path: [number, number][]; label: [number
     ],
     label: [138, 812],
     focus: [4, 780, 260, 230],
+  },
+  arcanum: {
+    path: [
+      [1322, 902],
+      [1378, 870],
+      [1448, 874],
+      [1496, 908],
+      [1482, 958],
+      [1414, 984],
+      [1344, 968],
+    ],
+    label: [1410, 812],
+    focus: [1266, 780, 280, 230],
   },
 };
 
@@ -361,20 +355,9 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
           const r = rng(100 + i);
           const x = r() * W,
             y = r() * H;
-          return (
-            <path
-              key={i}
-              d={`M${x} ${y} q8 -5 16 0 t16 0`}
-              stroke="#dbe9ee"
-              strokeWidth="1.4"
-              fill="none"
-              opacity="0.55"
-              className="anim-shimmer"
-              style={{ animationDelay: `${(i % 7) * 0.4}s` }}
-            />
-          );
+          return <path key={i} d={`M${x} ${y} q8 -5 16 0 t16 0`} stroke="#dbe9ee" strokeWidth="1.4" fill="none" opacity="0.55" className="anim-shimmer" style={{ animationDelay: `${(i % 7) * 0.4}s` }} />;
         })}
-        <Ship x={1530} y={880} s={1.1} />
+        <Ship x={1220} y={968} s={1.1} />
         <Ship x={300} y={975} s={0.9} />
 
         {/* Continent */}
@@ -413,6 +396,16 @@ export function KingdomMap({ onOpenRegion, onLockedRegion }: Props) {
           {[92, 104, 116].map((x, i) => (
             <circle key={x} cx={x} cy={914 - (i % 2) * 4} r="3" fill={isRegionUnlocked(state, 'codeholm') ? '#f3d27a' : '#8a8478'} />
           ))}
+        </RegionGroup>
+
+        {/* ---------- Arcanum (a walled isle off the south-east coast) ---------- */}
+        <g filter="url(#wobble)">
+          <path d={smoothPath(REGION_SHAPES.arcanum.path, true)} fill="#cdbf95" transform="translate(0 8)" opacity="0.6" />
+          <path d={smoothPath(REGION_SHAPES.arcanum.path, true)} fill="#e2d3a8" stroke="#8f6a2c" strokeWidth="3" />
+          <path d={smoothPath(REGION_SHAPES.arcanum.path, true)} fill="#a39a86" style={{ transform: 'scale(0.9)', transformOrigin: '1410px 925px' }} />
+        </g>
+        <RegionGroup id="arcanum" onClick={clickRegion}>
+          <Keep x={1412} y={950} lit={isRegionUnlocked(state, 'arcanum') && !!state.levels['a1-stair']} />
         </RegionGroup>
 
         {/* ---------- Fieldlands (mountain plateau with great crystals) ---------- */}
@@ -605,14 +598,7 @@ function RegionGroup({ id, onClick, children }: { id: RegionId; onClick: (id: Re
   return (
     <g className="region-hit" onClick={() => onClick(id)} filter={unlocked ? undefined : 'url(#chaos)'}>
       <path d={smoothPath(REGION_SHAPES[id].path, true)} fill="transparent" />
-      <path
-        className="region-outline"
-        d={smoothPath(REGION_SHAPES[id].path, true)}
-        fill={unlocked ? 'rgba(255,240,200,0.12)' : 'rgba(89,70,109,0.12)'}
-        stroke={unlocked ? '#e2bf78' : '#8a6aa8'}
-        strokeWidth="4"
-        strokeDasharray="10 8"
-      />
+      <path className="region-outline" d={smoothPath(REGION_SHAPES[id].path, true)} fill={unlocked ? 'rgba(255,240,200,0.12)' : 'rgba(89,70,109,0.12)'} stroke={unlocked ? '#e2bf78' : '#8a6aa8'} strokeWidth="4" strokeDasharray="10 8" />
       {children}
     </g>
   );
@@ -656,6 +642,21 @@ function Lighthouse({ x, y, lit }: { x: number; y: number; lit: boolean }) {
       <path d="M-10.4 -20 L-9.4 -34 H9.4 L10.4 -20Z M-8.6 -46 L-8 -56 H8 L8.6 -46Z" fill="#a4493d" />
       <rect x="-9" y="-72" width="18" height="9" rx="2" fill={lit ? '#f3d27a' : '#8a8478'} stroke="#6e5f48" strokeWidth="1.2" />
       <path d="M-10 -72 L0 -82 L10 -72Z" fill="#4a4252" />
+    </g>
+  );
+}
+
+/** The Cipher Keep for the map: a walled keep whose keyhole glows once Arcanum is restored. */
+function Keep({ x, y, lit }: { x: number; y: number; lit: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx="3" cy="3" rx="54" ry="8" fill="#2f2a22" opacity="0.25" />
+      <path d="M-50 0 V-22 h7 v-6 h7 v6 h7 v-6 h7 v6 h44 v-6 h7 v6 h7 v-6 h7 v6 h4 V0Z" fill="#b9ad94" stroke="#6e5f48" strokeWidth="1.5" />
+      <path d="M-16 -22 V-62 h6 v-6 h6 v6 h8 v-6 h6 v6 h6 V-22Z" fill="#c9bfa8" stroke="#6e5f48" strokeWidth="1.5" />
+      {lit && <circle cy="-42" r="20" fill="url(#gold-glow)" className="anim-pulse" />}
+      <circle cy="-46" r="4" fill={lit ? '#f3d27a' : '#6a6070'} />
+      <path d="M-3 -44 L3 -44 L5 -34 H-5Z" fill={lit ? '#f3d27a' : '#6a6070'} />
+      <path d="M-8 0 V-10 a8 8 0 0 1 16 0 V0Z" fill="#4a4252" />
     </g>
   );
 }

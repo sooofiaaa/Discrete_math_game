@@ -20,10 +20,10 @@ import {
   unsealCaptured,
 } from '../math/cipher';
 import { powMod } from '../math/ring';
-import { questById, type RingLabView } from './quests';
+import { questById, type CipherView } from './quests';
 
-const on = (p: Partial<CipherState>): RingLabView => ({ bench: 'cipher', n: 6, a: 2, c: null, cipher: cipherView({ ...CIPHER_DEFAULT, ...p }) });
-const check = (id: string, v: RingLabView) => questById(id).ringCheck!(v);
+const on = (p: Partial<CipherState>): CipherView => cipherView({ ...CIPHER_DEFAULT, ...p });
+const check = (id: string, v: CipherView) => questById(id).cipherCheck!(v);
 const IDS = ['side-quick-ladder', 'side-two-clocks', 'side-royal-seal', 'side-cracked-seal', 'disc-colliding-clocks', 'disc-lying-witness', 'side-secret-handshake', 'side-overheard-handshake', 'disc-weak-handshake'];
 
 describe('cipher helpers', () => {

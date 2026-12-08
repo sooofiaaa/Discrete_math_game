@@ -66,21 +66,15 @@ export const CODEX: CodexEntry[] = [
     id: 'graphs',
     title: 'Vertices, Edges & Degree',
     region: 'graphoria',
-    intuition:
-      'A graph is a map stripped to its bones: places (vertices) and the roads (edges) that join pairs of them. Where things are drawn does not matter — only who is joined to whom.',
-    definition:
-      'A graph G = (V, E) consists of a set V of vertices and a set E of edges, each edge joining two vertices. The degree deg(v) is the number of edge-ends at v (a loop counts twice).',
-    example:
-      'Villages A, B, C with roads A–B and A–C: deg(A) = 2, deg(B) = deg(C) = 1. The degree sum is 4 = 2 · 2 roads.',
+    intuition: 'A graph is a map stripped to its bones: places (vertices) and the roads (edges) that join pairs of them. Where things are drawn does not matter — only who is joined to whom.',
+    definition: 'A graph G = (V, E) consists of a set V of vertices and a set E of edges, each edge joining two vertices. The degree deg(v) is the number of edge-ends at v (a loop counts twice).',
+    example: 'Villages A, B, C with roads A–B and A–C: deg(A) = 2, deg(B) = deg(C) = 1. The degree sum is 4 = 2 · 2 roads.',
     theorem: {
       name: 'Handshake Lemma',
       statement: 'For every graph, Σ deg(v) = 2|E|. Consequently the number of odd-degree vertices is even.',
       why: 'Each edge has exactly two ends and contributes exactly 2 to the degree sum.',
     },
-    mistakes: [
-      'Thinking the drawing matters — the same graph can be drawn in many ways.',
-      'Forgetting that a loop adds 2 to a degree, not 1.',
-    ],
+    mistakes: ['Thinking the drawing matters — the same graph can be drawn in many ways.', 'Forgetting that a loop adds 2 to a degree, not 1.'],
     seenIn: ['g2-euler'],
     figures: [
       {
@@ -107,20 +101,15 @@ export const CODEX: CodexEntry[] = [
     id: 'connected',
     title: 'Paths & Connectedness',
     region: 'graphoria',
-    intuition:
-      'A kingdom is connected if a traveller can get from any village to any other, perhaps through other villages. When it is not, it falls apart into isolated "islands" called components.',
-    definition:
-      'A path is a sequence of distinct vertices v₀, v₁, …, vₖ with each vᵢ₋₁vᵢ an edge. G is connected if there is a path between every pair of vertices. The maximal connected subgraphs are the connected components.',
+    intuition: 'A kingdom is connected if a traveller can get from any village to any other, perhaps through other villages. When it is not, it falls apart into isolated "islands" called components.',
+    definition: 'A path is a sequence of distinct vertices v₀, v₁, …, vₖ with each vᵢ₋₁vᵢ an edge. G is connected if there is a path between every pair of vertices. The maximal connected subgraphs are the connected components.',
     example: 'With roads A–B, B–C and D–E on five villages there are two components: {A, B, C} and {D, E}.',
     theorem: {
       name: 'Edge lower bound',
       statement: 'A connected graph on n vertices has at least n − 1 edges.',
       why: 'Start with n isolated vertices (n components). Each new edge can merge at most two components, so reducing n components to 1 needs at least n − 1 edges.',
     },
-    mistakes: [
-      'Believing every vertex needs a direct road to every other — a path through other vertices suffices.',
-      'Counting edges alone: n − 1 edges do not guarantee connectedness if one of them closes a cycle.',
-    ],
+    mistakes: ['Believing every vertex needs a direct road to every other — a path through other vertices suffices.', 'Counting edges alone: n − 1 edges do not guarantee connectedness if one of them closes a cycle.'],
     seenIn: ['g1-connect'],
     figures: [
       {
@@ -135,8 +124,7 @@ export const CODEX: CodexEntry[] = [
     id: 'trees',
     title: 'Trees',
     region: 'graphoria',
-    intuition:
-      'A tree is the leanest possible connected network: everything is reachable, and there is not a single road to spare. Remove any road and the kingdom splits in two.',
+    intuition: 'A tree is the leanest possible connected network: everything is reachable, and there is not a single road to spare. Remove any road and the kingdom splits in two.',
     definition: 'A tree is a connected graph with no cycles. A spanning tree of G is a subgraph that is a tree and contains every vertex of G.',
     example: 'Roads A–B, B–C, B–D, D–E on five villages form a tree: 5 vertices, 4 edges, connected, no cycle.',
     theorem: {
@@ -145,10 +133,7 @@ export const CODEX: CodexEntry[] = [
         'For a graph T on n vertices the following are equivalent: (1) T is connected and acyclic; (2) T is connected with n − 1 edges; (3) T is acyclic with n − 1 edges; (4) there is exactly one path between any two vertices. Moreover, every edge of a tree is a bridge.',
       why: 'Removing an edge uv from a tree leaves no other u–v path (it would form a cycle with uv), so the tree disconnects.',
     },
-    mistakes: [
-      'Assuming "n − 1 edges" alone makes a tree — the graph must also be connected (or acyclic).',
-      'Thinking a tree must look like a tree — a straight line (path graph) and a star are both trees.',
-    ],
+    mistakes: ['Assuming "n − 1 edges" alone makes a tree — the graph must also be connected (or acyclic).', 'Thinking a tree must look like a tree — a straight line (path graph) and a star are both trees.'],
     seenIn: ['g1-connect', 'g4-mst'],
     figures: [
       {
@@ -169,17 +154,13 @@ export const CODEX: CodexEntry[] = [
     id: 'euler',
     title: 'Euler Trails & Circuits',
     region: 'graphoria',
-    intuition:
-      'Every time a courier passes through a village they use one road in and one road out — roads at a middle village come in pairs. Only the start and the finish can have a road left unpaired.',
-    definition:
-      'A trail is a walk with no repeated edges. An Euler trail uses every edge exactly once; an Euler circuit is an Euler trail that starts and ends at the same vertex.',
-    example:
-      'If exactly two villages have odd degree, every Euler trail must start at one of them and end at the other.',
+    intuition: 'Every time a courier passes through a village they use one road in and one road out — roads at a middle village come in pairs. Only the start and the finish can have a road left unpaired.',
+    definition: 'A trail is a walk with no repeated edges. An Euler trail uses every edge exactly once; an Euler circuit is an Euler trail that starts and ends at the same vertex.',
+    example: 'If exactly two villages have odd degree, every Euler trail must start at one of them and end at the other.',
     theorem: {
       name: "Euler's Theorem",
-      statement:
-        'Let G be connected (ignoring isolated vertices). G has an Euler circuit iff every vertex has even degree. G has an Euler trail iff it has exactly 0 or 2 vertices of odd degree; with 2, the trail starts and ends at them.',
-      why: 'Passing through a vertex consumes edges in pairs, so interior vertices need even degree. Hierholzer\'s algorithm shows the condition is also sufficient.',
+      statement: 'Let G be connected (ignoring isolated vertices). G has an Euler circuit iff every vertex has even degree. G has an Euler trail iff it has exactly 0 or 2 vertices of odd degree; with 2, the trail starts and ends at them.',
+      why: "Passing through a vertex consumes edges in pairs, so interior vertices need even degree. Hierholzer's algorithm shows the condition is also sufficient.",
     },
     mistakes: [
       'Starting at an even-degree vertex when two odd ones exist — you will always be stranded.',
@@ -200,22 +181,16 @@ export const CODEX: CodexEntry[] = [
     id: 'hamilton',
     title: 'Hamiltonian Paths & Cycles',
     region: 'graphoria',
-    intuition:
-      'Now the king cares about places, not roads: sleep in each village exactly once. Some roads may never be travelled at all.',
-    definition:
-      'A Hamiltonian path visits every vertex exactly once. A Hamiltonian cycle does so and returns to its start along an edge.',
-    example:
-      'A graph can be Hamiltonian but not Eulerian (a cycle with an extra chord), or Eulerian but not Hamiltonian (two triangles sharing one vertex — the "bow-tie").',
+    intuition: 'Now the king cares about places, not roads: sleep in each village exactly once. Some roads may never be travelled at all.',
+    definition: 'A Hamiltonian path visits every vertex exactly once. A Hamiltonian cycle does so and returns to its start along an edge.',
+    example: 'A graph can be Hamiltonian but not Eulerian (a cycle with an extra chord), or Eulerian but not Hamiltonian (two triangles sharing one vertex — the "bow-tie").',
     theorem: {
       name: "Dirac's Theorem (sufficient condition)",
       statement:
-        'If G has n ≥ 3 vertices and every vertex has degree ≥ n/2, then G has a Hamiltonian cycle. Unlike Euler\'s theorem, no simple condition that is both necessary and sufficient is known — deciding Hamiltonicity is NP-complete.',
+        "If G has n ≥ 3 vertices and every vertex has degree ≥ n/2, then G has a Hamiltonian cycle. Unlike Euler's theorem, no simple condition that is both necessary and sufficient is known — deciding Hamiltonicity is NP-complete.",
       why: 'A useful necessary condition: a vertex of degree 1 can only be an endpoint of a Hamiltonian path, and a graph with a degree-1 vertex has no Hamiltonian cycle.',
     },
-    mistakes: [
-      'Expecting every road to be used — Hamiltonian routes usually skip roads.',
-      'Looking for a degree test like Euler\'s — Dirac\'s condition is sufficient, not necessary.',
-    ],
+    mistakes: ['Expecting every road to be used — Hamiltonian routes usually skip roads.', "Looking for a degree test like Euler's — Dirac's condition is sufficient, not necessary."],
     seenIn: ['g3-hamilton'],
     figures: [
       {
@@ -238,20 +213,15 @@ export const CODEX: CodexEntry[] = [
     region: 'graphoria',
     intuition:
       'To connect everything as cheaply as possible you never want a loop (one road in a loop is always redundant), and you want the cheap roads. Greedily taking the cheapest road that does not close a loop turns out to be perfect.',
-    definition:
-      'In a weighted connected graph, a minimum spanning tree (MST) is a spanning tree whose total edge weight is as small as possible.',
-    example:
-      "Kruskal's algorithm: sort roads by cost; take each road unless it would close a cycle with those already taken; stop after n − 1 roads.",
+    definition: 'In a weighted connected graph, a minimum spanning tree (MST) is a spanning tree whose total edge weight is as small as possible.',
+    example: "Kruskal's algorithm: sort roads by cost; take each road unless it would close a cycle with those already taken; stop after n − 1 roads.",
     theorem: {
       name: 'Cycle property & cut property',
       statement:
-        'Cut property: for any division of the vertices into two groups, a cheapest edge crossing between them belongs to some MST. Cycle property: the most expensive edge on any cycle (if unique) belongs to no MST. Hence Kruskal\'s greedy algorithm is optimal.',
+        "Cut property: for any division of the vertices into two groups, a cheapest edge crossing between them belongs to some MST. Cycle property: the most expensive edge on any cycle (if unique) belongs to no MST. Hence Kruskal's greedy algorithm is optimal.",
       why: 'If a spanning tree T skips a cheaper road e, adding e creates a cycle; removing the most expensive road on that cycle gives a spanning tree cheaper than T.',
     },
-    mistakes: [
-      'Taking the cheapest road even when it closes a cycle — it adds cost but no new connection.',
-      'Thinking the MST gives shortest routes between villages — it minimises total building cost, not travel distance.',
-    ],
+    mistakes: ['Taking the cheapest road even when it closes a cycle — it adds cost but no new connection.', 'Thinking the MST gives shortest routes between villages — it minimises total building cost, not travel distance.'],
     seenIn: ['g4-mst'],
     figures: [
       {
@@ -276,8 +246,7 @@ export const CODEX: CodexEntry[] = [
       'A symmetry is a move that puts a shape back in its own outline: afterwards only its markings show that anything happened. Do one symmetry and then another, and the result is again a symmetry. Moves can be combined, like numbers.',
     definition:
       'A symmetry of a shape is a rigid motion that maps the shape onto itself. A binary operation ∗ on a set S combines any a, b ∈ S into a ∗ b. S is closed under ∗ when a ∗ b always lies in S again. Symmetries, combined by doing one after the other, are closed.',
-    example:
-      'The square has 8 symmetries: Rest, three turns (¼, ½, ¾) and four flips, across the vertical, the horizontal and the two diagonal lines. Flip ↔ then Turn ¼ equals Flip ⟋, while Turn ¼ then Flip ↔ equals Flip ⟍.',
+    example: 'The square has 8 symmetries: Rest, three turns (¼, ½, ¾) and four flips, across the vertical, the horizontal and the two diagonal lines. Flip ↔ then Turn ¼ equals Flip ⟋, while Turn ¼ then Flip ↔ equals Flip ⟍.',
     theorem: {
       name: 'Counting symmetries',
       statement: 'A regular polygon with n corners has exactly 2n symmetries: n turns (including Rest) and n flips. Together they form the dihedral group Dₙ.',
@@ -331,12 +300,10 @@ export const CODEX: CodexEntry[] = [
     id: 'cyclic',
     title: 'Cyclic Groups & Generators',
     region: 'symmetria',
-    intuition:
-      'Some groups can be built from a single element: keep combining it with itself and you reach everything. Adding hours on a clock is like this. Step one hour at a time and you visit every hour.',
+    intuition: 'Some groups can be built from a single element: keep combining it with itself and you reach everything. Adding hours on a clock is like this. Step one hour at a time and you visit every hour.',
     definition:
       'The order of an element a is the smallest n ≥ 1 with aⁿ = e. The cyclic subgroup generated by a is ⟨a⟩ = {e, a, a², …}. A group G is cyclic if G = ⟨g⟩ for some g; such a g is a generator. ℤₙ, adding on an n-hour clock, is cyclic.',
-    example:
-      'In ℤ₁₂, stride 5 visits 0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7: all twelve, so 5 generates ℤ₁₂. Stride 4 visits only 0, 4, 8: its order is 3, and {0, 4, 8} is a subgroup. The generators of ℤ₁₂ are 1, 5, 7 and 11.',
+    example: 'In ℤ₁₂, stride 5 visits 0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7: all twelve, so 5 generates ℤ₁₂. Stride 4 visits only 0, 4, 8: its order is 3, and {0, 4, 8} is a subgroup. The generators of ℤ₁₂ are 1, 5, 7 and 11.',
     theorem: {
       name: 'Orders and generators in ℤₙ',
       statement: 'In ℤₙ the element k has order n ÷ gcd(k, n). So k generates ℤₙ exactly when gcd(k, n) = 1.',
@@ -356,10 +323,9 @@ export const CODEX: CodexEntry[] = [
     region: 'symmetria',
     intuition:
       'Inside a group there can be smaller groups: a few of its elements that, combined among themselves, never lead outside. The turns of the square are such a family inside all its moves. Surprisingly, their sizes cannot be just anything.',
-    definition:
-      'A subgroup of a group G is a subset H that is itself a group under the same operation. For a finite, non-empty subset it is enough that H is closed: a ∗ b lies in H whenever a and b do.',
+    definition: 'A subgroup of a group G is a subset H that is itself a group under the same operation. For a finite, non-empty subset it is enough that H is closed: a ∗ b lies in H whenever a and b do.',
     example:
-      'The square\'s 8 moves, D₄, have 10 subgroups: {Rest}; Rest with Turn ½ or with any one flip (five of size 2); the four turns; {Rest, Turn ½, Flip ↔, Flip ↕}; {Rest, Turn ½, Flip ⟋, Flip ⟍}; and all of D₄. Their sizes are 1, 2, 4 and 8.',
+      "The square's 8 moves, D₄, have 10 subgroups: {Rest}; Rest with Turn ½ or with any one flip (five of size 2); the four turns; {Rest, Turn ½, Flip ↔, Flip ↕}; {Rest, Turn ½, Flip ⟋, Flip ⟍}; and all of D₄. Their sizes are 1, 2, 4 and 8.",
     theorem: {
       name: "Lagrange's theorem",
       statement: 'If H is a subgroup of a finite group G, then the number of elements of H divides the number of elements of G.',
@@ -427,8 +393,7 @@ export const CODEX: CodexEntry[] = [
       'Follow one item of a permutation: it moves, then moves again, and sooner or later comes back. The items it passes on the way form a ring, and rings never share an item. Writing down the rings tells you at a glance how the permutation behaves.',
     definition:
       'A cycle (a₁ a₂ … aₖ) is the permutation that sends a₁ to a₂, a₂ to a₃, …, and aₖ back to a₁, leaving everything else in place. Its length is k. Cycles are disjoint when they share no element. Cycles of length 1 are usually left out.',
-    example:
-      "The first figure of the Dancers' Square, 1 2 3 4 5 6 7 8 over 5 8 6 4 2 7 3 1, is (1 5 2 8)(3 6 7), with 4 standing still. The second figure, (1 2 3)(4 8)(5 7), leaves out 6, so its two-line card is 2 3 1 8 7 6 5 4.",
+    example: "The first figure of the Dancers' Square, 1 2 3 4 5 6 7 8 over 5 8 6 4 2 7 3 1, is (1 5 2 8)(3 6 7), with 4 standing still. The second figure, (1 2 3)(4 8)(5 7), leaves out 6, so its two-line card is 2 3 1 8 7 6 5 4.",
     theorem: {
       name: 'Every permutation is a product of disjoint cycles',
       statement: 'Every permutation of a finite set can be written as a product of disjoint cycles, and this is unique up to the order of the cycles and where each cycle starts. Disjoint cycles commute.',
@@ -454,7 +419,8 @@ export const CODEX: CodexEntry[] = [
       'The Swap Market row 3 1 6 7 5 2 4 has rings (1 3 6 2)(4 7)(5). It needs at least (4 − 1) + (2 − 1) = 4 swaps, and every way of sorting it takes an even number. The guild rows 2 1 3 4 5, 3 1 2 4 5 and 2 3 4 1 5 are odd, even and odd.',
     theorem: {
       name: 'Parity is well defined',
-      statement: 'A permutation of n elements with c cycles (counting fixed points) can be sorted in n − c transpositions and no fewer, and every way of writing it as a product of transpositions uses a number of the same parity as n − c. Exactly half of the n! permutations (n ≥ 2) are even, and the even ones form a group, the alternating group Aₙ.',
+      statement:
+        'A permutation of n elements with c cycles (counting fixed points) can be sorted in n − c transpositions and no fewer, and every way of writing it as a product of transpositions uses a number of the same parity as n − c. Exactly half of the n! permutations (n ≥ 2) are even, and the even ones form a group, the alternating group Aₙ.',
       why: 'Each transposition either joins two cycles into one or splits one into two, so it changes the number of cycles by exactly 1. Going from c cycles to the n cycles of the sorted row takes at least n − c swaps, and the count of swaps always has the parity of n − c.',
     },
     mistakes: [
@@ -538,8 +504,7 @@ export const CODEX: CodexEntry[] = [
     id: 'domains',
     title: 'Integral Domains & Fields',
     region: 'ringheim',
-    intuition:
-      'Ordinary numbers have two comforts: a product is zero only when a factor is, and you can divide by anything but zero. Arithmetic that wraps round keeps both comforts exactly when the dial has a prime number of marks.',
+    intuition: 'Ordinary numbers have two comforts: a product is zero only when a factor is, and you can divide by anything but zero. Arithmetic that wraps round keeps both comforts exactly when the dial has a prime number of marks.',
     definition:
       'An integral domain is a commutative ring with 1 ≠ 0 and no zero divisors: a × b = 0 forces a = 0 or b = 0. A field is a commutative ring with 1 ≠ 0 in which every non-zero element is a unit. Every field is a domain, and every finite domain is a field. ℤₙ is a domain, and then a field 𝔽ₙ, exactly when n is prime.',
     example:
@@ -560,7 +525,7 @@ export const CODEX: CodexEntry[] = [
   {
     id: 'fast-powers',
     title: 'Fast Powers & Fermat’s Test',
-    region: 'ringheim',
+    region: 'arcanum',
     intuition:
       'Multiplying 3 by itself a hundred times is slow. Squaring doubles the exponent in one stroke, so a handful of squarings climbs to 3¹⁰⁰. Fast powers turn Fermat’s little theorem into a test that can tell, in moments, that a huge number is not prime.',
     definition:
@@ -577,15 +542,14 @@ export const CODEX: CodexEntry[] = [
       'Hoping enough bases will always expose a liar: the Carmichael number 561 = 3 × 11 × 17 fools the test for every base sharing no factor with it. Real primality tests use a stronger check (Miller–Rabin).',
       'Forgetting to reduce after each step: 3¹⁰⁰ has 48 digits, but nothing on the ladder ever needs to exceed 100 × 100.',
     ],
-    seenIn: [],
+    seenIn: ['a1-stair'],
     figures: [],
   },
   {
     id: 'crt',
     title: 'The Chinese Remainder Theorem',
-    region: 'ringheim',
-    intuition:
-      'Two clocks tick together, one of 3 marks and one of 5. Every number from 0 to 14 shows a different pair of readings, so the pair tells you the number. One clock of 15 is the same as two small clocks side by side.',
+    region: 'arcanum',
+    intuition: 'Two clocks tick together, one of 3 marks and one of 5. Every number from 0 to 14 shows a different pair of readings, so the pair tells you the number. One clock of 15 is the same as two small clocks side by side.',
     definition:
       'If m and n share no factor, then for any readings r and s there is exactly one x among 0, …, mn − 1 with x ≡ r (mod m) and x ≡ s (mod n). In the language of rings, ℤₘₙ ≅ ℤₘ × ℤₙ: adding and multiplying on the big clock is the same as doing it on both small clocks at once.',
     example:
@@ -600,19 +564,17 @@ export const CODEX: CodexEntry[] = [
       'Stopping at one answer: 14 is the only answer below 15, but 29, 44, … read the same on both clocks.',
       'Thinking ℤ₄ is ℤ₂ × ℤ₂: 2 and 2 share a factor, and ℤ₄ has an element of order 4 while ℤ₂ × ℤ₂ has none.',
     ],
-    seenIn: [],
+    seenIn: ['a2-clocks'],
     figures: [],
   },
   {
     id: 'rsa',
     title: 'RSA: Sealing with Primes',
-    region: 'ringheim',
-    intuition:
-      'A seal that anyone can close but only one person can open. Multiplying two primes is easy; recovering them from their product is so hard that the product can be shown to the whole world, and the secret stays safe.',
+    region: 'arcanum',
+    intuition: 'A seal that anyone can close but only one person can open. Multiplying two primes is easy; recovering them from their product is so hard that the product can be shown to the whole world, and the secret stays safe.',
     definition:
       'Choose two different primes p and q, and let n = pq and φ(n) = (p − 1)(q − 1). Pick e sharing no factor with φ(n), and d with e × d ≡ 1 (mod φ(n)). The public key is (n, e): a message m below n is sealed as c = mᵉ on a clock of n. The private key is d: unsealing computes cᵈ, which is m again.',
-    example:
-      'p = 11 and q = 13 give n = 143 and φ(n) = 120. With e = 7, d must satisfy 7d ≡ 1 (mod 120): 721 = 7 × 103, so d = 103. The message 42 seals to 42⁷ = 81 on a clock of 143, and 81¹⁰³ = 42 again.',
+    example: 'p = 11 and q = 13 give n = 143 and φ(n) = 120. With e = 7, d must satisfy 7d ≡ 1 (mod 120): 721 = 7 × 103, so d = 103. The message 42 seals to 42⁷ = 81 on a clock of 143, and 81¹⁰³ = 42 again.',
     theorem: {
       name: 'Euler’s theorem',
       statement: 'If m shares no factor with n, then mᵠ⁽ⁿ⁾ = 1 on a clock of n, where φ(n) counts the numbers from 1 to n that share no factor with n.',
@@ -623,13 +585,13 @@ export const CODEX: CodexEntry[] = [
       'Inverting e on a clock of n instead of φ(n): d must undo e in the exponent, and exponents count round φ(n).',
       'Trusting small primes: the captured key 323 = 17 × 19 falls to a few trial divisions, after which φ(n) = 288 and d = 173 follow at once. Real keys use primes hundreds of digits long.',
     ],
-    seenIn: [],
+    seenIn: ['a4-seal'],
     figures: [],
   },
   {
     id: 'diffie-hellman',
     title: 'The Secret Handshake: Diffie–Hellman',
-    region: 'ringheim',
+    region: 'arcanum',
     intuition:
       'Two people who have never met can agree on a secret while everyone listens. Each mixes a private ingredient into a public one and shouts the result. Mixing is easy; unmixing is hopeless, and yet both end up holding the same mixture.',
     definition:
@@ -646,7 +608,7 @@ export const CODEX: CodexEntry[] = [
       'Thinking the shouted numbers combine into the key: gᵃ × gᵇ = gᵃ⁺ᵇ, not gᵃᵇ. Without one of the secrets the key stays out of reach.',
       'Using a small prime: the overheard handshake on a clock of 101 falls to one page of powers, where 59 = 2²⁹. Real handshakes use primes hundreds of digits long, or elliptic curves.',
     ],
-    seenIn: [],
+    seenIn: ['a3-handshake'],
     figures: [],
   },
   {
@@ -678,10 +640,8 @@ export const CODEX: CodexEntry[] = [
     region: 'fieldlands',
     intuition:
       'Take any non-zero number on a clock with a prime number p of marks and keep multiplying it by itself. Sooner or later it comes back to 1, and it is always back at 1 by the (p − 1)th power. One step before that sits its inverse.',
-    definition:
-      'For a prime p and any a not divisible by p, aᵖ⁻¹ = 1 in 𝔽ₚ (that is, aᵖ⁻¹ ≡ 1 mod p). The order of a is the least k ≥ 1 with aᵏ = 1; it always divides p − 1.',
-    example:
-      'In 𝔽₇: 2, 4, 1 (order 3), 3, 2, 6, 4, 5, 1 (order 6), and 6, 1 (order 2). Every a⁶ = 1, so a⁻¹ = a⁵: 3⁵ = 243 leaves 5, and 3 × 5 = 15 leaves 1. In 𝔽₁₃, a⁻¹ = a¹¹.',
+    definition: 'For a prime p and any a not divisible by p, aᵖ⁻¹ = 1 in 𝔽ₚ (that is, aᵖ⁻¹ ≡ 1 mod p). The order of a is the least k ≥ 1 with aᵏ = 1; it always divides p − 1.',
+    example: 'In 𝔽₇: 2, 4, 1 (order 3), 3, 2, 6, 4, 5, 1 (order 6), and 6, 1 (order 2). Every a⁶ = 1, so a⁻¹ = a⁵: 3⁵ = 243 leaves 5, and 3 × 5 = 15 leaves 1. In 𝔽₁₃, a⁻¹ = a¹¹.',
     theorem: {
       name: 'Inverses by powers',
       statement: 'In 𝔽ₚ, the inverse of every non-zero a is aᵖ⁻².',
@@ -699,12 +659,10 @@ export const CODEX: CodexEntry[] = [
     id: 'generators',
     title: 'Generators & Primitive Roots',
     region: 'fieldlands',
-    intuition:
-      'In a finite field, some elements are so restless that multiplying by them again and again visits every non-zero element before coming home to 1. One such element is enough to build all the others as its powers.',
+    intuition: 'In a finite field, some elements are so restless that multiplying by them again and again visits every non-zero element before coming home to 1. One such element is enough to build all the others as its powers.',
     definition:
       'A generator (or primitive root) of 𝔽ₚ is an element g whose order is p − 1: its powers g, g², …, gᵖ⁻¹ = 1 are all the non-zero elements. The non-zero elements of every finite field form a cyclic group under ×, so a generator always exists.',
-    example:
-      'In 𝔽₁₁, the powers of 2 are 2, 4, 8, 5, 10, 9, 7, 3, 6, 1: every non-zero element, so 2 is a generator. 3 is not: 3, 9, 5, 4, 1 stops after five. The generators of 𝔽₁₁ are 2, 6, 7 and 8.',
+    example: 'In 𝔽₁₁, the powers of 2 are 2, 4, 8, 5, 10, 9, 7, 3, 6, 1: every non-zero element, so 2 is a generator. 3 is not: 3, 9, 5, 4, 1 stops after five. The generators of 𝔽₁₁ are 2, 6, 7 and 8.',
     theorem: {
       name: 'Counting generators',
       statement: 'If g is a generator of 𝔽ₚ, then gᵏ is a generator exactly when gcd(k, p − 1) = 1. So 𝔽ₚ has exactly φ(p − 1) generators.',
@@ -745,8 +703,7 @@ export const CODEX: CodexEntry[] = [
     id: 'irreducibles',
     title: 'Irreducible Polynomials',
     region: 'fieldlands',
-    intuition:
-      'Polynomials can be multiplied and factored just like whole numbers. The ones that cannot be split into smaller pieces play the part of the primes, but which ones they are depends on the field you count in.',
+    intuition: 'Polynomials can be multiplied and factored just like whole numbers. The ones that cannot be split into smaller pieces play the part of the primes, but which ones they are depends on the field you count in.',
     definition:
       'A polynomial f of degree at least 1 over a field F is irreducible if it cannot be written as g × h with g and h of lower degree. A root r in F, where f(r) = 0, splits off the factor x − r, so a polynomial of degree 2 or 3 is irreducible exactly when it has no root in F. An irreducible of degree n over 𝔽ₚ, used as the rule for α, builds the field of pⁿ elements.',
     example:
@@ -761,15 +718,14 @@ export const CODEX: CodexEntry[] = [
       'Forgetting the field: x² + 1 is irreducible over 𝔽₃ and 𝔽₇, but splits over 𝔽₅ and 𝔽₁₃.',
       'Expanding (x + a)ᵖ term by term in 𝔽ₚ: every middle coefficient is a multiple of p, so (x + a)ᵖ = xᵖ + aᵖ. The freshman’s dream comes true.',
     ],
-    seenIn: [],
+    seenIn: ['f4-spire'],
     figures: [],
   },
   {
     id: 'interpolation',
     title: 'Interpolation & Secret Sharing',
     region: 'fieldlands',
-    intuition:
-      'Two points fix a line, and three fix a parabola. This works just as well in a finite field, and it has two uses: rebuilding values that were lost, and splitting a secret so that only a group together can recover it.',
+    intuition: 'Two points fix a line, and three fix a parabola. This works just as well in a finite field, and it has two uses: rebuilding values that were lost, and splitting a secret so that only a group together can recover it.',
     definition:
       'Given k points (x₁, y₁), …, (xₖ, yₖ) with different xᵢ in a field, exactly one polynomial of degree less than k passes through them all. Lagrange’s formula builds it: f(x) = Σ yᵢ × Lᵢ(x), where Lᵢ(x) = Π (x − xⱼ) / (xᵢ − xⱼ), over j ≠ i, is 1 at xᵢ and 0 at the other points.',
     example:
@@ -784,7 +740,7 @@ export const CODEX: CodexEntry[] = [
       'Thinking two shares narrow down the secret: for every guess s there is exactly one quadratic through (0, s) and the two shares, so no guess is better than another.',
       'Hiding the secret in a line (a₂ = 0) for a three-of-five vault: then any two keyholders already know it.',
     ],
-    seenIn: [],
+    seenIn: ['c4-chart'],
     figures: [],
   },
   {
@@ -868,7 +824,8 @@ export const CODEX: CodexEntry[] = [
       'Over 𝔽₇, the line f(x) = 2 + 3x sent at x = 0, …, 6 is 2, 5, 1, 4, 0, 3, 6. If only the first two survive, the step 5 − 2 = 3 gives every other value. The curve 2x² + x + 1 gives 1, 4, 4, 1, 2, 0, 2: its steps are +3, +0, +4, +1, +5, +2, and they grow by +4 each time, so any three values rebuild the rest.',
     theorem: {
       name: 'The Singleton bound is met',
-      statement: 'Two different polynomials of degree less than k agree in at most k − 1 points, so a Reed–Solomon code of length n has minimum distance n − k + 1, the largest any code with k message symbols and length n can have. It rebuilds n − k erasures and corrects ⌊(n − k)/2⌋ errors.',
+      statement:
+        'Two different polynomials of degree less than k agree in at most k − 1 points, so a Reed–Solomon code of length n has minimum distance n − k + 1, the largest any code with k message symbols and length n can have. It rebuilds n − k erasures and corrects ⌊(n − k)/2⌋ errors.',
       why: 'If f and g agree at k points, f − g has degree less than k and k roots, so it is the zero polynomial. Hence two codewords differ in at least n − (k − 1) places. No code can do better: deleting any n − k positions must still tell all qᵏ messages apart.',
     },
     mistakes: [
