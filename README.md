@@ -6,33 +6,52 @@ solving challenges in which the mathematics *is* the game mechanic.
 ```bash
 npm install
 npm run dev     # http://localhost:5173
-npm test        # graph algorithms + progression tests
+npm test        # math, content and progression tests
 npm run build
 ```
 
-## What's in this MVP
+## The game
 
-- **Kingdom map**: illustrated SVG world with five regions, pan/zoom, chaos fog over locked regions.
-  Graphoria visibly changes as you restore it (villages, roads, castle).
-- **Graphoria**: four challenges, each with three stages (Predict → Experiment → Discover), a Royal Scholar
-  hint ladder, a reveal option, a Royal Examination question and the Royal Codex explanation panel.
-  1. *The Connected Kingdom*: spanning trees, components, bridges
-  2. *The Royal Delivery*: Euler trails; bonus Euler circuit via adding one road
-  3. *The Lost Royal Route*: Hamiltonian paths/cycles, contrasted with Euler
-  4. *The Golden Network*: minimum spanning trees, Kruskal ledger, cycle-property hints
-- **Royal Academy**: Graph Lab (directed/undirected editor with live property analysis) and the Codex library.
-- **Progression**: gold, knowledge, prosperity, XP/levels/titles, building upgrades, achievements,
-  main/side/discovery quests. Progress is saved to localStorage.
+- **Kingdom map**: an illustrated SVG world with six regions and pan/zoom. Chaos fog covers regions
+  that are still locked. Each region has its own scene, which changes visibly as you restore it.
+- **Challenges**: 24 in all, four per region. Each has three stages (Predict → Experiment → Discover),
+  a Royal Scholar hint ladder, an option to reveal the answer, a Royal Examination question and a Royal Codex
+  explanation.
+- **Royal Academy**: a lab for each region, where you can experiment freely, and the Royal Codex library.
+- **Progression**: gold, knowledge, prosperity, XP with levels and titles, building upgrades
+  (each region ends in a capital building), achievements, and main, side and discovery quests.
+  Progress is saved in localStorage.
+
+| Region | Topic | Challenges | Lab |
+| --- | --- | --- | --- |
+| **Graphoria** | Graph theory | The Connected Kingdom (spanning trees, bridges) · The Royal Delivery (Euler trails) · The Lost Royal Route (Hamiltonian paths) · The Golden Network (minimum spanning trees) | Graph Lab |
+| **Symmetria** | Groups | The Turning Seal (symmetry) · The Five Altars (group axioms) · The Bell Tower (cyclic groups) · The Inner Sanctum (subgroups) | Group Lab |
+| **Permutopia** | Permutations | The Wandering Banners (permutations) · The Clockwork Bridge (composition) · The Dancers' Square (cycle notation) · The Swap Market (parity) | Permutation Lab |
+| **Ringheim** | Rings | The Overflowing Cauldron (rings ℤₙ) · The Annihilating Flasks (zero divisors) · The Alchemist's Keys (units) · The Pure Crucible (integral domains) | Ring Lab: tables of ℤₙ, solving a·x = c, a cipher bench |
+| **Fieldlands** | Finite fields | The Sleeping Crystals (fields) · The Mirror of Powers (Fermat's little theorem) · The Turning Prism (generators) · The Four-Fold Spire (fields of pⁿ elements) | Field Lab: powers in 𝔽ₚ, building 𝔽ₚⁿ, polynomials |
+| **Codeholm** | Error-correcting codes | The Parity Lanterns (parity checks) · The Distance Between Words (Hamming distance) · The Seven-Lantern Tower (the Hamming code) · The Mended Chart (Reed–Solomon codes) | Code Lab: Hamming, linear codes, Reed–Solomon |
 
 ## Architecture
 
 ```
-src/math/graph.ts      pure, tested graph algorithms (no UI)
-src/game/              regions, levels, buildings, quests, codex, reducer/state, persistence
-src/art/               hand-built SVG illustration kit + Graphoria terrain
-src/components/        map, HUD, region view, challenge shell, panels, Graph Lab
-src/levels/            one file per challenge (LevelConfig + Experiment component)
+src/math/          pure, tested math (graphs, groups, permutations, rings, fields, polynomials, codes, ciphers); no UI
+src/game/          regions, levels, buildings, Codex, quests, reducer/state, persistence, and their tests
+src/scenes/        one illustrated scene per region (buildings, roads, celebration anchors)
+src/art/           hand-built SVG illustration kit
+src/components/    map, HUD, region view, challenge shell, panels, labs and benches
+src/levels/        one file per challenge (LevelConfig + Experiment component), grouped by region
 ```
 
-Adding a region: add it to `src/game/regions.ts` (set `playable: true`), add its levels to `LEVELS` in
-`src/game/content.ts`, create `LevelConfig`s in `src/levels/`, and give it a region view.
+To add a challenge:
+
+1. Add it to `LEVELS` in `src/game/content.ts`, with its building, Codex concept and examination question.
+2. Write its `LevelConfig` in `src/levels/<region>/`.
+3. Register it in `LEVEL_CONFIGS` in `src/levels/index.ts`.
+4. Run `npm test`. `src/game/content.test.ts` checks that levels, quests, Codex entries and buildings all
+   point at each other correctly.
+
+A new region also needs:
+
+- an entry in `src/game/regions.ts`
+- a scene in `src/scenes/`, registered in `SCENES` in `src/components/RegionView.tsx`
+- its Codex entries and quests
