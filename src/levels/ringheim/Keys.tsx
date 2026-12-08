@@ -334,8 +334,10 @@ function KeysBoard(p: BoardProps) {
   const narrow = useNarrow();
   const { focus } = useContext(BoardOverlayContext);
   const focused = new Set(focus?.vertices ?? []);
-  const anchors: Record<string, { x: number; y: number }> = {
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
     forge: { x: CX + 130, y: CY - RIM + 30 },
+    // Under the lock rack, so the opening note leaves the locks in view.
+    start: narrow ? { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 } : { x: CARD_X + CARD_W / 2, y: CARD_Y + CARD_H, below: true },
     one: (() => {
       const [x, y] = markAt(1, DIAL);
       return { x, y: y - 20 };
@@ -402,7 +404,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setWheelLock(1);
       api.setFeedback({
         tone: 'info',
-        at: 'rack',
+        at: 'start',
         title: 'Forge a key for every lock',
         body: 'A key k opens lock a when a × k leaves exactly 1 on the nine-mark wheel. Choose a key for the lock: the hammer strikes a, k times over, to test it. If no key can ever reach 1, say so.',
       });

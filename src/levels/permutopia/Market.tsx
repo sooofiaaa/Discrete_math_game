@@ -28,7 +28,10 @@ export const GUILD_ROWS: Perm[] = [
 const GOODS = ['#c0473a', '#e0a83c', '#4f8a5b', '#3f6fa6', '#8a5aa8', '#d98c3a', '#2f6f73'];
 const GOOD_NAME = ['apples', 'cheese', 'herbs', 'cloth', 'plums', 'bread', 'fish'];
 const rings = (p: Perm) => cycles(p).filter((c) => c.length > 1);
-const ringText = (p: Perm) => rings(p).map((c) => `(${c.join(' ')})`).join('');
+const ringText = (p: Perm) =>
+  rings(p)
+    .map((c) => `(${c.join(' ')})`)
+    .join('');
 /** "ring (1 2)" or "rings (1 2)(3 4)". */
 const ringsNamed = (p: Perm) => `${rings(p).length > 1 ? 'rings' : 'ring'} ${ringText(p)}`;
 const isSorted = (p: Perm) => p.every((x, i) => x === i + 1);
@@ -130,7 +133,12 @@ function MarketBoard({ row, swaps, sel, onPick, title }: { row: Perm; swaps: num
   const { focus } = useContext(BoardOverlayContext);
   const focused = new Set(focus?.vertices ?? []);
   const n = row.length;
-  const anchors: Record<string, { x: number; y: number }> = { lantern: { x: LANTERN.x, y: LANTERN.y - 40 }, row: { x: 500, y: STALL_Y - 190 } };
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
+    lantern: { x: LANTERN.x, y: LANTERN.y - 40 },
+    row: { x: 500, y: STALL_Y - 190 },
+    // On the cobbles under the stalls, so the opening note leaves the signs, crates and lantern in view.
+    start: narrow ? { x: 500, y: STALL_Y - 190 } : { x: 500, y: STALL_Y + 30, below: true },
+  };
   row.forEach((good, i) => {
     anchors[`s${i + 1}`] = { x: stallX(n, i + 1), y: STALL_Y - 190 };
     anchors[`g${good}`] = { x: stallX(n, i + 1), y: STALL_Y - 100 };
@@ -186,7 +194,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (api.phase === 'experiment' && live && stage === 'sort' && swaps === 0)
       api.setFeedback({
         tone: 'info',
-        at: 'row',
+        at: 'start',
         title: 'Put every crate under its sign',
         body: 'The sign above each stall shows the goods that belong there. Press two stalls to swap their crates. The guild lantern counts your swaps.',
       });
@@ -217,7 +225,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
           title: `Sorted in ${k} swaps: ${word(k)}`,
           body: (
             <>
-              {k <= FEWEST ? `${FEWEST} is the fewest possible.` : `It can be done in ${FEWEST}.`} Now the guild has three rows of its own. For each, judge: does sorting it take an <b>even</b> or an <b>odd</b> number of swaps? You may try swaps first.
+              {k <= FEWEST ? `${FEWEST} is the fewest possible.` : `It can be done in ${FEWEST}.`} Now the guild has three rows of its own. For each, judge: does sorting it take an <b>even</b> or an <b>odd</b> number of swaps? You may try
+              swaps first.
             </>
           ),
         });
@@ -265,10 +274,15 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setRow(GUILD_ROWS[g + 1]);
       setSwaps(0);
       setSel(null);
-      return api.setFeedback({ tone: 'success', at: 'lantern', title: `Right: ${truth}`, body: `The ${ringsNamed(r)} ${rings(r).length > 1 ? 'take' : 'takes'} ${need} ${need === 1 ? 'swap' : 'swaps'}, and every way of sorting takes an ${truth} number. Next row.` });
+      return api.setFeedback({
+        tone: 'success',
+        at: 'lantern',
+        title: `Right: ${truth}`,
+        body: `The ${ringsNamed(r)} ${rings(r).length > 1 ? 'take' : 'takes'} ${need} ${need === 1 ? 'swap' : 'swaps'}, and every way of sorting takes an ${truth} number. Next row.`,
+      });
     }
     setStage('done');
-    if (!wrong) api.addBonus({ id: 'judge', label: "Bonus: judged every guild row right first time", knowledge: 10 });
+    if (!wrong) api.addBonus({ id: 'judge', label: 'Bonus: judged every guild row right first time', knowledge: 10 });
     api.complete({});
     api.setFeedback({
       tone: 'success',
@@ -331,7 +345,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
                 <b>{placed}</b> / {shown.length}
               </span>
               <span>
-                <b>{discover ? firstSwaps ?? FEWEST : swaps}</b>
+                <b>{discover ? (firstSwaps ?? FEWEST) : swaps}</b>
                 <span> swaps</span>
               </span>
               {sel !== null && <span className="wide-only">Now press the stall to swap with</span>}
@@ -451,11 +465,7 @@ export const market: LevelConfig = {
         focus: { vertices: ['lantern'] },
       },
       {
-        text: (
-          <>
-            So a ring of three is even and a single swap is odd, and no amount of swapping changes that. Of all the arrangements of a row, exactly half are even. The even ones form a group of their own.
-          </>
-        ),
+        text: <>So a ring of three is even and a single swap is odd, and no amount of swapping changes that. Of all the arrangements of a row, exactly half are even. The even ones form a group of their own.</>,
         focus: { vertices: ['lantern', 'row'] },
       },
     ],

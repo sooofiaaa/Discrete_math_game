@@ -78,21 +78,21 @@ export function RegionView({
       >
         <ArtDefs />
         <g className="camera" style={{ transform: cel.zoomed && celebration ? cameraFor(anchor(celebration)).css : 'none' }}>
-        <Art level={level} rising={rising} />
-        {levels.map((lv) => {
-          const pos = scene.banners[lv.id];
-          if (!pos || lv.ready === false) return null;
-          const [x, y] = pos;
-          const st = state.levels[lv.id] ? 'done' : isLevelUnlocked(state, lv.id) ? 'open' : 'locked';
-          return (
-            <g key={lv.id} style={{ cursor: st !== 'locked' ? 'pointer' : 'not-allowed' }} onClick={() => st !== 'locked' && onPlay(lv.id)}>
-              <title>{lv.title}</title>
-              <circle cx={x + 10} cy={y - 36} r="26" fill="transparent" />
-              <QuestBanner x={x} y={y} label={String(lv.order)} state={st} />
-            </g>
-          );
-        })}
-        {celebration && risingNow && <Burst at={anchor(celebration)} />}
+          <Art level={level} rising={rising} />
+          {levels.map((lv) => {
+            const pos = scene.banners[lv.id];
+            if (!pos || lv.ready === false) return null;
+            const [x, y] = pos;
+            const st = state.levels[lv.id] ? 'done' : isLevelUnlocked(state, lv.id) ? 'open' : 'locked';
+            return (
+              <g key={lv.id} style={{ cursor: st !== 'locked' ? 'pointer' : 'not-allowed' }} onClick={() => st !== 'locked' && onPlay(lv.id)}>
+                <title>{lv.title}</title>
+                <circle cx={x + 10} cy={y - 36} r="26" fill="transparent" />
+                <QuestBanner x={x} y={y} label={String(lv.order)} state={st} />
+              </g>
+            );
+          })}
+          {celebration && risingNow && <Burst at={anchor(celebration)} />}
         </g>
         <rect x="-500" y="-300" width={BOARD_W + 1000} height={BOARD_H + 600} fill="url(#vignette)" pointerEvents="none" />
       </svg>
@@ -100,20 +100,22 @@ export function RegionView({
       {celebration && cel.phase === 'coins' && <RewardMoment c={celebration} origin={screenPoint(svgRef.current, anchor(celebration))} onLanded={onLanded} onContinue={cel.finish} />}
 
       {!celebration && (
-      <div className="region-controls">
-        <button className="btn small forest" onClick={onBack}>
-          <Icon name="back" size={14} /> Kingdom map
-        </button>
-        <button className="btn small forest" onClick={() => setPanel((p) => !p)}>
-          {panel ? 'Hide ledger' : 'Region ledger'}
-        </button>
-      </div>
+        <div className="region-controls">
+          <button className="btn small forest" onClick={onBack}>
+            <Icon name="back" size={14} /> Kingdom map
+          </button>
+          <button className="btn small forest" onClick={() => setPanel((p) => !p)}>
+            {panel ? 'Hide ledger' : 'Region ledger'}
+          </button>
+        </div>
       )}
 
       {showPanel && (
         <div className="region-ledger parchment">
           <h2 style={{ color: 'var(--forest-deep)', fontSize: '1.5rem' }}>{region.name}</h2>
-          <div className="muted">{region.epithet} · {region.subject}</div>
+          <div className="muted">
+            {region.epithet} · {region.subject}
+          </div>
           <div className="story" style={{ fontSize: '1.05rem' }}>
             {region.blurb}
           </div>
@@ -172,14 +174,26 @@ export function RegionView({
               <div key={b.id} style={{ padding: '7px 0', borderBottom: '1px dotted rgba(143,106,44,.4)' }}>
                 <div className="row">
                   <b style={{ fontSize: '.9rem' }}>{b.name}</b>
-                  <span className="muted" style={{ fontSize: '.82rem' }}>{b.tiers[lv]}</span>
+                  <span className="muted" style={{ fontSize: '.82rem' }}>
+                    {b.tiers[lv]}
+                  </span>
                   <span className="spacer" />
                   {lv > 0 && cost !== undefined && (
-                    <button className="btn small ghost" disabled={state.gold < cost} onClick={() => dispatch({ type: 'upgrade', id: b.id })} title={`Upgrade to ${b.tiers[lv + 1]}`}>
+                    <button
+                      className="btn small ghost"
+                      disabled={state.gold < cost}
+                      onClick={() => dispatch({ type: 'upgrade', id: b.id })}
+                      title={`Upgrade to ${b.tiers[lv + 1]}`}
+                      aria-label={`Upgrade ${b.name} to ${b.tiers[lv + 1]} for ${cost} gold`}
+                    >
                       <Icon name="upgrade" size={13} /> <Amount icon="gold" value={cost} sign={false} />
                     </button>
                   )}
-                  {lv > 0 && cost === undefined && <span className="muted" style={{ fontSize: '.82rem' }}>Fully upgraded</span>}
+                  {lv > 0 && cost === undefined && (
+                    <span className="muted" style={{ fontSize: '.82rem' }}>
+                      Fully upgraded
+                    </span>
+                  )}
                 </div>
                 <div className="muted" style={{ fontSize: '.8rem' }}>
                   {lv === 0 ? (b.capital ? `Restored when all of ${region.name} is restored.` : 'Restored by completing its challenge.') : b.description}

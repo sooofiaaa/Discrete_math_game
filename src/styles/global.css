@@ -85,8 +85,7 @@ h4 {
 
 .parchment {
   background-color: var(--parchment);
-  background-image: var(--paper-noise), var(--paper-blotch),
-    radial-gradient(ellipse at center, transparent 55%, rgba(120, 80, 30, 0.22) 100%);
+  background-image: var(--paper-noise), var(--paper-blotch), radial-gradient(ellipse at center, transparent 55%, rgba(120, 80, 30, 0.22) 100%);
   border: 1px solid rgba(143, 106, 44, 0.6);
   box-shadow:
     inset 0 0 0 4px rgba(232, 216, 184, 0.6),
@@ -138,7 +137,10 @@ h4 {
     inset 0 1px 0 rgba(255, 240, 200, 0.7),
     0 2px 0 #6e5020,
     0 4px 10px rgba(0, 0, 0, 0.25);
-  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease,
+    box-shadow 0.12s;
 }
 .btn:hover:not(:disabled) {
   filter: brightness(1.07);
@@ -146,7 +148,9 @@ h4 {
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.5), 0 1px 0 #6e5020;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.5),
+    0 1px 0 #6e5020;
 }
 .btn:disabled {
   opacity: 0.45;
@@ -187,7 +191,10 @@ h4 {
   background: linear-gradient(180deg, #3f7259, var(--forest) 60%, #24463a);
   color: var(--parchment-light);
   border-color: #172d23;
-  box-shadow: inset 0 1px 0 rgba(200, 240, 210, 0.25), 0 2px 0 #12241b, 0 4px 10px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(200, 240, 210, 0.25),
+    0 2px 0 #12241b,
+    0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
 .icon-btn {
@@ -338,15 +345,21 @@ h4 {
   place-items: center;
   background: radial-gradient(circle at 35% 30%, #4a7d62, var(--forest-deep));
   border: 2px solid var(--gold-deep);
-  box-shadow: inset 0 0 0 2px rgba(226, 191, 120, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
-  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow:
+    inset 0 0 0 2px rgba(226, 191, 120, 0.35),
+    0 3px 8px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 .nav button:hover .medal {
   transform: translateY(-2px);
 }
 .nav button.active .medal {
   background: radial-gradient(circle at 35% 30%, var(--gold-bright), var(--gold-deep));
-  box-shadow: 0 0 0 3px rgba(226, 191, 120, 0.25), 0 0 18px rgba(226, 191, 120, 0.5);
+  box-shadow:
+    0 0 0 3px rgba(226, 191, 120, 0.25),
+    0 0 18px rgba(226, 191, 120, 0.5);
 }
 .nav button.active {
   color: var(--gold-bright);
@@ -819,7 +832,9 @@ h4 {
   cursor: pointer;
   position: relative;
   font-size: 0.93rem;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .choice::before {
   content: '';
@@ -1463,7 +1478,9 @@ h4 {
   fill: #3b5a49;
   stroke: #6e5020;
   stroke-width: 1.2;
-  transition: fill 0.12s, transform 0.12s;
+  transition:
+    fill 0.12s,
+    transform 0.12s;
 }
 .plank svg path {
   stroke: #24463a;
@@ -1520,8 +1537,7 @@ h4 {
   display: flex;
   flex-direction: column;
   background-color: var(--forest-ink);
-  background-image: var(--paper-noise), radial-gradient(ellipse at 50% 0%, rgba(49, 92, 70, 0.9), rgba(22, 41, 31, 0.2) 60%),
-    radial-gradient(ellipse at 50% 120%, rgba(198, 155, 82, 0.16), transparent 60%);
+  background-image: var(--paper-noise), radial-gradient(ellipse at 50% 0%, rgba(49, 92, 70, 0.9), rgba(22, 41, 31, 0.2) 60%), radial-gradient(ellipse at 50% 120%, rgba(198, 155, 82, 0.16), transparent 60%);
   color: var(--parchment);
   animation: fade 0.3s ease;
 }
@@ -2183,19 +2199,10 @@ h4 {
   text-align: center;
   animation: scroll-open 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
-.reward-scroll.above {
-  animation-name: scroll-open-above;
-}
 @keyframes scroll-open {
   from {
     opacity: 0;
     transform: translate(-50%, 12px) scaleY(0.6);
-  }
-}
-@keyframes scroll-open-above {
-  from {
-    opacity: 0;
-    transform: translate(-50%, calc(-100% + 12px)) scaleY(0.6);
   }
 }
 .reward-scroll h2 {
@@ -2797,8 +2804,12 @@ svg [tabindex]:focus-visible {
   transform-origin: center;
 }
 @keyframes cell-miss {
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
 @media (max-width: 560px) {
   .altar-pad {
@@ -2814,7 +2825,9 @@ svg [tabindex]:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cell-miss { animation: none; }
+  .cell-miss {
+    animation: none;
+  }
 }
 
 /* The Clockwork Bridge */

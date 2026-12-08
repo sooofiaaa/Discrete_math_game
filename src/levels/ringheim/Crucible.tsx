@@ -287,8 +287,10 @@ function CrucibleBoard(p: BoardProps) {
   const narrow = useNarrow();
   const { focus } = useContext(BoardOverlayContext);
   const focused = new Set(focus?.vertices ?? []);
-  const anchors: Record<string, { x: number; y: number }> = {
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
     crucible: { x: CX + 130, y: CY - RIM + 30 },
+    // Under the trial card, so the opening note leaves the crucibles in view.
+    start: narrow ? { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 } : { x: CARD_X + CARD_W / 2, y: CARD_Y + CARD_H, below: true },
     zero: { x: CX, y: CY - DIAL - 20 },
     trial: { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 },
     keys: { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 },
@@ -352,7 +354,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setDialN(4);
       api.setFeedback({
         tone: 'info',
-        at: 'trial',
+        at: 'start',
         title: 'Try every crucible',
         body: 'A crucible is impure if two non-empty measures brew to exactly empty. For each crucible, name a measure that brews to empty with some partner, and the crucible will find the partner and brew them. If no such measure exists, declare it pure.',
       });

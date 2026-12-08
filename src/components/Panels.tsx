@@ -245,7 +245,17 @@ export function ProgressOverview({ onClose }: { onClose: () => void }) {
       <article className="folio parchment">
         <header className="folio-head">
           <div className="ruler-name">
-            <input value={name} placeholder="Your name" autoFocus={unnamed} style={{ width: `${Math.max(9, name.length) + 1.5}ch` }} onChange={(e) => setName(e.target.value)} onBlur={() => dispatch({ type: 'setName', name })} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} maxLength={24} aria-label="Ruler name" />
+            <input
+              value={name}
+              placeholder="Your name"
+              autoFocus={unnamed}
+              style={{ width: `${Math.max(9, name.length) + 1.5}ch` }}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => dispatch({ type: 'setName', name })}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              maxLength={24}
+              aria-label="Ruler name"
+            />
             <span>of Discreta</span>
           </div>
           <p className="story">
@@ -272,7 +282,7 @@ export function ProgressOverview({ onClose }: { onClose: () => void }) {
         </p>
 
         <section>
-          <h2>The five regions</h2>
+          <h2>The six regions</h2>
           <div className="banners">
             {REGIONS.map((r) => (
               <RegionBanner key={r.id} id={r.id} />
@@ -345,14 +355,18 @@ export function LockedRegionPanel({ id, onClose, onEnter }: { id: RegionId; onCl
       </p>
       {!open && req && (
         <>
-          <h3 className="ledger-head" style={{ color: 'var(--purple)' }}>Sealed by the Chaos</h3>
+          <h3 className="ledger-head" style={{ color: 'var(--purple)' }}>
+            Sealed by the Chaos
+          </h3>
           <p>
             To lift the fog, first restore <b>{req.name}</b> ({req.subject}) completely. The knowledge you gain there is the key: {req.concepts.slice(0, 3).join(', ').toLowerCase()} and more.
           </p>
           <div className="xpbar" style={{ width: '100%', maxWidth: 360, height: 6 }}>
             <i style={{ width: `${regionProgress(state, req.id) * 100}%` }} />
           </div>
-          <p className="muted">{Math.round(regionProgress(state, req.id) * 100)}% of {req.name} restored</p>
+          <p className="muted">
+            {Math.round(regionProgress(state, req.id) * 100)}% of {req.name} restored
+          </p>
         </>
       )}
       {open && !r.playable && (

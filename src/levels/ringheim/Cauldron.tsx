@@ -312,8 +312,10 @@ function CauldronBoard(p: BoardProps) {
   const narrow = useNarrow();
   const { focus } = useContext(BoardOverlayContext);
   const focused = new Set(focus?.vertices ?? []);
-  const anchors: Record<string, { x: number; y: number }> = {
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
     cauldron: { x: CX + 130, y: CY - RIM + 30 },
+    // Under the ledger card, so the opening note leaves the recipes in view.
+    start: narrow ? { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 } : { x: CARD_X + CARD_W / 2, y: CARD_Y + CARD_H, below: true },
     spout: { x: CX, y: CY - RIM },
     ledger: { x: CARD_X + CARD_W / 2, y: CARD_Y + 40 },
     recipe: { x: CARD_X + CARD_W / 2, y: CARD_Y + 110 },
@@ -374,7 +376,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setActive(0);
       api.setFeedback({
         tone: 'info',
-        at: 'ledger',
+        at: 'start',
         title: 'Rewrite the ledger',
         body: 'For each recipe, work out where it leaves the cauldron’s dial and write that number of measures. Use the dial to count on: after 5 comes 0 again. The cauldron brews each line you write to check it.',
       });
@@ -450,8 +452,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       if (i === 0) api.setFeedback({ tone: 'success', at: 'spout', title: 'It overflowed', body: '5 + 3 is 8 measures, but the cauldron holds six: it overflowed once and kept counting, to 2. Next, brew that mixture four times over.' });
       else if (i === 1)
         api.setFeedback({ tone: 'success', at: 'l2', title: 'Four helpings of 2', body: 'Brewing × 4 is pouring the same amount four times from empty. Now the other route: brew 5 and 3 separately, then pour the two together.' });
-      else if (i === 2)
-        api.setFeedback({ tone: 'success', at: 'l3', title: 'Four helpings of 5', body: '20 measures overflow the cauldron three times, leaving 2. Now brew the 3 on its own, four times over.' });
+      else if (i === 2) api.setFeedback({ tone: 'success', at: 'l3', title: 'Four helpings of 5', body: '20 measures overflow the cauldron three times, leaving 2. Now brew the 3 on its own, four times over.' });
       else if (i === 3)
         api.setFeedback({
           tone: 'warn',

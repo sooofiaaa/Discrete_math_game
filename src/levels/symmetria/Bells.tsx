@@ -206,9 +206,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
         tone: 'warn',
         at: `stride:${k}`,
         title: `Stride ${k} rings only ${rung.length} bell${rung.length === 1 ? '' : 's'}`,
-        body: same
-          ? `The same bells as stride ${same}: ${[...rung].sort((a, b) => a - b).join(', ')}. Then it is back at 0.`
-          : `${rung.join(', ')}, and then it is back at bell 0.`,
+        body: same ? `The same bells as stride ${same}: ${[...rung].sort((a, b) => a - b).join(', ')}. Then it is back at 0.` : `${rung.join(', ')}, and then it is back at bell 0.`,
       });
   };
 
@@ -428,11 +426,7 @@ export const bells: LevelConfig = {
       </>
     ),
   },
-  hints: [
-    'Stride 1 rings every bell. Try others and watch which bells they miss.',
-    'A stride that shares a factor with 12, like 2, 3, 4 or 6, or 8, 9 and 10, keeps landing on the same few bells.',
-    'The full strides are 1, 5, 7 and 11.',
-  ],
+  hints: ['Stride 1 rings every bell. Try others and watch which bells they miss.', 'A stride that shares a factor with 12 (2, 3, 4, 6, 8, 9 or 10) keeps landing on the same few bells.', 'The full strides are 1, 5, 7 and 11.'],
   exam: {
     prompt: 'A tower has 8 bells, numbered 0 to 7. Which strides ring all of them?',
     options: [
@@ -441,11 +435,7 @@ export const bells: LevelConfig = {
       { id: 'powers', text: '1, 2 and 4' },
     ],
     correct: 'odd',
-    explain: (
-      <>
-        A stride rings every bell exactly when it shares no factor with 8. The odd strides 1, 3, 5, 7 do; the even ones never leave the even bells.
-      </>
-    ),
+    explain: <>A stride rings every bell exactly when it shares no factor with 8. The odd strides 1, 3, 5, 7 do; the even ones never leave the even bells.</>,
   },
   Experiment,
   discover: () => ({
@@ -454,7 +444,8 @@ export const bells: LevelConfig = {
       {
         text: (
           <>
-            The bells are the hours of a 12-hour clock, and a stride adds hours: this is the group <b>ℤ₁₂</b>. Stride 1 walks through every element one by one, so the whole group is built from a single element. A group like this is <b>cyclic</b>.
+            The bells are the hours of a 12-hour clock, and a stride adds hours: this is the group <b>ℤ₁₂</b>. Stride 1 walks through every element one by one, so the whole group is built from a single element. A group like this is{' '}
+            <b>cyclic</b>.
           </>
         ),
         focus: { vertices: ['stride:1', ...ALL_BELLS] },

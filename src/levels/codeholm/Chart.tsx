@@ -357,9 +357,10 @@ function Experiment({ api }: { api: ExperimentApi }) {
 
   const discover = api.phase === 'discover';
   const finished = discover || api.done;
-  const showChart = finished ? CHARTS[1] : chart;
-  const showVals = finished ? truth(CHARTS[1]) : vals;
-  const heading = finished ? `f(x) = ${polyText(CHARTS[1].poly)}` : `Chart ${index + 1} of ${CHARTS.length}`;
+  // Discovery is about the curve; until then the chart just mended stays on the board.
+  const showChart = discover ? CHARTS[1] : chart;
+  const showVals = discover ? truth(CHARTS[1]) : vals;
+  const heading = discover ? `f(x) = ${polyText(CHARTS[1].poly)}` : api.done ? `f(x) = ${polyText(chart.poly)}` : `Chart ${index + 1} of ${CHARTS.length}`;
 
   return (
     <>
@@ -369,7 +370,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
         heading={heading}
         editable={(x) => live && !chart.forged && chart.kept !== null && !chart.kept.includes(x)}
         accuse={live && !!chart.forged && mended === null}
-        mended={finished ? null : mended}
+        mended={discover ? null : mended}
         miss={miss ? `${miss.x}#${miss.n}` : null}
         lit={finished}
         onSet={onSet}
@@ -459,8 +460,8 @@ export const chart: LevelConfig = {
       {
         text: (
           <>
-            Each chart is the list of values of a polynomial over 𝔽₇: the first was 2 + 3x, the second 2x² + x + 1, the third 2x + 4. A polynomial of degree less than k is fixed by any k of its values, as the Torn Scroll of the Fieldlands
-            showed.
+            Each chart is the list of values of a polynomial over 𝔽₇: the first was 3x + 2, the second 2x² + x + 1, the third 2x + 4. A polynomial of degree less than k is fixed by any k of its values: the same fact that lets the Field Lab
+            rebuild a polynomial from a few of its values.
           </>
         ),
         focus: { vertices: ['grid'] },

@@ -76,9 +76,14 @@ export function RewardMoment({ c, origin, onLanded, onContinue }: { c: Celebrati
   }, []);
 
   // Keep the scroll on screen, below the building when it sits high up, otherwise above it.
+  // A long list of rewards can be taller than the room above the building, so the scroll is measured and kept inside the window.
   const below = origin.y < window.innerHeight * 0.45;
   const x = Math.max(190, Math.min(window.innerWidth - 190, origin.x));
-  const style = below ? { left: x, top: origin.y + 64 } : { left: x, top: origin.y - 74, transform: 'translate(-50%, -100%)' };
+  const scroll = useRef<HTMLElement>(null);
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => setHeight(scroll.current?.offsetHeight ?? 0), [landed]);
+  const wanted = below ? origin.y + 64 : origin.y - 74 - height;
+  const style = { left: x, top: Math.max(12, Math.min(window.innerHeight - height - 12, wanted)), visibility: height ? undefined : ('hidden' as const) };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => landed && e.key === 'Enter' && onContinue();
@@ -89,7 +94,7 @@ export function RewardMoment({ c, origin, onLanded, onContinue }: { c: Celebrati
   return (
     <>
       <div ref={layer} className="token-layer" aria-hidden />
-      <section className={`reward-scroll parchment ${below ? 'below' : 'above'}`} style={style} role="status" aria-live="polite">
+      <section ref={scroll} className="reward-scroll parchment" style={style} role="status" aria-live="polite">
         <h2>{c.firstTime ? `${b.name} restored` : 'Practice complete'}</h2>
         <p className="story">
           {c.firstTime ? (

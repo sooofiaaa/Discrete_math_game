@@ -79,7 +79,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
         title: `Connected, but with ${m} roads`,
         body: (
           <>
-            Every village can reach every other, yet the treasury groans. There is a loop through <b>{cycle && cycleText(cycle)}</b>, marked in red. On a loop, any single road can vanish and travellers simply go the long way round — so one of those roads is redundant.
+            Every village can reach every other, yet the treasury groans. There is a loop through <b>{cycle && cycleText(cycle)}</b>, marked in red. On a loop, any single road can vanish and travellers simply go the long way round — so one
+            of those roads is redundant.
           </>
         ),
       });
@@ -106,6 +107,14 @@ function Experiment({ api }: { api: ExperimentApi }) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g, api.active, api.done]);
+
+  // The Chaos test belongs to the experiment: discovery shows the whole tree again.
+  useEffect(() => {
+    if (api.phase === 'experiment') return;
+    setTestRevealed(false);
+    setTestEdge(null);
+    setTestGuess(null);
+  }, [api.phase]);
 
   const solved = api.done;
   const testable = solved && !testRevealed;
@@ -146,9 +155,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
               {!testEdge && <p className="instruction">Click any road on the map. Before the Chaos destroys it, predict what will happen.</p>}
               {testEdge && !testRevealed && (
                 <>
-                  <p className="lead">
-                    If the {testEdge.split('-').map(name).join(' – ')} road is destroyed…
-                  </p>
+                  <p className="lead">If the {testEdge.split('-').map(name).join(' – ')} road is destroyed…</p>
                   {(['stay', 'split'] as const).map((o) => (
                     <button key={o} className={`choice ${testGuess === o ? 'sel' : ''}`} onClick={() => setTestGuess(o)}>
                       {o === 'stay' ? 'every village stays connected' : 'the kingdom splits into two groups'}
@@ -160,6 +167,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
                     disabled={!testGuess}
                     onClick={() => {
                       setTestRevealed(true);
+                      api.setFeedback(null);
                       if (testGuess === 'split') api.addBonus({ id: 'bridge-test', label: 'Bonus: predicted the bridge', knowledge: 10 });
                     }}
                   >
@@ -170,7 +178,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
               {testRevealed && (
                 <>
                   <p>
-                    <b>{bridgeGuessRight ? 'Exactly as you foresaw.' : 'The kingdom splits.'}</b> The banners now show {nComp} groups. A tree has exactly one path between any two villages, so every road is a <i>bridge</i>: lose any one and some villages are cut off.
+                    <b>{bridgeGuessRight ? 'Exactly as you foresaw.' : 'The kingdom splits.'}</b> The banners now show {nComp} groups. A tree has exactly one path between any two villages, so every road is a <i>bridge</i>: lose any one and
+                    some villages are cut off.
                   </p>
                   <button
                     className="text-btn"
@@ -202,7 +211,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       {(api.phase === 'experiment' || api.phase === 'discover') && (
         <div className="board-status forest-panel">
           <span>
-            Roads <b>{g.edges.length}</b>
+            Roads <b>{shown.edges.length}</b>
           </span>
           <span>
             Banner groups <b>{nComp}</b>
@@ -240,7 +249,8 @@ export const level1: LevelConfig = {
     correct: (n) => n === 4,
     explain: (
       <>
-        Five villages start as five separate groups, and each road can merge <i>at most two</i> groups into one. Reaching a single group therefore takes at least 5 − 1 = <b>4</b> roads. Three is never enough, and a fifth road always closes a loop.
+        Five villages start as five separate groups, and each road can merge <i>at most two</i> groups into one. Reaching a single group therefore takes at least 5 − 1 = <b>4</b> roads. Three is never enough, and a fifth road always closes
+        a loop.
       </>
     ),
   },
@@ -260,7 +270,8 @@ export const level1: LevelConfig = {
     correct: 'tree',
     explain: (
       <>
-        A connected graph on <span className="math">n</span> vertices has at least <span className="math">n − 1</span> edges, and it is a tree exactly when it has <i>exactly</i> <span className="math">n − 1</span>. If it had a cycle, we could delete a cycle edge and stay connected with only 10 edges — contradicting the lower bound.
+        A connected graph on <span className="math">n</span> vertices has at least <span className="math">n − 1</span> edges, and it is a tree exactly when it has <i>exactly</i> <span className="math">n − 1</span>. If it had a cycle, we
+        could delete a cycle edge and stay connected with only 10 edges — contradicting the lower bound.
       </>
     ),
   },
@@ -281,8 +292,7 @@ export const level1: LevelConfig = {
         {
           text: (
             <>
-              It has no loop anywhere, so it is a <b>tree</b>. Five villages, four roads: every tree on <span className="math">n</span> vertices has exactly{' '}
-              <span className="math">n − 1</span> edges.
+              It has no loop anywhere, so it is a <b>tree</b>. Five villages, four roads: every tree on <span className="math">n</span> vertices has exactly <span className="math">n − 1</span> edges.
             </>
           ),
           focus: { edges: built },

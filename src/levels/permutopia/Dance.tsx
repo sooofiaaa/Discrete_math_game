@@ -146,8 +146,10 @@ function DanceBoard({ rings, open, at, showRings, revealRings, guide, two, activ
   const narrow = useNarrow();
   const { focus } = useContext(BoardOverlayContext);
   const focused = new Set(focus?.vertices ?? []);
-  const anchors: Record<string, { x: number; y: number }> = {
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
     square: { x: CX, y: CY - R - 30 },
+    // Under the rings row, in the room the second card takes later, so the opening note leaves the spots in view.
+    start: narrow ? { x: CX, y: CY - R - 30 } : { x: CARD_X + 230, y: RINGS_Y + 34, below: true },
     card1: { x: CARD_X + 230, y: CARD1_Y },
     rings: { x: CARD_X + 230, y: RINGS_Y - 18 },
     card2: { x: CARD_X + 230, y: CARD2_Y },
@@ -174,8 +176,7 @@ function DanceBoard({ rings, open, at, showRings, revealRings, guide, two, activ
         {focused.has('square') && <circle cx={CX} cy={CY} r={R + 58} className="focus-place" />}
 
         {/* The rings found so far, the one being traced, and (for the Scholar) the rest, faintly */}
-        {showRings &&
-          rings.map((r, i) => r.map((s, k) => <Step key={`${i}-${s}`} a={s} b={r[(k + 1) % r.length]} color={RING_COLORS[i % RING_COLORS.length]} />))}
+        {showRings && rings.map((r, i) => r.map((s, k) => <Step key={`${i}-${s}`} a={s} b={r[(k + 1) % r.length]} color={RING_COLORS[i % RING_COLORS.length]} />))}
         {showRings && open.slice(0, -1).map((s, k) => <Step key={`o${s}`} a={s} b={open[k + 1]} color={RING_COLORS[rings.length % RING_COLORS.length]} />)}
         {revealRings && SPOTS.filter((s) => ringOf(s) < 0 && !open.includes(s)).map((s) => <Step key={`f${s}`} a={s} b={FIGURE_ONE[s - 1]} color="#6b5a3c" faint />)}
 
@@ -244,7 +245,10 @@ function DanceBoard({ rings, open, at, showRings, revealRings, guide, two, activ
             {focused.has('card2') && <rect x={CARD_X - 10} y={CARD2_Y - 10} width="480" height="190" rx="14" className="focus-place" />}
             <rect x={CARD_X} y={CARD2_Y} width="460" height="170" rx="8" fill="#f3e8d0" stroke="#a58e5a" strokeWidth="2" />
             <text x={CARD_X + 230} y={CARD2_Y + 28} textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="16" fill="#7a6648">
-              Second figure: <tspan fontSize="20" fill="#3e3022">{cycleText(FIGURE_TWO_CYCLES)}</tspan>
+              Second figure:{' '}
+              <tspan fontSize="20" fill="#3e3022">
+                {cycleText(FIGURE_TWO_CYCLES)}
+              </tspan>
             </text>
             <Bracket x0={CARD_X + 18} x1={CARD_X + 442} top={CARD2_Y + 46} bottom={CARD2_Y + 158} />
             {SPOTS.map((s) => {
@@ -313,7 +317,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (api.phase === 'experiment' && live && stage === 'rings' && !rings.length && !open.length)
       api.setFeedback({
         tone: 'info',
-        at: 'square',
+        at: 'start',
         title: 'Trace the rings of the first figure',
         body: 'Press any spot to start a ring. Then press the spot its dancer moves to, as the card says, and keep going until the ring comes back to where it started.',
       });
@@ -363,7 +367,10 @@ function Experiment({ api }: { api: ExperimentApi }) {
         tone: 'success',
         at: 'rings',
         title: `Ring closed: (${open.join(' ')})`,
-        body: open.length === 1 ? `The dancer at ${s} stays put: a ring of one. Now start a ring at a spot with no colour yet.` : `Each dancer moves to the next spot in the ring, and the last back to the first. ${left.length} spots still have no ring.`,
+        body:
+          open.length === 1
+            ? `The dancer at ${s} stays put: a ring of one. Now start a ring at a spot with no colour yet.`
+            : `Each dancer moves to the next spot in the ring, and the last back to the first. ${left.length} spots still have no ring.`,
       });
     }
     if (open.includes(s)) return;
@@ -431,11 +438,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       tone: 'success',
       at: 'card2',
       title: 'Both figures are written',
-      body: (
-        <>
-          Two lines and cycles say the same thing. Dancer 6 was in no bracket: it stays put, so the card says 6 under 6.
-        </>
-      ),
+      body: <>Two lines and cycles say the same thing. Dancer 6 was in no bracket: it stays put, so the card says 6 under 6.</>,
     });
   };
 
@@ -468,9 +471,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
           {api.done && (
             <section className="scholar">
               <h3>Optional: the dance-master's riddle</h3>
-              <p className="lead">
-                The first figure, {cycleText(cycles(FIGURE_ONE).filter((c) => c.length > 1))}, is danced again and again. After how many figures is every dancer back on their own spot?
-              </p>
+              <p className="lead">The first figure, {cycleText(cycles(FIGURE_ONE).filter((c) => c.length > 1))}, is danced again and again. After how many figures is every dancer back on their own spot?</p>
               {!riddleShown && (
                 <>
                   {[7, 8, 12].map((o) => (
@@ -493,7 +494,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
               )}
               {riddleShown && (
                 <p>
-                  <b>{riddle === FIGURE_ORDER ? 'The dance-master bows.' : 'Not quite.'}</b> The ring of four is home every 4 figures and the ring of three every 3. All are home together after lcm(4, 3) = <b>{FIGURE_ORDER}</b> figures. Cycle notation shows the ring lengths at a glance.
+                  <b>{riddle === FIGURE_ORDER ? 'The dance-master bows.' : 'Not quite.'}</b> The ring of four is home every 4 figures and the ring of three every 3. All are home together after lcm(4, 3) = <b>{FIGURE_ORDER}</b> figures.
+                  Cycle notation shows the ring lengths at a glance.
                 </p>
               )}
             </section>
@@ -626,11 +628,7 @@ export const dance: LevelConfig = {
       { id: 'one', text: '(1 3 4 5 2)' },
     ],
     correct: 'right',
-    explain: (
-      <>
-        1 goes to 3 and 3 back to 1: (1 3). Then 2 goes to 4, 4 to 5, and 5 back to 2: (2 4 5). (2 5 4) runs the same ring backwards, which is the inverse.
-      </>
-    ),
+    explain: <>1 goes to 3 and 3 back to 1: (1 3). Then 2 goes to 4, 4 to 5, and 5 back to 2: (2 4 5). (2 5 4) runs the same ring backwards, which is the inverse.</>,
   },
   Experiment,
   discover: () => ({
@@ -653,19 +651,11 @@ export const dance: LevelConfig = {
         focus: { vertices: ['square', 'rings'] },
       },
       {
-        text: (
-          <>
-            A cycle of one, like (4), changes nothing, so it is usually left out: (1 5 2 8)(3 6 7). That is why 6 was missing from the second figure: it stayed put.
-          </>
-        ),
+        text: <>A cycle of one, like (4), changes nothing, so it is usually left out: (1 5 2 8)(3 6 7). That is why 6 was missing from the second figure: it stayed put.</>,
         focus: { vertices: ['s4', 'card2'] },
       },
       {
-        text: (
-          <>
-            (5 2 8 1) is the same cycle as (1 5 2 8), just started elsewhere. And disjoint cycles can be written in any order: they move different dancers, so they never get in each other's way.
-          </>
-        ),
+        text: <>(5 2 8 1) is the same cycle as (1 5 2 8), just started elsewhere. And disjoint cycles can be written in any order: they move different dancers, so they never get in each other's way.</>,
         focus: { vertices: ['rings'] },
       },
     ],

@@ -237,7 +237,7 @@ function BridgeBoard({ where, turning, card, reveal }: BoardProps) {
     return { x: EAST, y: LY(CROSS[k - 1]) };
   };
 
-  const anchors: Record<string, { x: number; y: number }> = {
+  const anchors: Record<string, { x: number; y: number; below?: boolean }> = {
     bridge: { x: MID, y: GEAR_Y },
     gearA: { x: 305, y: GEAR_Y },
     gearB: { x: 695, y: GEAR_Y },
@@ -246,6 +246,8 @@ function BridgeBoard({ where, turning, card, reveal }: BoardProps) {
     cardA: { x: CARD_X[0] + 145, y: CARD_Y },
     cardB: { x: CARD_X[1] + 145, y: CARD_Y },
     card: { x: CARD_X[2] + 145, y: CARD_Y },
+    // Under the crossing card, so the note leaves the rails it asks the player to follow in view.
+    underCard: narrow ? { x: CARD_X[2] + 145, y: CARD_Y } : { x: CARD_X[2] + 145, y: CARD_Y + 172, below: true },
   };
   LANES.forEach((k) => {
     const p = placeOf(k);
@@ -326,7 +328,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
       setActive(1);
       api.setFeedback({
         tone: 'info',
-        at: 'card',
+        at: 'underCard',
         title: 'Write the crossing card',
         body: 'Every cart meets gear A first, then gear B. Follow the rails: for each home lane, write the far-bank lane its cart arrives in.',
       });
@@ -479,8 +481,8 @@ function Experiment({ api }: { api: ExperimentApi }) {
               )}
               {riddleShown && (
                 <p>
-                  <b>{riddle === riddleAnswer ? 'The keeper winds the gears in delight.' : 'Not quite.'}</b> Gear B sends cart 1 to lane 2, and gear A sends lane 2 back to lane 1: <b>cart 1</b> comes home. In the true order it was cart 2. Swapping the gears changes the crossing:
-                  order matters.
+                  <b>{riddle === riddleAnswer ? 'The keeper winds the gears in delight.' : 'Not quite.'}</b> Gear B sends cart 1 to lane 2, and gear A sends lane 2 back to lane 1: <b>cart 1</b> comes home. In the true order it was cart 2.
+                  Swapping the gears changes the crossing: order matters.
                 </p>
               )}
             </section>
@@ -634,11 +636,7 @@ export const bridge: LevelConfig = {
         focus: { vertices: ['card'] },
       },
       {
-        text: (
-          <>
-            On the way back, the carts meet gear B first, so B must be undone first, then A: (A then B)⁻¹ = B⁻¹ then A⁻¹. As with shoes and socks, you take off last what you put on last.
-          </>
-        ),
+        text: <>On the way back, the carts meet gear B first, so B must be undone first, then A: (A then B)⁻¹ = B⁻¹ then A⁻¹. As with shoes and socks, you take off last what you put on last.</>,
         focus: { vertices: ['gearB', 'gearA', 'card'] },
       },
     ],
