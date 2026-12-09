@@ -269,7 +269,8 @@ export function bridges(g: Graph): Edge[] {
   return g.edges.filter((e) => isBridge(g, e.id));
 }
 
-export function isBipartite(g: Graph): boolean {
+/** The two sides of a bipartite graph (each component coloured from its first vertex), or null if an odd cycle forbids it. */
+export function bipartition(g: Graph): [VertexId[], VertexId[]] | null {
   const side = new Map<VertexId, number>();
   for (const s of g.vertices) {
     if (side.has(s)) continue;
@@ -281,11 +282,15 @@ export function isBipartite(g: Graph): boolean {
         if (!side.has(y)) {
           side.set(y, 1 - side.get(x)!);
           q.push(y);
-        } else if (side.get(y) === side.get(x)) return false;
+        } else if (side.get(y) === side.get(x)) return null;
       }
     }
   }
-  return true;
+  return [g.vertices.filter((v) => side.get(v) === 0), g.vertices.filter((v) => side.get(v) === 1)];
+}
+
+export function isBipartite(g: Graph): boolean {
+  return bipartition(g) !== null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -636,4 +641,25 @@ export function hallViolator(g: Graph, left: VertexId[]): VertexId[] | null {
     }
   }
   return left.filter((x) => group.has(x));
+}
+
+export interface MatchingInfo {
+  sides: [VertexId[], VertexId[]];
+  /** A largest matching, from the first side. */
+  matching: Matching;
+  size: number;
+  /** Every vertex is matched. */
+  perfect: boolean;
+  /** When the matching is not perfect: a group on either side with fewer neighbours than members. */
+  crowded: VertexId[] | null;
+}
+
+/** A largest matching of a bipartite graph and, if it leaves anyone out, the crowded group that explains why. */
+export function matchingInfo(g: Graph): MatchingInfo | null {
+  const sides = bipartition(g);
+  if (!sides) return null;
+  const matching = maximumMatching(g, sides[0]);
+  const size = Object.keys(matching).length;
+  const perfect = 2 * size === g.vertices.length;
+  return { sides, matching, size, perfect, crowded: perfect ? null : (hallViolator(g, sides[0]) ?? hallViolator(g, sides[1])) };
 }

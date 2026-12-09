@@ -1,4 +1,4 @@
-import { components, degree, eulerInfo, findHamiltonianPath, hasCycle, isBipartite, isConnected, isStronglyConnected, isTree, type Graph } from '../math/graph';
+import { bipartition, components, degree, eulerInfo, findHamiltonianPath, hasCycle, isBipartite, isConnected, isStronglyConnected, isTree, matchingInfo, type Graph } from '../math/graph';
 import type { GroupRule } from '../math/group';
 import { andThen, inverse, order, parity, samePerm, type Perm } from '../math/perm';
 import { isFermatLiar } from '../math/cipher';
@@ -495,6 +495,40 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 20, knowledge: 20, xp: 50 },
     check: (g) => undirected(g) && g.vertices.length >= 6 && isTree(g) && g.vertices.filter((v) => degree(g, v) === 1).length === 2,
     hint: 'Every tree with at least two vertices has at least two leaves. Which trees have exactly two?',
+  },
+  {
+    id: 'disc-pairs',
+    kind: 'discovery',
+    title: 'Pairs for Everyone',
+    objective: 'Build a connected bipartite graph on at least six vertices with a perfect matching: a set of edges that pairs off every vertex. Highlight the matching to see it.',
+    reward: { gold: 20, knowledge: 20, xp: 50 },
+    check: (g) => undirected(g) && g.vertices.length >= 6 && isConnected(g) && !!matchingInfo(g)?.perfect,
+    hint: 'The Matching property lists the pairs. A path on six vertices is the simplest answer; try one with a cycle.',
+    concept: 'hall',
+  },
+  {
+    id: 'disc-crowded',
+    kind: 'discovery',
+    title: 'Choosy but Crowded',
+    objective:
+      'Build a connected bipartite graph with as many vertices on each side, where every vertex has degree at least 2, yet there is no perfect matching.',
+    reward: { gold: 30, knowledge: 30, xp: 70 },
+    check: (g) => {
+      const sides = undirected(g) ? bipartition(g) : null;
+      return !!sides && isConnected(g) && sides[0].length === sides[1].length && g.vertices.every((v) => degree(g, v) >= 2) && !matchingInfo(g)!.perfect;
+    },
+    hint: 'Hall’s theorem: a crowded group is the only obstacle. Let three vertices on one side share just two neighbours, then give everyone else a second edge.',
+    concept: 'hall',
+  },
+  {
+    id: 'side-regular-match',
+    kind: 'side',
+    title: 'The Matchmaker’s Promise',
+    objective: 'Build a bipartite graph on at least six vertices where every vertex has degree exactly 3. Does it have a perfect matching?',
+    reward: { gold: 40, knowledge: 20, xp: 60 },
+    check: (g) => undirected(g) && g.vertices.length >= 6 && isBipartite(g) && g.vertices.every((v) => degree(g, v) === 3),
+    hint: 'K₃,₃ is the smallest. Any k vertices on one side send out 3k edges, which need at least k vertices on the other side to land in: no group is ever crowded.',
+    concept: 'hall',
   },
   {
     id: 'side-triangle',

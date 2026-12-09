@@ -24,7 +24,7 @@ npm run build
 
 | Region | Topic | Challenges | Lab |
 | --- | --- | --- | --- |
-| **Graphoria** | Graph theory | The Connected Kingdom (spanning trees, bridges) · The Royal Delivery (Euler trails) · The Lost Royal Route (Hamiltonian paths) · The Golden Network (minimum spanning trees) · optional: The Guild Fair (matchings, Hall’s theorem) | Graph Lab |
+| **Graphoria** | Graph theory | The Connected Kingdom (spanning trees, bridges) · The Royal Delivery (Euler trails) · The Lost Royal Route (Hamiltonian paths) · The Golden Network (minimum spanning trees) · optional: The Guild Fair (matchings, Hall’s theorem) | Graph Lab: graph properties, highlights, matchings and crowded groups |
 | **Symmetria** | Groups | The Turning Seal (symmetry) · The Five Altars (group axioms) · The Bell Tower (cyclic groups) · The Inner Sanctum (subgroups) | Group Lab |
 | **Permutopia** | Permutations | The Wandering Banners (permutations) · The Clockwork Bridge (composition) · The Dancers' Square (cycle notation) · The Swap Market (parity) | Permutation Lab |
 | **Ringheim** | Rings | The Overflowing Cauldron (rings ℤₙ) · The Annihilating Flasks (zero divisors) · The Alchemist's Keys (units) · The Pure Crucible (integral domains) | Ring Lab: tables of ℤₙ, solving a·x = c |

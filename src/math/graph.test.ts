@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyAugmentingPath,
   augmentingPath,
+  bipartition,
   bridges,
   components,
   degree,
@@ -24,6 +25,7 @@ import {
   isTree,
   kruskal,
   makeGraph,
+  matchingInfo,
   maximumMatching,
   neighbourhood,
   shortestPath,
@@ -209,5 +211,23 @@ describe('bipartite matchings', () => {
   });
   it('never augments past a matched vertex with nowhere to go', () => {
     expect(augmentingPath(crowded, { B: 'x', C: 'y', A: 'w' }, 'D')).toBeNull();
+  });
+  it('splits a bipartite graph into sides and reports its matching', () => {
+    expect(bipartition(makeGraph(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['c', 'a']]))).toBeNull();
+    const info = matchingInfo(full)!;
+    expect(info.sides.map((x) => x.length)).toEqual([4, 4]);
+    expect(info.perfect).toBe(true);
+    expect(info.crowded).toBeNull();
+    const short = matchingInfo(crowded)!;
+    expect(short.size).toBe(3);
+    expect(short.perfect).toBe(false);
+    expect(neighbourhood(crowded, short.crowded!).length).toBeLessThan(short.crowded!.length);
+  });
+  it('finds the crowd on the other side when the first is saturated', () => {
+    // a and b on one side, x, y, z on the other: three cannot all be matched to two.
+    const g = makeGraph(['a', 'b', 'x', 'y', 'z'], [['a', 'x'], ['a', 'y'], ['b', 'y'], ['b', 'z']]);
+    const info = matchingInfo(g)!;
+    expect(info.size).toBe(2);
+    expect(info.crowded!.length).toBeGreaterThan(neighbourhood(g, info.crowded!).length);
   });
 });

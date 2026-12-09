@@ -15,6 +15,8 @@ import {
   isConnected,
   isStronglyConnected,
   isTree,
+  matchingInfo,
+  neighbourhood,
   outDegree,
   shortestPath,
   traceTrail,
@@ -42,7 +44,7 @@ const W = 800,
 const LAB_KEY = 'discreta.lab.v1';
 
 type Tool = 'build' | 'erase' | 'path';
-type Highlight = 'none' | 'cycle' | 'euler' | 'hamilton' | 'bridges';
+type Highlight = 'none' | 'cycle' | 'euler' | 'hamilton' | 'bridges' | 'matching';
 
 const circle = (n: number, r = 170, cx = W / 2, cy = H / 2 + 10) =>
   Array.from({ length: n }, (_, i) => ({
@@ -78,6 +80,15 @@ const PRESETS: { name: string; make: () => LabState }[] = [
         { id: 'c-d', u: 'c', v: 'd' },
         { id: 'b-c', u: 'b', v: 'c' },
       ],
+      directed: false,
+    }),
+  },
+  {
+    // The second fair of the Guild Fair: four guilds (b, c, e, f) share three workshops (j, k, l).
+    name: 'Guild fair',
+    make: () => ({
+      vertices: [...'abcdef'].map((id, i) => ({ id, x: 250, y: 70 + i * 76 })).concat([...'ghijkl'].map((id, i) => ({ id, x: 550, y: 70 + i * 76 }))),
+      edges: E(['ag', 'ah', 'bj', 'bk', 'cl', 'cj', 'dh', 'di', 'ek', 'el', 'fj', 'fl']),
       directed: false,
     }),
   },
@@ -175,6 +186,7 @@ export function GraphEditor() {
   const hamPath = small && n > 0 ? findHamiltonianPath(g) : null;
   const bridgeList = !g.directed ? bridges(g) : [];
   const degSeq = g.vertices.map((v) => degree(g, v)).sort((a, b) => b - a);
+  const match = !g.directed && m > 0 ? matchingInfo(g) : null;
 
   const highlighted = useMemo(() => {
     const ids = new Set<string>();
@@ -183,11 +195,20 @@ export function GraphEditor() {
     if (hl === 'euler' && !g.directed) walk = findEulerTrail(g);
     if (hl === 'hamilton') walk = hamCycle ?? hamPath;
     if (hl === 'bridges') bridgeList.forEach((b) => ids.add(b.id));
+    if (hl === 'matching' && match)
+      for (const [a, b] of Object.entries(match.matching)) {
+        const e = g.edges.find((x) => (x.u === a && x.v === b) || (x.u === b && x.v === a));
+        if (e) ids.add(e.id);
+      }
     if (tool === 'path' && pathPair.length === 2) walk = shortestPath(g, pathPair[0], pathPair[1])?.path ?? null;
     if (walk) traceTrail(g, walk).used.forEach((e) => ids.add(e.id));
     return { ids, walk };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hl, g, tool, pathPair]);
+
+  /** With the matching highlighted, the crowded group (if any) and the vertices it is joined to. */
+  const crowd = new Set(hl === 'matching' ? (match?.crowded ?? []) : []);
+  const crowdNeighbours = new Set(crowd.size ? neighbourhood(g, [...crowd]) : []);
 
   useEffect(() => {
     if (!focusId) return;
@@ -464,7 +485,7 @@ export function GraphEditor() {
                     strokeLinecap="round"
                     markerEnd={lab.directed && e.u !== e.v ? (on ? 'url(#arrow-hl)' : 'url(#arrow)') : undefined}
                   />
-                  {on && order >= 0 && hl !== 'bridges' && (
+                  {on && order >= 0 && hl !== 'bridges' && hl !== 'matching' && (
                     <g transform={`translate(${geo.mx} ${geo.my})`}>
                       <circle r="9" fill="#a4493d" />
                       <text textAnchor="middle" y="3.5" fontSize="10" fill="#fff" fontWeight="700">
@@ -492,9 +513,11 @@ export function GraphEditor() {
                   style={{ cursor: 'grab' }}
                   tabIndex={0}
                   role="button"
-                  aria-label={`Vertex ${v.id}, degree ${d}${sel === v.id ? ', selected' : ''}${inPath ? ', path end' : ''}`}
+                  aria-label={`Vertex ${v.id}, degree ${d}${sel === v.id ? ', selected' : ''}${inPath ? ', path end' : ''}${crowd.has(v.id) ? ', in the crowded group' : ''}`}
                 >
                   <circle r={R + 9} className="kbd-ring" fill="none" strokeWidth="3" />
+                  {crowd.has(v.id) && <circle r={R + 7} fill="none" stroke="#a4493d" strokeWidth="3" />}
+                  {crowdNeighbours.has(v.id) && <circle r={R + 7} fill="none" stroke="#a4493d" strokeWidth="2" strokeDasharray="4 4" />}
                   <circle r={R + 3} fill={col} opacity="0.35" />
                   <circle r={R} fill={inPath ? '#e2bf78' : '#f6ecd6'} stroke={sel === v.id ? '#c69b52' : '#203d32'} strokeWidth={sel === v.id ? 3 : 2} />
                   <text textAnchor="middle" y="5" fontFamily="Cinzel" fontWeight="700" fontSize="15" fill="#203d32">
@@ -607,6 +630,23 @@ export function GraphEditor() {
           label={hamCycle ? 'Hamiltonian cycle' : 'Hamiltonian path'}
           why={!small ? 'Too many vertices to search quickly (> 10).' : hamCycle ? `Cycle through every vertex: ${hamCycle.join(' → ')}.` : hamPath ? `Path through every vertex: ${hamPath.join(' → ')} (no cycle).` : 'No route visits every vertex exactly once.'}
         />
+        {!g.directed && (
+          <Prop
+            ok={match ? match.perfect : null}
+            label="Perfect matching"
+            why={
+              m === 0
+                ? 'No edges to pair vertices with.'
+                : !match
+                  ? 'Matchings here are studied in bipartite graphs, and this one has an odd cycle.'
+                  : match.perfect
+                    ? `${match.size} edges pair off all ${n} vertices.`
+                    : match.crowded
+                      ? `The largest matching has ${match.size} edges and leaves ${n - 2 * match.size} unpaired. ${match.crowded.join(', ')} have only ${neighbourhood(g, match.crowded).join(', ')} as neighbours: ${match.crowded.length} vertices, ${neighbourhood(g, match.crowded).length} partners (Hall’s theorem).`
+                      : `The largest matching has ${match.size} edges.`
+            }
+          />
+        )}
         {!g.directed && <Prop ok={m === 0 ? null : bridgeList.length === 0} label="Bridgeless" why={bridgeList.length ? `${bridgeList.length} bridge(s): removing one disconnects the graph.` : 'Every edge lies on a cycle.'} />}
 
         <h3 style={{ marginTop: 14 }}>Highlight</h3>
@@ -618,9 +658,10 @@ export function GraphEditor() {
               ['euler', 'Euler trail'],
               ['hamilton', 'Hamilton route'],
               ['bridges', 'Bridges'],
+              ['matching', 'Matching'],
             ] as [Highlight, string][]
           )
-            .filter(([k]) => !(g.directed && (k === 'euler' || k === 'bridges')))
+            .filter(([k]) => !(g.directed && (k === 'euler' || k === 'bridges' || k === 'matching')))
             .map(([k, label]) => (
               <button key={k} className={hl === k ? 'on' : ''} aria-pressed={hl === k} onClick={() => setHl(k)}>
                 {label}
@@ -628,6 +669,7 @@ export function GraphEditor() {
             ))}
         </div>
         {hl !== 'none' && highlighted.ids.size === 0 && <p className="muted">Nothing to highlight for this graph.</p>}
+        {hl === 'matching' && crowd.size > 0 && <p className="muted">Solid rings: a crowded group. Dashed rings: every vertex it is joined to.</p>}
       </div>
     </div>
   );
