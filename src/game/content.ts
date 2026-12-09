@@ -9,6 +9,7 @@ export type LevelId =
   | 'g2-euler'
   | 'g3-hamilton'
   | 'g4-mst'
+  | 'g5-guilds'
   | 's1-seal'
   | 's2-altars'
   | 's3-bells'
@@ -47,6 +48,8 @@ export interface LevelDef {
   reward: { gold: number; knowledge: number; xp: number; prosperity: number };
   /** False for challenges that are planned but not built yet: listed, never playable. */
   ready?: boolean;
+  /** An extra challenge: it does not count towards restoring its region or opening the next. */
+  optional?: boolean;
 }
 
 export const LEVELS: LevelDef[] = [
@@ -93,6 +96,18 @@ export const LEVELS: LevelDef[] = [
     requires: 'g3-hamilton',
     building: 'treasury',
     reward: { gold: 120, knowledge: 60, xp: 240, prosperity: 15 },
+  },
+  {
+    id: 'g5-guilds',
+    region: 'graphoria',
+    order: 5,
+    title: 'The Guild Fair',
+    questTitle: 'Give Every Guild a Workshop',
+    concept: 'hall',
+    requires: 'g4-mst',
+    building: 'guild-hall',
+    reward: { gold: 130, knowledge: 65, xp: 260, prosperity: 12 },
+    optional: true,
   },
   {
     id: 's1-seal',
@@ -371,6 +386,7 @@ export type BuildingId =
   | 'post-house'
   | 'waystation'
   | 'treasury'
+  | 'guild-hall'
   | 'castle'
   | 'temple-gate'
   | 'oracle-hall'
@@ -447,6 +463,14 @@ export const BUILDINGS: BuildingDef[] = [
     description: 'Every coin saved on road-building is kept here.',
     upgradeCosts: [70, 140],
     tiers: ['Ruined', 'Treasury', 'Counting House', 'Golden Vault'],
+  },
+  {
+    id: 'guild-hall',
+    region: 'graphoria',
+    name: 'Guild Hall',
+    description: 'Where the guilds of Graphoria draw lots for the market workshops, and every guild leaves with one.',
+    upgradeCosts: [70, 140],
+    tiers: ['Ruined', 'Guild Hall', 'Guild Exchange', 'Hall of Crafts'],
   },
   {
     id: 'castle',
@@ -706,6 +730,9 @@ export const BUILDINGS: BuildingDef[] = [
 ];
 
 /** A region's capital building, restored when the whole region is. */
+/** The challenges that restore a region: every one except the optional extras. */
+export const coreLevels = (region: RegionId) => LEVELS.filter((l) => l.region === region && !l.optional);
+
 export const capitalOf = (region: RegionId) => BUILDINGS.find((b) => b.region === region && b.capital)!;
 
 export const buildingById = (id: BuildingId) => BUILDINGS.find((b) => b.id === id)!;

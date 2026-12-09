@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, LEVELS } from './content';
+import { BUILDINGS, LEVELS, coreLevels } from './content';
 import { CODEX } from './codex';
 import { QUESTS } from './quests';
 import { REGIONS } from './regions';
@@ -31,14 +31,18 @@ describe('content integrity', () => {
     }
   });
 
-  it('each region has four levels in order and one capital', () => {
+  it('each region has four core levels in order, any optional ones after, and one capital', () => {
     for (const r of REGIONS) {
       const ls = LEVELS.filter((l) => l.region === r.id);
-      expect(ls.length, r.id).toBe(4);
+      expect(coreLevels(r.id).length, r.id).toBe(4);
       expect(
         ls.map((l) => l.order),
         r.id,
-      ).toEqual([1, 2, 3, 4]);
+      ).toEqual(ls.map((_, i) => i + 1));
+      expect(
+        ls.slice(4).every((l) => l.optional),
+        r.id,
+      ).toBe(true);
       expect(BUILDINGS.filter((b) => b.region === r.id && b.capital).length, r.id).toBe(1);
       expect(
         CODEX.some((c) => c.region === r.id),

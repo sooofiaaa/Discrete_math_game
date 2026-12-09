@@ -561,3 +561,79 @@ export function edgeSetSignature(edges: Edge[]): string {
     .sort()
     .join('|');
 }
+
+/* ------------------------------------------------------------------ */
+/* Matchings in bipartite graphs                                       */
+/* ------------------------------------------------------------------ */
+
+/** A matching from the left side of a bipartite graph: each left vertex to its partner. */
+export type Matching = Record<VertexId, VertexId>;
+
+/** Every vertex joined to at least one of the group: N(S). */
+export function neighbourhood(g: Graph, group: VertexId[]): VertexId[] {
+  const out = new Set<VertexId>();
+  for (const x of group) for (const y of neighbours(g, x)) out.add(y);
+  return [...out];
+}
+
+/**
+ * A path from the unmatched left vertex `from` that alternates unmatched and matched edges and ends at a free
+ * right vertex, as [left, right, left, right, …]. Flipping it houses one more left vertex.
+ */
+export function augmentingPath(g: Graph, matching: Matching, from: VertexId): VertexId[] | null {
+  const owner = new Map(Object.entries(matching).map(([l, r]) => [r, l]));
+  const seen = new Set<VertexId>();
+  const walk = (x: VertexId): VertexId[] | null => {
+    for (const y of neighbours(g, x)) {
+      if (seen.has(y)) continue;
+      seen.add(y);
+      const next = owner.get(y);
+      if (next === undefined) return [x, y];
+      const rest = walk(next);
+      if (rest) return [x, y, ...rest];
+    }
+    return null;
+  };
+  return walk(from);
+}
+
+/** Flip an augmenting path: every left vertex on it takes the right vertex after it. */
+export function applyAugmentingPath(matching: Matching, path: VertexId[]): Matching {
+  const out = { ...matching };
+  for (let i = 0; i < path.length; i += 2) out[path[i]] = path[i + 1];
+  return out;
+}
+
+/** A largest matching, grown one augmenting path at a time (Kuhn's algorithm). */
+export function maximumMatching(g: Graph, left: VertexId[], start: Matching = {}): Matching {
+  let m = { ...start };
+  for (const x of left) {
+    if (m[x] !== undefined) continue;
+    const path = augmentingPath(g, m, x);
+    if (path) m = applyAugmentingPath(m, path);
+  }
+  return m;
+}
+
+/**
+ * Hall's condition fails for a group S of left vertices when |N(S)| < |S|. Returns such a group, or null when
+ * every left vertex can be matched. The group is everything an unmatched vertex reaches by alternating paths.
+ */
+export function hallViolator(g: Graph, left: VertexId[]): VertexId[] | null {
+  const m = maximumMatching(g, left);
+  const free = left.find((x) => m[x] === undefined);
+  if (free === undefined) return null;
+  const owner = new Map(Object.entries(m).map(([l, r]) => [r, l]));
+  const group = new Set([free]);
+  const queue = [free];
+  while (queue.length) {
+    for (const y of neighbours(g, queue.shift()!)) {
+      const next = owner.get(y)!;
+      if (!group.has(next)) {
+        group.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return left.filter((x) => group.has(x));
+}

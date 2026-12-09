@@ -1,4 +1,4 @@
-import { BUILDINGS, LEVELS, buildingById, capitalOf, levelById, levelFromXp, type BuildingId, type LevelId } from './content';
+import { BUILDINGS, buildingById, capitalOf, coreLevels, levelById, levelFromXp, type BuildingId, type LevelId } from './content';
 import { QUESTS, questById } from './quests';
 import { REGIONS, regionById, type RegionId } from './regions';
 
@@ -103,8 +103,8 @@ export interface AchievementDef {
   test: (s: GameState) => boolean;
 }
 
-/** Every challenge of the region is complete (planned challenges count, so a region is never done early). */
-export const regionDone = (s: GameState, r: RegionId) => LEVELS.filter((l) => l.region === r).every((l) => s.levels[l.id]);
+/** Every core challenge of the region is complete (planned challenges count, so a region is never done early). */
+export const regionDone = (s: GameState, r: RegionId) => coreLevels(r).every((l) => s.levels[l.id]);
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first-road', title: 'First Road', description: 'Restore your first challenge.', test: (s) => Object.keys(s.levels).length >= 1 },
@@ -291,7 +291,7 @@ export function isLevelUnlocked(s: GameState, id: LevelId): boolean {
 }
 
 export function regionProgress(s: GameState, id: RegionId): number {
-  const ls = LEVELS.filter((l) => l.region === id);
+  const ls = coreLevels(id);
   if (!ls.length) return 0;
   return ls.filter((l) => s.levels[l.id]).length / ls.length;
 }

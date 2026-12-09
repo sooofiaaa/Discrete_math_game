@@ -8,6 +8,7 @@ const BUILDING_POS: Partial<Record<BuildingId, { x: number; y: number; roof: str
   'post-house': { x: 300, y: 70, roof: '#3f6f8a' },
   waystation: { x: 330, y: 560, roof: '#b0703a' },
   treasury: { x: 905, y: 240, roof: '#c69b52' },
+  'guild-hall': { x: 700, y: 440, roof: '#8a5aa0' },
 };
 
 /** The roads of the Golden Network, drawn once the last challenge is done. */
@@ -114,12 +115,14 @@ export const GRAPHORIA_SCENE: RegionScene = {
     'g2-euler': [330, 215],
     'g3-hamilton': [365, 395],
     'g4-mst': [700, 250],
+    'g5-guilds': [650, 475],
   },
   anchors: {
     'village-halls': [480, 290],
     'post-house': [300, 70],
     waystation: [330, 560],
     treasury: [905, 240],
+    'guild-hall': [700, 440],
     castle: [615, 318],
   },
 };

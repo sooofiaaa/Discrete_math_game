@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { Icon } from '../art/icons';
-import { LEVELS, capitalOf, levelById, type LevelId } from '../game/content';
+import { capitalOf, coreLevels, levelById, type LevelId } from '../game/content';
 import { regionById } from '../game/regions';
 import { computeRewards, type LevelResult } from '../game/state';
 import { useGame } from '../game/store';
@@ -244,7 +244,7 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       castle:
         firstTime &&
         state.buildings[capitalOf(def.region).id] === 0 &&
-        LEVELS.filter((l) => l.region === def.region).every((l) => l.id === config.id || !!state.levels[l.id]),
+        coreLevels(def.region).every((l) => l.id === config.id || !!state.levels[l.id]),
       lines,
       before: { gold: state.gold, knowledge: state.knowledge, prosperity: state.prosperity, xp: state.xp },
     };

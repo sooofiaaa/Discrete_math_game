@@ -216,6 +216,14 @@ export const QUESTS: QuestDef[] = [
     reward: { gold: 0, knowledge: 0, xp: 0 },
   },
   {
+    id: 'main-guilds',
+    kind: 'main',
+    title: 'Give Every Guild a Workshop',
+    objective: 'House every guild in a workshop it can use, or prove that no plan can.',
+    level: 'g5-guilds',
+    reward: { gold: 0, knowledge: 0, xp: 0 },
+  },
+  {
     id: 'main-seal',
     kind: 'main',
     title: 'Reset the Temple Seal',

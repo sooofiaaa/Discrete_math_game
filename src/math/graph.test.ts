@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  applyAugmentingPath,
+  augmentingPath,
   bridges,
   components,
   degree,
@@ -9,6 +11,7 @@ import {
   findEulerTrail,
   findHamiltonianPath,
   findImprovingSwap,
+  hallViolator,
   hasCycle,
   isBipartite,
   isConnected,
@@ -21,6 +24,8 @@ import {
   isTree,
   kruskal,
   makeGraph,
+  maximumMatching,
+  neighbourhood,
   shortestPath,
   traceTrail,
 } from './graph';
@@ -172,5 +177,37 @@ describe('weighted graphs', () => {
   it('Dijkstra', () => {
     const r = shortestPath(g, 'A', 'E')!;
     expect(r.distance).toBe(14); // A-T-C-D-E or A-C-D-E
+  });
+});
+
+describe('bipartite matchings', () => {
+  // Left: guilds A, B, C, D. Right: workshops w, x, y, z.
+  const L = ['A', 'B', 'C', 'D'];
+  const R = ['w', 'x', 'y', 'z'];
+  const full = makeGraph([...L, ...R], [['A', 'w'], ['A', 'x'], ['B', 'x'], ['C', 'x'], ['C', 'y'], ['D', 'y'], ['D', 'z']]);
+  const crowded = makeGraph([...L, ...R], [['A', 'w'], ['A', 'x'], ['B', 'x'], ['B', 'y'], ['C', 'x'], ['C', 'y'], ['D', 'x'], ['D', 'y']]);
+
+  it('finds a swap chain that houses one more', () => {
+    const m = { A: 'x', C: 'y' };
+    const path = augmentingPath(full, m, 'B')!;
+    expect(path).toEqual(['B', 'x', 'A', 'w']);
+    expect(applyAugmentingPath(m, path)).toEqual({ A: 'w', B: 'x', C: 'y' });
+  });
+  it('builds a perfect matching when one exists', () => {
+    const m = maximumMatching(full, L);
+    expect(Object.keys(m).sort()).toEqual(L);
+    expect(new Set(Object.values(m)).size).toBe(4);
+    for (const [l, r] of Object.entries(m)) expect(neighbourhood(full, [l])).toContain(r);
+    expect(hallViolator(full, L)).toBeNull();
+  });
+  it('names a crowded group when Hall’s condition fails', () => {
+    expect(Object.keys(maximumMatching(crowded, L))).toHaveLength(3);
+    const s = hallViolator(crowded, L)!;
+    expect(neighbourhood(crowded, s).length).toBeLessThan(s.length);
+    expect(s).toEqual(['B', 'C', 'D']);
+    expect(neighbourhood(crowded, ['B', 'C', 'D']).sort()).toEqual(['x', 'y']);
+  });
+  it('never augments past a matched vertex with nowhere to go', () => {
+    expect(augmentingPath(crowded, { B: 'x', C: 'y', A: 'w' }, 'D')).toBeNull();
   });
 });

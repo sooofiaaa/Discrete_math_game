@@ -14,7 +14,7 @@ npm run build
 
 - **Kingdom map**: an illustrated SVG world with seven regions and pan/zoom. Chaos fog covers regions
   that are still locked. Each region has its own scene, which changes visibly as you restore it.
-- **Challenges**: 28 in all, four per region. Each has three stages (Predict → Experiment → Discover),
+- **Challenges**: 29 in all: four per region, plus an optional fifth in Graphoria that does not count towards unlocking the next region. Each has three stages (Predict → Experiment → Discover),
   a Royal Scholar hint ladder, an option to reveal the answer, a Royal Examination question and a Royal Codex
   explanation.
 - **Royal Academy**: a lab for each region, where you can experiment freely, and the Royal Codex library.
@@ -24,7 +24,7 @@ npm run build
 
 | Region | Topic | Challenges | Lab |
 | --- | --- | --- | --- |
-| **Graphoria** | Graph theory | The Connected Kingdom (spanning trees, bridges) · The Royal Delivery (Euler trails) · The Lost Royal Route (Hamiltonian paths) · The Golden Network (minimum spanning trees) | Graph Lab |
+| **Graphoria** | Graph theory | The Connected Kingdom (spanning trees, bridges) · The Royal Delivery (Euler trails) · The Lost Royal Route (Hamiltonian paths) · The Golden Network (minimum spanning trees) · optional: The Guild Fair (matchings, Hall’s theorem) | Graph Lab |
 | **Symmetria** | Groups | The Turning Seal (symmetry) · The Five Altars (group axioms) · The Bell Tower (cyclic groups) · The Inner Sanctum (subgroups) | Group Lab |
 | **Permutopia** | Permutations | The Wandering Banners (permutations) · The Clockwork Bridge (composition) · The Dancers' Square (cycle notation) · The Swap Market (parity) | Permutation Lab |
 | **Ringheim** | Rings | The Overflowing Cauldron (rings ℤₙ) · The Annihilating Flasks (zero divisors) · The Alchemist's Keys (units) · The Pure Crucible (integral domains) | Ring Lab: tables of ℤₙ, solving a·x = c |

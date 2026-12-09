@@ -4,6 +4,7 @@ import { level1 } from './Level1Connect';
 import { level2 } from './Level2Euler';
 import { level3 } from './Level3Hamilton';
 import { level4 } from './Level4MST';
+import { guilds } from './Level5Guilds';
 import { banners } from './permutopia/Banners';
 import { bridge } from './permutopia/Bridge';
 import { dance } from './permutopia/Dance';
@@ -35,6 +36,7 @@ export const LEVEL_CONFIGS: Partial<Record<LevelId, LevelConfig>> = {
   'g2-euler': level2,
   'g3-hamilton': level3,
   'g4-mst': level4,
+  'g5-guilds': guilds,
   's1-seal': seal,
   's2-altars': altars,
   's3-bells': bells,

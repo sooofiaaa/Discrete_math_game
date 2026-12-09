@@ -152,6 +152,7 @@ export function RegionView({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: '.92rem' }}>{lv.title}</div>
                   <div className="muted" style={{ fontSize: '.8rem' }}>
+                    {lv.optional && 'Optional · '}
                     {planned ? 'Still being built for a future update' : open ? (done ? 'Restored · replay for discoveries' : lv.questTitle) : 'Requires the previous challenge'}
                   </div>
                 </div>

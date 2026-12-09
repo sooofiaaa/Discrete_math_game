@@ -239,6 +239,42 @@ export const CODEX: CodexEntry[] = [
     ],
   },
   {
+    id: 'hall',
+    title: 'Matchings & Hall’s Theorem',
+    region: 'graphoria',
+    intuition:
+      'When every guild needs its own workshop, the trouble is never one guild alone but a crowd: a few guilds that all want the same few workshops. Hall’s theorem says that crowds are the only trouble there is.',
+    definition:
+      'In a bipartite graph with sides X and Y, a matching is a set of edges no two of which share a vertex. It saturates X if every vertex of X is matched. For a set S ⊆ X, N(S) is the set of vertices of Y joined to some vertex of S.',
+    example:
+      'Guilds A, B, C and workshops x, y, z with A–x, A–y, B–x, C–x: the group {B, C} accepts only {x}, so |N({B, C})| = 1 < 2 and B and C cannot both be housed.',
+    theorem: {
+      name: 'Hall’s Marriage Theorem',
+      statement: 'A bipartite graph has a matching that saturates X if and only if |N(S)| ≥ |S| for every subset S of X.',
+      why: 'If some S has |N(S)| < |S|, its members cannot all get different partners. Conversely, take a largest matching and an unmatched x. The vertices of X reachable from x by paths that alternate unmatched and matched edges form a set S whose neighbourhood is exactly their partners, one fewer than |S|. So if no crowded group exists, there is always a swap chain that houses one more.',
+    },
+    mistakes: [
+      'Checking only single guilds: every guild may have two choices and still no plan exists.',
+      'Giving up when a greedy plan gets stuck: a chain of swaps may still house everyone.',
+      'Thinking |X| ≤ |Y| is enough: the whole side is just one of the groups Hall’s condition checks.',
+    ],
+    seenIn: ['g5-guilds'],
+    figures: [
+      {
+        caption: 'A swap chain: B is stuck, but A moves from x to w, and B takes x. Every guild is housed (gold).',
+        after: 'example',
+        vertices: [v('A', 70, 35, { label: 'left' }), v('B', 70, 82, { label: 'left' }), v('C', 70, 130, { label: 'left' }), v('w', 230, 35, { label: 'right' }), v('x', 230, 82, { label: 'right' }), v('y', 230, 130, { label: 'right' })],
+        edges: ['A-w:gold', 'A-x:faint', 'B-x:gold', 'C-x:faint', 'C-y:gold'].map((x) => e(x)),
+      },
+      {
+        caption: 'Every guild accepts two workshops, yet B, C and D share only x and y: |N(S)| = 2 < 3, so no plan houses all four.',
+        after: 'theorem',
+        vertices: [v('A', 70, 30, { label: 'left' }), v('B', 70, 65, { label: 'left' }), v('C', 70, 100, { label: 'left' }), v('D', 70, 135, { label: 'left' }), v('w', 230, 30, { label: 'right' }), v('x', 230, 65, { label: 'right' }), v('y', 230, 100, { label: 'right' }), v('z', 230, 135, { label: 'right' })],
+        edges: ['A-w', 'A-z', 'B-x:warn', 'B-y:warn', 'C-x:warn', 'C-y:warn', 'D-x:warn', 'D-y:warn'].map((x) => e(x)),
+      },
+    ],
+  },
+  {
     id: 'symmetry',
     title: 'Symmetries & Combining Moves',
     region: 'symmetria',
