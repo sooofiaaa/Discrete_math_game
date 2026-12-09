@@ -111,7 +111,7 @@ function HandshakeBoard(p: BoardProps) {
         />
         {counting && (
           <text x={DIAL_X} y={DIAL_Y + DIAL_R + 30} textAnchor="middle" fontFamily="Cinzel" fontSize="14" fill={SOFT_INK}>
-            {p.count === 0 ? 'the hand starts on 1' : `${p.factor} multiplied in ${p.count} ${p.count === 1 ? 'time' : 'times'}`}
+            {p.count === 0 ? 'the hand starts on 1' : `multiplied by ${p.factor} ${p.count === 1 ? 'once' : `${p.count} times`}`}
           </text>
         )}
         {/* What the square hears */}
@@ -233,7 +233,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     if (!live || secret === null) return;
     if (stage === 'shout') {
       if (count !== secret) {
-        slip('clock', `${count} is not your secret`, `You have multiplied by 2 ${count} ${count === 1 ? 'time' : 'times'}, but your secret is ${secret}. The number to shout is 2${sup(secret)}.`);
+        slip('clock', `${count} is not your secret`, `You have made ${count} ${count === 1 ? 'multiplication' : 'multiplications'} by 2, but your secret is ${secret}. The number to shout is 2${sup(secret)}.`);
         return;
       }
       setShouted(value);
@@ -249,7 +249,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
     }
     if (stage === 'key') {
       if (count !== secret) {
-        slip('clock', `${count} is not your secret`, `You have multiplied by ${ENVOY_SHOUT} ${count} ${count === 1 ? 'time' : 'times'}. The key is ${ENVOY_SHOUT}${sup(secret)}: multiply ${secret} times.`);
+        slip('clock', `${count} is not your secret`, `You have made ${count} ${count === 1 ? 'multiplication' : 'multiplications'} by ${ENVOY_SHOUT}. The key is ${ENVOY_SHOUT}${sup(secret)}: multiply ${secret} times.`);
         return;
       }
       setKey(value);

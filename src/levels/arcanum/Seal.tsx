@@ -237,7 +237,7 @@ function Experiment({ api }: { api: ExperimentApi }) {
           ? `${v} = ${N} − 1 would be right if ${N} were prime. But ${N} = 5 × 11: the multiples of 5 and of 11 share a factor with it.`
           : v === 50
             ? `That removes the five multiples of 11, but the eleven multiples of 5 share a factor with ${N} too.`
-            : `That removes the eleven multiples of 5, but the five multiples of 11 share a factor with ${N} too, and 55 itself was counted twice.`;
+            : `That removes the eleven multiples of 5, but 11, 22, 33 and 44 share a factor with ${N} too.`;
       slip('bench', `Not ${v}`, why);
       return;
     }
@@ -425,7 +425,7 @@ export const seal: LevelConfig = {
     correct: '7',
     explain: (
       <>
-        φ(33) = 2 × 10 = 20, and d must make 3 × d leave 1 on a clock of 20. 3 × 7 = 21 = 20 + 1, so <b>d = 7</b>. Inverting 3 on a clock of 33 instead would give 11, the classic mistake.
+        φ(33) = 2 × 10 = 20, and d must make 3 × d leave 1 on a clock of 20. 3 × 7 = 21 = 20 + 1, so <b>d = 7</b>. Inverting 3 on a clock of 32 instead, as if 33 were prime, would give 11: the classic mistake.
       </>
     ),
   },
