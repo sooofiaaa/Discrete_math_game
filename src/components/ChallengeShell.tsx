@@ -6,8 +6,9 @@ import { computeRewards, type LevelResult } from '../game/state';
 import { useGame } from '../game/store';
 import { BoardNoteContext, BoardOverlayContext, type Feedback, type Focus } from './boardNote';
 import { ExplanationPanel } from './ExplanationPanel';
+import { NoteSlip } from './MapNote';
 import type { Celebration } from './celebration';
-import { useNarrow } from './useNarrow';
+import { STACKED, useNarrow } from './useNarrow';
 
 export type { Feedback, Focus };
 
@@ -255,7 +256,10 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
   const phaseIdx = PHASES.findIndex((ph) => ph.id === phase);
   // On phones the note would cover most of the map, so the story is told in the panel below it instead.
   const narrow = useNarrow();
-  const note = phase === 'story' ? (narrow ? null : storyNote) : phase === 'experiment' ? feedback : null;
+  // Whenever the panel sits under the board, feedback goes there too: into a slip at its top, just below the board.
+  const stacked = useNarrow(STACKED);
+  const note = phase === 'story' ? (narrow ? null : storyNote) : phase === 'experiment' && !stacked ? feedback : null;
+  const slip = phase === 'experiment' && stacked ? feedback : null;
 
   return (
     <div className="challenge">
@@ -300,6 +304,9 @@ export function ChallengeShell({ config, onExit }: { config: LevelConfig; onExit
       </div>
 
       <aside className="side parchment">
+        <BoardNoteContext.Provider value={{ note: slip, dismiss: () => setFeedback(null) }}>
+          <NoteSlip />
+        </BoardNoteContext.Provider>
         <header className="panel-head">
           <div className="panel-eyebrow">
             The {ORDINAL[def.order]} challenge of {regionById(def.region).name}

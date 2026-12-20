@@ -1347,38 +1347,50 @@ h4 {
   line-height: 1.45;
   animation: note-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
-.board-note.above {
-  transform: translate(-50%, -100%);
-}
-.board-note.below {
-  transform: translate(-50%, 0);
+/* Placed by BoardNote at its top-left corner; --arrow puts the pointer opposite its anchor. */
+.board-note.placed {
+  transform: none;
 }
 .board-note.floating {
   left: 50%;
   top: 64px;
   transform: translateX(-50%);
-  width: min(420px, calc(100% - 24px));
 }
-.board-note.above::after,
-.board-note.below::after {
+.board-note.wide {
+  width: min(420px, calc(100% - 16px));
+}
+.board-note.placed:not(.free)::after {
   content: '';
   position: absolute;
-  left: 50%;
   width: 12px;
   height: 12px;
   background: var(--parchment-light);
   border: 1px solid rgba(143, 106, 44, 0.7);
-  transform: translateX(-50%) rotate(45deg);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 .board-note.above::after {
-  bottom: -7px;
-  border-top: none;
-  border-left: none;
+  left: var(--arrow, 50%);
+  top: 100%;
+  border-top: none !important;
+  border-left: none !important;
 }
 .board-note.below::after {
-  top: -7px;
-  border-bottom: none;
-  border-right: none;
+  left: var(--arrow, 50%);
+  top: 0;
+  border-bottom: none !important;
+  border-right: none !important;
+}
+.board-note.right::after {
+  left: 0;
+  top: var(--arrow, 50%);
+  border-top: none !important;
+  border-right: none !important;
+}
+.board-note.left::after {
+  left: 100%;
+  top: var(--arrow, 50%);
+  border-bottom: none !important;
+  border-left: none !important;
 }
 .board-note-title {
   display: flex;
@@ -1430,21 +1442,14 @@ h4 {
     margin-top: 8px;
   }
 }
-@media (max-width: 900px) {
-  .board-note,
-  .board-note.above,
-  .board-note.below,
-  .board-note.floating {
-    left: 10px !important;
-    right: 10px;
-    top: auto !important;
-    bottom: 58px;
-    width: auto;
-    transform: none;
-  }
-  .board-note::after {
-    display: none;
-  }
+/* Phones: feedback sits in a slip at the top of the panel, just below the board. */
+.board-note.note-slip {
+  position: sticky;
+  top: -20px;
+  width: auto;
+  margin: -6px -4px 14px;
+  z-index: 3;
+  box-shadow: 0 6px 14px rgba(20, 30, 20, 0.25);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2307,6 +2312,9 @@ h4 {
   .challenge .side {
     padding: 16px 16px 24px;
   }
+  .board-note.note-slip {
+    top: -16px;
+  }
   .board-status {
     flex-wrap: wrap;
     justify-content: center;
@@ -2374,8 +2382,8 @@ h4 {
   padding: 14px 18px 12px;
   width: 340px;
 }
-.board-note.story-note.floating {
-  width: min(460px, calc(100% - 24px));
+.board-note.story-note.wide {
+  width: min(460px, calc(100% - 16px));
 }
 .story-text {
   font-family: var(--font-story);
@@ -2522,7 +2530,7 @@ h4 {
     top: 50px;
     max-width: calc(100% - 20px);
   }
-  .board-note.story-note.floating,
+  .board-note.story-note.wide,
   .board-note.story-note {
     width: auto;
   }
